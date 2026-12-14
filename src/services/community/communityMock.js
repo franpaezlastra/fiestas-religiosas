@@ -250,6 +250,30 @@ function newUser(db, data) {
   return u;
 }
 
+/** La simulación tiene todo lo del contrato original. Ver capacidades en communityApi.js. */
+export const capacidades = {
+  borrarComentario: true,
+  exportarDatos: true,
+  denunciarUsuarios: true,
+  editarEnRevision: true,
+  moderarTodosLosEstados: true,
+  quitarYRestaurarPublicaciones: true,
+  moderarComentariosSueltos: true,
+  palabrasBloqueadas: true,
+  suspenderDesdeDenuncia: true,
+  historialDenuncias: true,
+  detalleCompletoUsuario: true,
+  contadorComentarios: true,
+  estadisticasPerfil: true,
+  reenvioConCaptcha: false,
+  registroIniciaSesion: true,
+};
+
+/** Solo hace falta en el backend real (el registro no abre sesión). */
+export function emailDeRegistro() {
+  return "";
+}
+
 export const userAuthService = {
   me: () => run((db) => (viewer(db) ? toMe(db, viewer(db)) : null)),
 
@@ -657,6 +681,9 @@ function findPostById(db, id) {
 }
 
 export const communityService = {
+  /** En el backend real fija el borrador donde se suben las fotos. Acá no hace falta. */
+  prepararPublicacion: () => {},
+
   listPosts: (params = {}) =>
     run((db) => {
       const q = String(params.q || "").trim().toLowerCase();

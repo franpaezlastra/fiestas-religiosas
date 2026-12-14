@@ -55,9 +55,9 @@ export function BloqueComunidadFiesta({ slug, nombre, compacto = false }) {
           <Link
             to={`/comunidad?fiesta=${slug}`}
             className="mt-2 inline-block text-xs font-medium uppercase tracking-wide text-celeste-cielo"
-            aria-label={`Ver ${plural(resumen.postCount, "publicación", "publicaciones")} sobre ${nombre}`}
+            aria-label={resumen.hayMas ? `Ver todas las publicaciones sobre ${nombre}` : `Ver ${plural(resumen.postCount, "publicación", "publicaciones")} sobre ${nombre}`}
           >
-            Ver {plural(resumen.postCount, "publicación", "publicaciones")} →
+            {resumen.hayMas ? "Ver todas las publicaciones" : `Ver ${plural(resumen.postCount, "publicación", "publicaciones")}`} →
           </Link>
         </>
       )}

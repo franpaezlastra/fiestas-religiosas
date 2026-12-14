@@ -4,8 +4,12 @@ import { slugify } from "./slugify";
 
 /* ---------- Límites (docs/COMUNIDAD_API_CONTRATO.md) ---------- */
 
+/** El backend real pide 12 caracteres de contraseña y usuarios con guion bajo (la simulación, 10 y guion). */
+const BACKEND_REAL = import.meta.env.VITE_COMMUNITY_MOCKS !== "true";
+export const SEPARADOR_USUARIO = BACKEND_REAL ? "_" : "-";
+
 export const LIMITES = {
-  password: 10,
+  password: BACKEND_REAL ? 12 : 10,
   usernameMin: 3,
   usernameMax: 30,
   displayNameMin: 2,
@@ -52,6 +56,10 @@ export function validarUsername(value) {
   if (v.length < LIMITES.usernameMin || v.length > LIMITES.usernameMax) {
     return `Tiene que tener entre ${LIMITES.usernameMin} y ${LIMITES.usernameMax} caracteres.`;
   }
+  if (BACKEND_REAL) {
+    if (!/^[a-z0-9_]+$/.test(v)) return "Solo minúsculas, números y guion bajo (sin espacios, guiones ni acentos).";
+    return null;
+  }
   if (!/^[a-z0-9-]+$/.test(v)) return "Solo minúsculas, números y guiones (sin espacios ni acentos).";
   if (/^-|-$/.test(v)) return "No puede empezar ni terminar con guion.";
   return null;
@@ -88,7 +96,7 @@ export function fuerzaPassword(value) {
 
 /** Sugiere un username a partir del nombre (para el registro). */
 export function sugerirUsername(displayName) {
-  return slugify(displayName).slice(0, LIMITES.usernameMax);
+  return slugify(displayName).replace(/-/g, SEPARADOR_USUARIO).slice(0, LIMITES.usernameMax);
 }
 
 /* ---------- Formato ---------- */

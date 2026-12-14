@@ -11,7 +11,7 @@ import {
   resetPassword,
   verifyEmail,
 } from "../../../redux/slices/userAuthSlice";
-import { COMMUNITY_MOCKS, userAuthService } from "../../../services";
+import { COMMUNITY_CAPS, COMMUNITY_MOCKS, emailDeRegistro, userAuthService } from "../../../services";
 import { Boton } from "../../../components/ui/Boton";
 import { Campo, EncabezadoTienda } from "../../../components/tienda/TiendaUI";
 import { Captcha } from "../../../components/comunidad/AccesoExterno";
@@ -20,6 +20,7 @@ import { useMetaPagina } from "../../../hooks/useMetaPagina";
 import {
   EDAD_MINIMA,
   LIMITES,
+  SEPARADOR_USUARIO,
   erroresDeCampos,
   fuerzaPassword,
   mensajeError,
@@ -221,7 +222,19 @@ export function PaginaIngresar() {
       }
       setEnviando(false);
       setError(
-        err.code === "INVALID_CREDENTIALS" || err.status === 404 ? "El email o la contraseña no son correctos." : mensajeError(err),
+        err.code === "EMAIL_NOT_VERIFIED" ? (
+          <>
+            Todavía no confirmaste tu email. Abrí el link que te mandamos (revisá también spam) o{" "}
+            <Link to="/comunidad/verificar" state={{ email: form.email.trim() }} className="underline">
+              pedí otro email
+            </Link>
+            .
+          </>
+        ) : err.code === "INVALID_CREDENTIALS" || err.status === 404 ? (
+          "El email o la contraseña no son correctos."
+        ) : (
+          mensajeError(err)
+        ),
       );
     }
   }
@@ -363,10 +376,10 @@ export function PaginaRegistro() {
                 value={form.username}
                 onChange={(e) => {
                   setUsernameTocado(true);
-                  set("username", e.target.value.toLowerCase().replace(/\s+/g, "-"));
+                  set("username", e.target.value.toLowerCase().replace(/\s+/g, SEPARADOR_USUARIO));
                 }}
                 error={errores.username}
-                hint={`Tu perfil: /comunidad/u/${form.username || "tu-usuario"}. Minúsculas, números y guiones.`}
+                hint={`Tu perfil: /comunidad/u/${form.username || `tu${SEPARADOR_USUARIO}usuario`}. Minúsculas, números y ${SEPARADOR_USUARIO === "_" ? "guion bajo" : "guiones"}.`}
               />
               {estadoUsername && !errores.username ? (
                 <p className={`mt-1 text-xs ${disponible === false ? "text-[#b42318]" : disponible === true ? "text-[#166534]" : ""}`} aria-live="polite">
@@ -380,7 +393,7 @@ export function PaginaRegistro() {
               <IndicadorFuerza password={form.password} id="password-fuerza" />
             </div>
             <CasillasLegales terminos={terminos} setTerminos={setTerminos} edad={edad} setEdad={setEdad} intentado={intentado} prefijo="r" />
-            <Captcha key={captchaKey} onToken={setCaptcha} error={errores.captcha} />
+            <Captcha key={captchaKey} onToken={setCaptcha} error={errores.captcha} action="community_register" />
             <Boton type="submit" disabled={enviando} className="disabled:opacity-60">
               {enviando ? "Creando tu cuenta…" : "Crear cuenta"}
             </Boton>
@@ -404,9 +417,15 @@ export function PaginaVerificar() {
   const [params] = useSearchParams();
   const token = params.get("token");
   const user = useSelector((s) => s.userAuth.user);
+  const location = useLocation();
   const [estado, setEstado] = useState(token ? "loading" : "idle");
   const [error, setError] = useState(null);
   const [reenvio, setReenvio] = useState(null);
+  /* Backend real: sin sesión hasta confirmar, el reenvío pide el email y el captcha */
+  const conCaptcha = COMMUNITY_CAPS.reenvioConCaptcha && !user;
+  const [emailReenvio, setEmailReenvio] = useState(() => location.state?.email || emailDeRegistro());
+  const [captcha, setCaptcha] = useState(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const pedido = useRef(false);
 
   useEffect(() => {
@@ -422,11 +441,19 @@ export function PaginaVerificar() {
   }, [dispatch, token]);
 
   async function reenviar() {
+    if (conCaptcha) {
+      if (validarEmail(emailReenvio)) return setReenvio("Escribí el email con el que te registraste.");
+      if (!captcha) return setReenvio("Completá la verificación.");
+    }
     setReenvio("loading");
     try {
-      await dispatch(resendVerification()).unwrap();
+      await dispatch(resendVerification(conCaptcha ? { email: emailReenvio.trim(), captchaToken: captcha } : undefined)).unwrap();
       setReenvio("ok");
     } catch (err) {
+      if (conCaptcha) {
+        setCaptcha(null);
+        setCaptchaKey((k) => k + 1);
+      }
       setReenvio(mensajeError(err));
     }
   }
@@ -436,9 +463,11 @@ export function PaginaVerificar() {
       {estado === "loading" ? <Alerta tono="info">Confirmando tu email…</Alerta> : null}
       {estado === "ok" ? (
         <div className="flex flex-col gap-4">
-          <Alerta tono="ok">¡Listo! Tu email quedó confirmado. Ya podés publicar y comentar.</Alerta>
+          <Alerta tono="ok">
+            {user ? "¡Listo! Tu email quedó confirmado. Ya podés publicar y comentar." : "¡Listo! Tu email quedó confirmado. Ingresá con tu email y contraseña para publicar y comentar."}
+          </Alerta>
           <div className="flex flex-wrap gap-2">
-            <Boton to="/comunidad/publicar">Contar mi experiencia</Boton>
+            {user ? <Boton to="/comunidad/publicar">Contar mi experiencia</Boton> : <Boton to="/ingresar">Ingresar</Boton>}
             <Boton to="/comunidad" variante="secundario">
               Ir a la comunidad
             </Boton>
@@ -451,7 +480,7 @@ export function PaginaVerificar() {
           <Alerta tono="info">
             {user?.emailVerified
               ? "Tu email ya está confirmado."
-              : `Te mandamos un email${user ? ` a ${user.email}` : ""} con un link para confirmar tu cuenta. Revisá también la carpeta de spam.`}
+              : `Te mandamos un email${user ? ` a ${user.email}` : emailReenvio ? ` a ${emailReenvio}` : ""} con un link para confirmar tu cuenta. Revisá también la carpeta de spam.`}
           </Alerta>
           {COMMUNITY_MOCKS && !user?.emailVerified ? (
             <p className="text-sm">
@@ -460,13 +489,22 @@ export function PaginaVerificar() {
           ) : null}
         </div>
       ) : null}
-      {(estado === "error" || estado === "idle") && user && !user.emailVerified ? (
-        <div className="mt-4">
+      {(estado === "error" || estado === "idle") && ((user && !user.emailVerified) || conCaptcha) ? (
+        <div className="mt-4 flex flex-col gap-3">
+          {conCaptcha ? (
+            <>
+              <p className="text-sm">¿No te llegó? Pedí otro:</p>
+              <Campo id="email-reenvio" type="email" label="Email de tu cuenta" autoComplete="email" value={emailReenvio} onChange={(e) => setEmailReenvio(e.target.value)} />
+              <Captcha key={captchaKey} onToken={setCaptcha} action="community_resend" />
+            </>
+          ) : null}
+          <div>
           <Boton variante="secundario" onClick={reenviar} disabled={reenvio === "loading"}>
             {reenvio === "loading" ? "Enviando…" : "Mandarme otro email"}
           </Boton>
           {reenvio === "ok" ? <p className="mt-2 text-sm" role="status">Te mandamos otro email.</p> : null}
           {reenvio && !["ok", "loading"].includes(reenvio) ? <p className="campo-error">{reenvio}</p> : null}
+          </div>
         </div>
       ) : null}
     </Marco>
@@ -513,7 +551,7 @@ export function PaginaRecuperar() {
       {enviado ? (
         <div className="flex flex-col gap-3">
           <Alerta tono="ok">
-            Si hay una cuenta con {email}, te va a llegar un email con un link para elegir una contraseña nueva. El link vence en una hora.
+            Si hay una cuenta con {email}, te va a llegar un email con un link para elegir una contraseña nueva. El link vence en {COMMUNITY_MOCKS ? "una hora" : "30 minutos"}.
           </Alerta>
           {COMMUNITY_MOCKS ? <p className="text-sm"><strong>Simulación:</strong> abrí el panel “Modo simulación” → Comunidad → Emails.</p> : null}
         </div>
@@ -522,7 +560,7 @@ export function PaginaRecuperar() {
           <p className="text-sm">Escribí el email de tu cuenta y te mandamos un link para cambiar la contraseña.</p>
           {error ? <Alerta>{error}</Alerta> : null}
           <Campo id="email" type="email" label="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errores.email} />
-          <Captcha key={captchaKey} onToken={setCaptcha} error={errores.captcha} />
+          <Captcha key={captchaKey} onToken={setCaptcha} error={errores.captcha} action="community_recover" />
           <Boton type="submit" disabled={enviando}>
             {enviando ? "Enviando…" : "Mandarme el link"}
           </Boton>

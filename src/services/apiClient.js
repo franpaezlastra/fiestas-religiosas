@@ -27,7 +27,8 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, options = {}) {
+/** `raw: true` devuelve el body entero (por ejemplo `{ data, pagination }`). */
+export async function api(path, { raw = false, ...options } = {}) {
   const headers = { ...options.headers };
   const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
   if (!isForm && options.body && !headers["Content-Type"]) {
@@ -56,7 +57,7 @@ export async function api(path, options = {}) {
     throw new ApiError(body?.error || { message: response.statusText }, response.status);
   }
 
-  return body?.data ?? body;
+  return raw ? body : body?.data ?? body;
 }
 
 /**

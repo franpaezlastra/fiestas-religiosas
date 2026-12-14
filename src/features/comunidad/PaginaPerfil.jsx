@@ -9,6 +9,7 @@ import { BotonDenunciar } from "../../components/comunidad/Interaccion";
 import { usePostsDeLista } from "../../hooks/useComunidad";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
 import { formatFechaLarga, plural } from "../../utils/comunidad";
+import { COMMUNITY_CAPS } from "../../services";
 
 export function PaginaPerfil() {
   const { username } = useParams();
@@ -67,21 +68,24 @@ export function PaginaPerfil() {
             <h1 className="titulo-seccion">{perfil.displayName}</h1>
             <p className="text-sm">
               @{perfil.username}
-              {perfil.province ? ` · ${perfil.province.name}` : ""} · En la comunidad desde {formatFechaLarga(perfil.createdAt)}
+              {perfil.province ? ` · ${perfil.province.name}` : ""}
+              {perfil.createdAt ? ` · En la comunidad desde ${formatFechaLarga(perfil.createdAt)}` : ""}
             </p>
             {perfil.bio ? <p className="mt-2 max-w-2xl">{perfil.bio}</p> : null}
-            <p className="mt-2 text-sm font-medium text-azul-petroleo">
-              {plural(perfil.stats.posts, "publicación", "publicaciones")} · {plural(perfil.stats.likesReceived, "me gusta recibido", "me gusta recibidos")}
-            </p>
+            {perfil.stats ? (
+              <p className="mt-2 text-sm font-medium text-azul-petroleo">
+                {plural(perfil.stats.posts, "publicación", "publicaciones")} · {plural(perfil.stats.likesReceived, "me gusta recibido", "me gusta recibidos")}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {esMio ? (
               <Boton variante="secundario" tamano="sm" to="/comunidad/mi-cuenta">
                 Editar perfil
               </Boton>
-            ) : (
+            ) : COMMUNITY_CAPS.denunciarUsuarios ? (
               <BotonDenunciar targetType="USER" targetId={perfil.id} />
-            )}
+            ) : null}
           </div>
         </div>
       </div>

@@ -31,6 +31,9 @@ export const meService = community.meService;
 export const communityService = community.communityService;
 export const communityAdminService = community.communityAdminService;
 export const communityMockControls = community.communityMockControls;
+/** Qué partes de la Comunidad tiene el backend que se está usando. */
+export const COMMUNITY_CAPS = community.capacidades;
+export const emailDeRegistro = community.emailDeRegistro;
 
 /** VITE_NOVEDADES_MOCKS=true → Novedades del libro simuladas (presentaciones, muestras, prensa). */
 export const NOVEDADES_MOCKS = import.meta.env.VITE_NOVEDADES_MOCKS === "true";

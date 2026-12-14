@@ -10,6 +10,7 @@ import {
   reportContent,
 } from "../../redux/slices/communitySlice";
 import { Boton } from "../ui/Boton";
+import { COMMUNITY_CAPS } from "../../services";
 import { Avatar, BotonVerMas, ContadorCaracteres, Dialogo, ModalIngresar } from "./ComunidadUI";
 import {
   LIMITES,
@@ -269,7 +270,7 @@ function Comentario({ comment, post, esRespuesta }) {
   const [error, setError] = useState(null);
   const [cargandoRespuestas, setCargandoRespuestas] = useState(false);
 
-  const puedeBorrar = !comment.deleted && (comment.isMine || post.isMine);
+  const puedeBorrar = COMMUNITY_CAPS.borrarComentario && !comment.deleted && (comment.isMine || post.isMine);
   const faltan = (comment.replyCount || 0) - (comment.replies?.length || 0);
 
   async function borrar() {
@@ -429,7 +430,7 @@ export function Comentarios({ post }) {
   return (
     <section id="comentarios" aria-labelledby="comentarios-titulo" className="scroll-mt-28">
       <h2 id="comentarios-titulo" className="subtitulo-seccion">
-        {plural(post.commentCount, "comentario", "comentarios")}
+        {post.commentCount != null ? plural(post.commentCount, "comentario", "comentarios") : "Comentarios"}
       </h2>
 
       <div className="mt-4">

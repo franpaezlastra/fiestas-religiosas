@@ -8,6 +8,7 @@ import { ContadorCaracteres } from "../../components/comunidad/ComunidadUI";
 import { CargadorImagenes, SelectorFiesta, SelectorSantos } from "../../components/comunidad/Formulario";
 import { useOpcionesComunidad } from "../../hooks/useComunidad";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
+import { communityService } from "../../services";
 import {
   BORRADOR_KEY,
   LIMITES,
@@ -77,6 +78,12 @@ export function PaginaPublicar() {
   const cargado = useRef(false);
 
   useMetaPagina({ title: editando ? "Editar publicación" : "Publicar" });
+
+  /* Las fotos se suben a la publicación que se edita, o a un borrador nuevo (backend real) */
+  const postId = editando ? post?.id || null : null;
+  useEffect(() => {
+    communityService.prepararPublicacion(postId);
+  }, [postId]);
 
   /* Edición: traer la publicación completa */
   useEffect(() => {
@@ -288,7 +295,7 @@ export function PaginaPublicar() {
             </button>
           </div>
         ) : null}
-        {editando && post.status === "PUBLISHED" && !user?.canPublishDirectly ? (
+        {editando && post.status === "PUBLISHED" && user?.canPublishDirectly === false ? (
           <p className="border border-azul-logo/20 bg-papel p-4 text-sm">Al guardar, la publicación vuelve a revisión antes de mostrarse otra vez.</p>
         ) : null}
 

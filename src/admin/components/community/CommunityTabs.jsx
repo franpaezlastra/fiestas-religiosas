@@ -37,6 +37,10 @@ import {
   AdminToolbar,
 } from "../AdminForm";
 import { MOTIVOS_DENUNCIA, formatFechaLarga, formatHace } from "../../../utils/comunidad";
+import { COMMUNITY_CAPS as CAPS } from "../../../services";
+
+/** En el backend real el motivo es texto libre: si no es un código conocido, se muestra tal cual. */
+const motivo = (reason) => MOTIVOS_DENUNCIA[reason] || reason;
 
 const TIPO_DENUNCIA = { POST: "Publicación", COMMENT: "Comentario", USER: "Usuario" };
 const ACCIONES_LOG = {
@@ -176,7 +180,7 @@ export function ModerationQueueTab() {
             {p.cover ? <img src={p.cover.url} alt="" className="h-10 w-14 shrink-0 object-cover" style={{ borderRadius: "var(--radius-sm)" }} /> : null}
             <span>
               <span className="block font-medium text-[var(--admin-accent)] hover:underline">{p.title}</span>
-              <span className="text-xs text-[var(--admin-text-muted)]">{p.celebration?.name || "Sin fiesta"} · {p.imageCount} fotos</span>
+              <span className="text-xs text-[var(--admin-text-muted)]">{p.celebration?.name || "Sin fiesta"}{p.imageCount != null ? ` · ${p.imageCount} fotos` : ""}</span>
             </span>
           </span>
         </button>
@@ -218,12 +222,14 @@ export function ModerationQueueTab() {
   return (
     <div>
       <AdminToolbar search={<AdminSearch value={pagination.query} onChange={pagination.setQuery} placeholder="Buscar por título o autor…" />}>
+        {CAPS.moderarTodosLosEstados ? (
         <AdminSelect value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Filtrar por estado" className="!w-auto">
           <option value="PENDING">En revisión</option>
           <option value="PUBLISHED">Publicadas</option>
           <option value="REJECTED">Rechazadas</option>
           <option value="REMOVED">Dadas de baja</option>
         </AdminSelect>
+        ) : null}
         <AdminButton variante="secondary" onClick={cargar} disabled={status === "loading"}>
           Actualizar
         </AdminButton>
@@ -256,7 +262,7 @@ export function ModerationQueueTab() {
                     <AdminButton onClick={() => accion(approvePost, detalle.id, "Publicación aprobada.")}>Aprobar y publicar</AdminButton>
                   </>
                 ) : null}
-                {detalle.status === "PUBLISHED" ? (
+                {detalle.status === "PUBLISHED" && CAPS.quitarYRestaurarPublicaciones ? (
                   <>
                     {detalle.hidden ? (
                       <AdminButton variante="secondary" onClick={() => accion(restorePost, detalle.id, "Publicación visible de nuevo.")}>
@@ -268,7 +274,7 @@ export function ModerationQueueTab() {
                     </AdminButton>
                   </>
                 ) : null}
-                {["REMOVED", "REJECTED"].includes(detalle.status) ? (
+                {["REMOVED", "REJECTED"].includes(detalle.status) && CAPS.quitarYRestaurarPublicaciones ? (
                   <AdminButton variante="secondary" onClick={() => accion(restorePost, detalle.id, "Publicación restaurada.")}>
                     Restaurar y publicar
                   </AdminButton>
@@ -284,8 +290,13 @@ export function ModerationQueueTab() {
               <AdminBadge status={detalle.status} />
               {detalle.author ? (
                 <span className="text-[var(--admin-text-muted)]">
-                  {detalle.author.displayName} · {detalle.author.email} ·{" "}
-                  {detalle.author.canPublishDirectly ? "de confianza" : `${detalle.author.approvedPostsCount ?? 0} aprobadas`}
+                  {[
+                    detalle.author.displayName,
+                    detalle.author.email,
+                    detalle.author.canPublishDirectly ? "de confianza" : detalle.author.approvedPostsCount != null ? `${detalle.author.approvedPostsCount} aprobadas` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               ) : null}
             </div>
@@ -320,7 +331,7 @@ export function ModerationQueueTab() {
                     <ul className="flex flex-col gap-1">
                       {detalle.reports.map((r) => (
                         <li key={r.id}>
-                          {MOTIVOS_DENUNCIA[r.reason]} — @{r.reporter?.username} · {formatHace(r.createdAt)} {r.status !== "OPEN" ? `(${r.status.toLowerCase()})` : ""}
+                          {motivo(r.reason)} — @{r.reporter?.username} · {formatHace(r.createdAt)} {r.status !== "OPEN" ? `(${r.status.toLowerCase()})` : ""}
                           {r.details ? <span className="block text-xs text-[var(--admin-text-muted)]">“{r.details}”</span> : null}
                         </li>
                       ))}
@@ -413,13 +424,15 @@ export function ReportsTab() {
           <option value="">Todo</option>
           <option value="POST">Publicaciones</option>
           <option value="COMMENT">Comentarios</option>
-          <option value="USER">Usuarios</option>
+          {CAPS.denunciarUsuarios ? <option value="USER">Usuarios</option> : null}
         </AdminSelect>
-        <AdminSelect value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado" className="!w-auto">
-          <option value="OPEN">Abiertas</option>
-          <option value="DISMISSED">Descartadas</option>
-          <option value="ACTIONED">Resueltas con acción</option>
-        </AdminSelect>
+        {CAPS.historialDenuncias ? (
+          <AdminSelect value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Estado" className="!w-auto">
+            <option value="OPEN">Abiertas</option>
+            <option value="DISMISSED">Descartadas</option>
+            <option value="ACTIONED">Resueltas con acción</option>
+          </AdminSelect>
+        ) : null}
         <AdminButton variante="secondary" onClick={cargar}>
           Actualizar
         </AdminButton>
@@ -455,7 +468,7 @@ export function ReportsTab() {
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {Object.entries(g.reasons).map(([reason, n]) => (
                     <li key={reason} className="admin-badge admin-badge--draft">
-                      {MOTIVOS_DENUNCIA[reason]} {n > 1 ? `×${n}` : ""}
+                      {motivo(reason)} {n > 1 ? `×${n}` : ""}
                     </li>
                   ))}
                 </ul>
@@ -464,7 +477,7 @@ export function ReportsTab() {
                   <ul className="mt-1 flex flex-col gap-1 text-xs">
                     {g.reports.map((r) => (
                       <li key={r.id}>
-                        @{r.reporter?.username} · {MOTIVOS_DENUNCIA[r.reason]} · {formatHace(r.createdAt)}
+                        @{r.reporter?.username} · {motivo(r.reason)} · {formatHace(r.createdAt)}
                         {r.details ? ` — “${r.details}”` : ""}
                       </li>
                     ))}
@@ -482,9 +495,11 @@ export function ReportsTab() {
                       Quitar contenido
                     </AdminButton>
                   ) : null}
-                  <AdminButton variante="danger-solid" tamano="sm" onClick={() => setSuspender(g)}>
-                    Suspender usuario
-                  </AdminButton>
+                  {CAPS.suspenderDesdeDenuncia ? (
+                    <AdminButton variante="danger-solid" tamano="sm" onClick={() => setSuspender(g)}>
+                      Suspender usuario
+                    </AdminButton>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -601,8 +616,12 @@ export function CommunityUsersTab() {
       ),
     },
     { key: "createdAt", label: "Alta", render: (u) => <span className="whitespace-nowrap">{formatHace(u.createdAt)}</span> },
-    { key: "posts", label: "Publicaciones", render: (u) => u.stats.posts },
-    { key: "reports", label: "Denuncias", render: (u) => (u.reportsReceived ? <span className="text-[var(--admin-warning)]">{u.reportsReceived}</span> : 0) },
+    ...(CAPS.detalleCompletoUsuario
+      ? [
+          { key: "posts", label: "Publicaciones", render: (u) => u.stats?.posts ?? "—" },
+          { key: "reports", label: "Denuncias", render: (u) => (u.reportsReceived ? <span className="text-[var(--admin-warning)]">{u.reportsReceived}</span> : 0) },
+        ]
+      : []),
     {
       key: "status",
       label: "Estado",
@@ -677,7 +696,11 @@ export function CommunityUsersTab() {
                 </span>
               ) : null}
               <span className="text-[var(--admin-text-muted)]">
-                {detalle.canPublishDirectly ? "Publica sin revisión" : `Publica con revisión (${detalle.approvedPostsCount ?? 0} aprobadas)`}
+                {detalle.canPublishDirectly
+                  ? "Publica sin revisión"
+                  : detalle.approvedPostsCount != null
+                    ? `Publica con revisión (${detalle.approvedPostsCount} aprobadas)`
+                    : "Publica con revisión"}
               </span>
             </div>
             <LinkSitio to={`/comunidad/u/${detalle.username}`}>Ver perfil público</LinkSitio>
@@ -686,7 +709,9 @@ export function CommunityUsersTab() {
             ) : (
               <>
                 <section>
-                  <h3 className="mb-2 font-semibold">Publicaciones ({detalle.posts.length})</h3>
+                  <h3 className="mb-2 font-semibold">
+                    {CAPS.detalleCompletoUsuario ? `Publicaciones (${detalle.posts.length})` : `Publicaciones visibles (${detalle.posts.length})`}
+                  </h3>
                   {detalle.posts.length ? (
                     <ul className="flex flex-col gap-1">
                       {detalle.posts.map((p) => (
@@ -699,6 +724,7 @@ export function CommunityUsersTab() {
                     <p className="text-[var(--admin-text-muted)]">Sin publicaciones.</p>
                   )}
                 </section>
+                {detalle.comments ? (
                 <section>
                   <h3 className="mb-2 font-semibold">Últimos comentarios</h3>
                   {detalle.comments.length ? (
@@ -723,13 +749,15 @@ export function CommunityUsersTab() {
                     <p className="text-[var(--admin-text-muted)]">Sin comentarios.</p>
                   )}
                 </section>
+                ) : null}
+                {detalle.reportsReceived ? (
                 <section>
                   <h3 className="mb-2 font-semibold">Denuncias recibidas</h3>
                   {detalle.reportsReceived.length ? (
                     <ul className="flex flex-col gap-1">
                       {detalle.reportsReceived.map((r) => (
                         <li key={r.id}>
-                          {TIPO_DENUNCIA[r.targetType]} · {MOTIVOS_DENUNCIA[r.reason]} · @{r.reporter?.username} · {formatHace(r.createdAt)} · {r.status.toLowerCase()}
+                          {TIPO_DENUNCIA[r.targetType]} · {motivo(r.reason)} · @{r.reporter?.username} · {formatHace(r.createdAt)} · {r.status.toLowerCase()}
                         </li>
                       ))}
                     </ul>
@@ -737,6 +765,7 @@ export function CommunityUsersTab() {
                     <p className="text-[var(--admin-text-muted)]">Sin denuncias.</p>
                   )}
                 </section>
+                ) : null}
               </>
             )}
           </div>
@@ -747,7 +776,7 @@ export function CommunityUsersTab() {
         open={Boolean(suspender)}
         layer="confirm"
         title={`Suspender a @${suspender?.username || ""}`}
-        label="Motivo (se le manda por email)"
+        label={CAPS.detalleCompletoUsuario ? "Motivo (se le manda por email)" : "Motivo (para el registro del equipo)"}
         confirmLabel="Suspender"
         onClose={() => setSuspender(null)}
         onConfirm={confirmarSuspension}

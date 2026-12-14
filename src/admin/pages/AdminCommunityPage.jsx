@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { fetchCommunityStats } from "../../redux/slices/communityAdminSlice";
-import { COMMUNITY_MOCKS } from "../../services";
+import { COMMUNITY_CAPS, COMMUNITY_MOCKS } from "../../services";
 import { AdminAlert, AdminPageHeader, AdminStatCard } from "../components/AdminForm";
 import {
   BlockedWordsTab,
@@ -16,7 +16,7 @@ const TABS = [
   { id: "denuncias", label: "Denuncias", Component: ReportsTab },
   { id: "usuarios", label: "Usuarios", Component: CommunityUsersTab },
   { id: "palabras", label: "Palabras bloqueadas", Component: BlockedWordsTab },
-];
+].filter((t) => t.id !== "palabras" || COMMUNITY_CAPS.palabrasBloqueadas);
 
 export function AdminCommunityPage() {
   const dispatch = useDispatch();

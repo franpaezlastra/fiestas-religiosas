@@ -9,8 +9,9 @@ const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 /**
  * onToken(token | null). En la simulación es un checkbox de prueba que da "mock-captcha-ok".
  * Cambiar `key` desde el padre lo reinicia (por ejemplo, después de un CAPTCHA_FAILED).
+ * `action` tiene que coincidir con la que valida el backend (community_register, community_resend, community_recover).
  */
-export function Captcha({ onToken, error }) {
+export function Captcha({ onToken, error, action }) {
   const errorId = useId();
   if (COMMUNITY_MOCKS) {
     return (
@@ -33,10 +34,10 @@ export function Captcha({ onToken, error }) {
       </div>
     );
   }
-  return <TurnstileReal onToken={onToken} error={error} errorId={errorId} />;
+  return <TurnstileReal onToken={onToken} error={error} errorId={errorId} action={action} />;
 }
 
-function TurnstileReal({ onToken, error, errorId }) {
+function TurnstileReal({ onToken, error, errorId, action }) {
   const ref = useRef(null);
   const onTokenRef = useRef(onToken);
   onTokenRef.current = onToken;
@@ -51,6 +52,7 @@ function TurnstileReal({ onToken, error, errorId }) {
         widgetId = window.turnstile.render(ref.current, {
           sitekey: TURNSTILE_SITE_KEY,
           language: "es",
+          ...(action ? { action } : {}),
           callback: (token) => onTokenRef.current(token),
           "expired-callback": () => onTokenRef.current(null),
           "error-callback": () => onTokenRef.current(null),
@@ -61,7 +63,7 @@ function TurnstileReal({ onToken, error, errorId }) {
       cancelado = true;
       if (widgetId != null) window.turnstile?.remove(widgetId);
     };
-  }, []);
+  }, [action]);
 
   return (
     <div>

@@ -9,7 +9,7 @@ import {
   uploadAvatar,
 } from "../../../redux/slices/userAuthSlice";
 import { MIS_PUBLICACIONES, deletePost, fetchMyPosts } from "../../../redux/slices/communitySlice";
-import { meService, userAuthService } from "../../../services";
+import { COMMUNITY_CAPS, meService, userAuthService } from "../../../services";
 import { Boton } from "../../../components/ui/Boton";
 import { Campo, EncabezadoTienda } from "../../../components/tienda/TiendaUI";
 import { Avatar, BotonVerMas, ContadorCaracteres, Dialogo, EstadoPublicacion } from "../../../components/comunidad/ComunidadUI";
@@ -18,6 +18,7 @@ import { useMetaPagina } from "../../../hooks/useMetaPagina";
 import { comprimirImagen } from "../../../utils/imagenes";
 import {
   LIMITES,
+  SEPARADOR_USUARIO,
   erroresDeCampos,
   formatHace,
   mensajeError,
@@ -106,7 +107,7 @@ function FormPerfil({ user }) {
     <form onSubmit={guardar} noValidate className="grid gap-4 sm:grid-cols-2">
       <Campo id="displayName" label="Tu nombre" required maxLength={LIMITES.displayNameMax} value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} error={errores.displayName} />
       <div>
-        <Campo id="username" label="Nombre de usuario" required maxLength={LIMITES.usernameMax} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/\s+/g, "-") })} error={errores.username} />
+        <Campo id="username" label="Nombre de usuario" required maxLength={LIMITES.usernameMax} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase().replace(/\s+/g, SEPARADOR_USUARIO) })} error={errores.username} />
         {disponible != null && !errores.username ? (
           <p className={`mt-1 text-xs ${disponible ? "text-[#166534]" : "text-[#b42318]"}`} aria-live="polite">
             {disponible ? "✓ Disponible" : "No disponible"}
@@ -350,6 +351,13 @@ function MisPublicaciones() {
 
 function MisDatos() {
   const [estado, setEstado] = useState(null);
+  if (!COMMUNITY_CAPS.exportarDatos) {
+    return (
+      <p className="text-sm">
+        La descarga de tus datos (perfil, publicaciones, comentarios y me gusta) todavía no está disponible. Si la necesitás, escribinos desde la página de contacto.
+      </p>
+    );
+  }
   async function exportar() {
     setEstado("loading");
     try {

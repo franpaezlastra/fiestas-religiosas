@@ -38,7 +38,7 @@ export const registerUser = thunk("register", (body) => userAuthService.register
 export const loginUser = thunk("login", (body) => userAuthService.login(body));
 export const logoutUser = thunk("logout", () => userAuthService.logout());
 export const verifyEmail = thunk("verifyEmail", (token) => userAuthService.verifyEmail(token));
-export const resendVerification = thunk("resendVerification", () => userAuthService.resendVerification());
+export const resendVerification = thunk("resendVerification", (body) => userAuthService.resendVerification(body));
 export const forgotPassword = thunk("forgotPassword", (body) => userAuthService.forgotPassword(body));
 export const resetPassword = thunk("resetPassword", (body) => userAuthService.resetPassword(body));
 export const updateProfile = thunk("updateProfile", (body) => meService.update(body));
