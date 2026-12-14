@@ -6,6 +6,18 @@ import { loadDb, removeImage, resetDb, resolveUrl, saveDb, saveImage } from "./m
 
 /** Novedades simuladas. Mismas firmas y respuestas que novedadesApi.js (docs/NOVEDADES_API_CONTRATO.md). */
 
+/** La simulación tiene todos los campos que diseñamos (ver novedadesApi.js para el backend real). */
+export const capacidades = {
+  tipo: true,
+  fechaEvento: true,
+  lugar: true,
+  resumen: true,
+  linkExterno: true,
+  descripcionFotos: true,
+  archivar: true,
+  maxFotos: LIMITES_NOVEDAD.imagenes,
+};
+
 function delay(ms = 200 + Math.random() * 300) {
   return new Promise((r) => window.setTimeout(r, ms));
 }
@@ -156,6 +168,13 @@ export const adminNovedadesService = {
         .sort((a, b) => b.date.localeCompare(a.date))
         .map((n) => toNovedad(n, { admin: true })),
     ),
+
+  get: (id) =>
+    run((db) => {
+      const n = db.novedades.find((x) => x.id === id && x.status !== "ARCHIVED");
+      if (!n) fail("NOT_FOUND", "Novedad no encontrada.", 404);
+      return toNovedad(n, { admin: true });
+    }),
 
   create: (body) =>
     run((db) => {

@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { logout } from "../../redux/slices/authSlice";
+import { logoutUser } from "../../redux/slices/userAuthSlice";
 import { AdminButton } from "./AdminButton";
 import { AdminToastProvider } from "./AdminToast";
 import "../admin.css";
@@ -14,6 +15,7 @@ const LINKS = [
   { to: "/admin/videos", label: "Videos", icon: "▶" },
   { to: "/admin/libros", label: "Libros", icon: "▤" },
   { to: "/admin/novedades", label: "Novedades", icon: "✦" },
+  { to: "/admin/conferencias", label: "Conferencias", icon: "✈" },
   { to: "/admin/redes", label: "Redes", icon: "☍" },
   { to: "/admin/media", label: "Imágenes", icon: "▣" },
   { to: "/admin/pedidos", label: "Pedidos", icon: "✉" },
@@ -44,9 +46,10 @@ export function AdminLayout() {
     }
   }, [collapsed]);
 
+  /* Cierra las dos sesiones: la del panel y la de la cuenta (ingreso único). */
   async function onLogout() {
-    await dispatch(logout());
-    navigate("/admin/login");
+    await Promise.all([dispatch(logout()), dispatch(logoutUser())]);
+    navigate("/ingresar");
   }
 
   const nav = (compact) => (

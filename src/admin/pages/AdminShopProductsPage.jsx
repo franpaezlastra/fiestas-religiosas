@@ -9,14 +9,14 @@ import {
   fetchAdminShopProducts,
   updateShopProduct,
 } from "../../redux/slices/shopSlice";
-import { adminShopService } from "../../services";
+import { SHOP_CAPS, adminShopService } from "../../services";
+import { fetchAdminBooks } from "../../redux/slices/booksSlice";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
 import {
-  AdminAlert,
   AdminBadge,
   AdminField,
   AdminIconButton,
@@ -24,17 +24,26 @@ import {
   AdminPageHeader,
   AdminPagination,
   AdminSearch,
-  AdminSection,
-  AdminSelect,
   AdminStatCard,
   AdminTable,
-  AdminTextarea,
   AdminToolbar,
 } from "../components/AdminForm";
+import { ProductoForm, emptyForm, toBody, toForm } from "../components/shop/ProductoForm";
+import { ConfiguracionTienda } from "../components/shop/ConfiguracionTienda";
 import {
-  ENTREGAS,
+  ProductoLibroForm,
+  aBodyLibro,
+  aFormularioLibro,
+  vacioLibro,
+  validarLibro,
+} from "../components/shop/ProductoLibroForm";
+
+/* Con el backend real de hoy, un producto es un libro del catálogo (ver ProductoLibroForm). */
+const DE_LIBRO = SHOP_CAPS.productoDeLibro;
+import {
   TIENDA_SOLO_LIBROS,
   TIPOS_PRODUCTO,
+  esCombo,
   formatFecha,
   formatPrecio,
   stockTotal,
@@ -42,91 +51,6 @@ import {
 } from "../../utils/tienda";
 
 const FORM_ID = "shop-product-form";
-
-const emptyVariant = () => ({
-  id: null,
-  name: "",
-  sku: "",
-  price: "",
-  stock: "0",
-  lowStockThreshold: "5",
-  weightGrams: "",
-  resolution: "",
-  license: "",
-});
-
-const emptyForm = {
-  name: "",
-  slug: "",
-  type: "book",
-  fulfillment: "physical",
-  categoryId: "",
-  status: "DRAFT",
-  shortDescription: "",
-  description: "",
-  images: "",
-  variants: [emptyVariant()],
-};
-
-function toForm(p) {
-  return {
-    name: p.name,
-    slug: p.slug,
-    type: p.type,
-    fulfillment: p.fulfillment,
-    categoryId: p.categoryId || "",
-    status: p.status,
-    shortDescription: p.shortDescription || "",
-    description: p.description || "",
-    images: (p.images || []).map((i) => i.url).join("\n"),
-    variants: p.variants.map((v) => ({
-      id: v.id,
-      name: v.name,
-      sku: v.sku || "",
-      price: String(v.price),
-      stock: String(v.stock ?? 0),
-      lowStockThreshold: String(v.lowStockThreshold ?? ""),
-      weightGrams: String(v.weightGrams ?? ""),
-      resolution: v.digital?.resolution || "",
-      license: v.digital?.license || "",
-    })),
-  };
-}
-
-function toBody(form, existing) {
-  const fulfillment = TIENDA_SOLO_LIBROS ? "physical" : form.fulfillment;
-  const digital = fulfillment === "digital";
-  const prevImages = new Map((existing?.images || []).map((i) => [i.url, i]));
-  return {
-    name: form.name.trim(),
-    slug: form.slug.trim(),
-    type: TIENDA_SOLO_LIBROS ? "book" : form.type,
-    fulfillment,
-    categoryId: form.categoryId || null,
-    status: form.status,
-    shortDescription: form.shortDescription.trim(),
-    description: form.description.trim(),
-    images: form.images
-      .split("\n")
-      .map((u) => u.trim())
-      .filter(Boolean)
-      .map((url) => prevImages.get(url) || { url, alt: form.name.trim() }),
-    variants: form.variants.map((v) => {
-      const prev = existing?.variants.find((x) => x.id === v.id);
-      return {
-        id: v.id || undefined,
-        name: v.name.trim(),
-        sku: v.sku.trim(),
-        price: Number(v.price),
-        stock: digital ? null : Number(v.stock) || 0,
-        lowStockThreshold: digital || v.lowStockThreshold === "" ? null : Number(v.lowStockThreshold),
-        weightGrams: digital || v.weightGrams === "" ? null : Number(v.weightGrams),
-        dimensions: digital ? null : prev?.dimensions || null,
-        digital: digital ? { resolution: v.resolution.trim(), license: v.license.trim() } : null,
-      };
-    }),
-  };
-}
 
 const filterProducts = (list, q) =>
   !q
@@ -140,6 +64,14 @@ const filterProducts = (list, q) =>
 function StockCell({ product }) {
   const total = stockTotal(product);
   if (total == null) return <span className="text-[var(--admin-text-muted)]">Digital</span>;
+  if (esCombo(product)) {
+    return (
+      <span className="flex flex-col">
+        <span className={total === 0 ? "font-semibold text-[var(--admin-danger)]" : ""}>{total} combos</span>
+        <span className="text-[11px] text-[var(--admin-text-muted)]">Según sus productos</span>
+      </span>
+    );
+  }
   const bajo = tieneStockBajo(product);
   return (
     <span className="flex flex-col">
@@ -329,55 +261,64 @@ export function AdminShopProductsPage() {
 
   const [editing, setEditing] = useState(null); // null | "new" | product
   const [form, setForm] = useState(emptyForm);
+  /* emptyForm es una función: useState la llama para el valor inicial. */
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState(null);
   const [stockProduct, setStockProduct] = useState(null);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
+  const [configAbierta, setConfigAbierta] = useState(false);
+  const [erroresCampos, setErroresCampos] = useState({});
+  const libros = useSelector((s) => s.books.adminItems);
 
   useEffect(() => {
     dispatch(fetchAdminShopProducts());
-    dispatch(fetchAdminShopCategories());
+    if (SHOP_CAPS.categorias) dispatch(fetchAdminShopCategories());
+    if (DE_LIBRO) dispatch(fetchAdminBooks());
   }, [dispatch]);
 
   const pagination = useAdminPagination(items, { filterFn: filterProducts });
   const stockActual = stockProduct ? items.find((p) => p.id === stockProduct) : null;
   const isNew = editing === "new";
-  const digital = form.fulfillment === "digital";
 
   function abrirNuevo() {
-    setForm({ ...emptyForm, categoryId: categories[0]?.id || "", variants: [emptyVariant()] });
+    setErroresCampos({});
+    setForm(DE_LIBRO ? vacioLibro() : { ...emptyForm(), categoryId: categories[0]?.id || "" });
     setEditing("new");
     setDirty(false);
     setFormError(null);
   }
 
   function abrirEditar(product) {
-    setForm(toForm(product));
+    setErroresCampos({});
+    setForm(DE_LIBRO ? aFormularioLibro(product) : toForm(product));
     setEditing(product);
     setDirty(false);
     setFormError(null);
   }
 
-  function set(key, value) {
-    setForm((f) => ({ ...f, [key]: value }));
+  /** Recibe una función (form) => form nuevo. */
+  function update(updater) {
+    setForm(updater);
     setDirty(true);
   }
 
-  function setVariant(index, key, value) {
-    setForm((f) => ({
-      ...f,
-      variants: f.variants.map((v, i) => (i === index ? { ...v, [key]: value } : v)),
-    }));
-    setDirty(true);
-  }
+  const set = (key, value) => update((f) => ({ ...f, [key]: value }));
 
   async function guardar(e) {
     e.preventDefault();
-    setSaving(true);
     setFormError(null);
+    if (DE_LIBRO) {
+      const errs = validarLibro(form, isNew);
+      setErroresCampos(errs);
+      if (Object.keys(errs).length) {
+        setFormError("Revisá los campos marcados.");
+        return;
+      }
+    }
+    setSaving(true);
     try {
-      const body = toBody(form, isNew ? null : editing);
+      const body = DE_LIBRO ? aBodyLibro(form, isNew) : toBody(form, isNew ? null : editing);
       if (isNew) await dispatch(createShopProduct(body)).unwrap();
       else await dispatch(updateShopProduct({ id: editing.id, body })).unwrap();
       toast.push({ type: "success", message: isNew ? "Producto creado." : "Producto guardado." });
@@ -391,14 +332,19 @@ export function AdminShopProductsPage() {
 
   async function archivar(product) {
     const ok = await confirm.ask({
-      title: "Archivar producto",
-      message: `"${product.name}" deja de verse en la tienda. Los pedidos existentes no cambian.`,
-      confirmLabel: "Archivar",
+      title: DE_LIBRO ? "Sacar de la venta" : "Archivar producto",
+      message: `"${product.name}" deja de verse en la tienda. Los pedidos existentes no cambian.${
+        combosQueLoUsan(product).length
+          ? ` Ojo: lo usa ${combosQueLoUsan(product).map((c) => `"${c.name}"`).join(", ")}, que va a quedar sin stock.`
+          : ""
+      }`,
+      confirmLabel: DE_LIBRO ? "Sacar de la venta" : "Archivar",
     });
     if (!ok) return;
     try {
       await dispatch(archiveShopProduct(product.id)).unwrap();
-      toast.push({ type: "success", message: "Producto archivado." });
+      toast.push({ type: "success", message: DE_LIBRO ? "Producto sacado de la venta." : "Producto archivado." });
+      if (DE_LIBRO) dispatch(fetchAdminShopProducts());
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     }
@@ -417,7 +363,9 @@ export function AdminShopProductsPage() {
     }
   }
 
-  const fisicos = items.filter((p) => p.fulfillment === "physical");
+  const fisicos = items.filter((p) => p.fulfillment === "physical" && !esCombo(p));
+  const combosQueLoUsan = (product) =>
+    items.filter((p) => esCombo(p) && p.bundle?.some((b) => product.variants.some((v) => v.id === b.variantId)));
   const columns = [
     {
       key: "name",
@@ -430,8 +378,12 @@ export function AdminShopProductsPage() {
           <span>
             <span className="block font-medium">{p.name}</span>
             <span className="text-xs text-[var(--admin-text-muted)]">
-              {TIPOS_PRODUCTO[p.type] || p.type} · {p.category?.name || "Sin categoría"} · {p.variants.length}{" "}
-              {p.variants.length === 1 ? "variante" : "variantes"}
+              {DE_LIBRO ? `Libro · ${p.variants[0]?.sku || ""}` : `${TIPOS_PRODUCTO[p.type] || p.type} · ${p.category?.name || "Sin categoría"}`}
+              {esCombo(p)
+                ? ` · ${p.bundle?.length || 0} productos`
+                : p.options?.length
+                  ? ` · ${p.variants.length} combinaciones`
+                  : ""}
             </span>
           </span>
         </span>
@@ -454,7 +406,7 @@ export function AdminShopProductsPage() {
       label: "",
       render: (p) => (
         <span className="flex justify-end gap-1">
-          {p.fulfillment === "physical" ? (
+          {p.fulfillment === "physical" && !esCombo(p) ? (
             <AdminButton variante="secondary" tamano="sm" onClick={() => setStockProduct(p.id)}>
               Stock
             </AdminButton>
@@ -462,9 +414,11 @@ export function AdminShopProductsPage() {
           <AdminIconButton label={`Editar ${p.name}`} onClick={() => abrirEditar(p)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label={`Archivar ${p.name}`} onClick={() => archivar(p)} danger>
-            🗑
-          </AdminIconButton>
+          {DE_LIBRO && p.status !== "PUBLISHED" ? null : (
+            <AdminIconButton label={`${DE_LIBRO ? "Sacar de la venta" : "Archivar"} ${p.name}`} onClick={() => archivar(p)} danger>
+              🗑
+            </AdminIconButton>
+          )}
         </span>
       ),
     },
@@ -476,15 +430,26 @@ export function AdminShopProductsPage() {
       <AdminPageHeader
         title="Productos de la tienda"
         subtitle={
-          TIENDA_SOLO_LIBROS
-            ? "Por ahora, los libros. Precio y stock van por variante (por ejemplo, ediciones)."
-            : "Libros, fotografías y lo que se sume. Precio y stock van por variante."
+          DE_LIBRO
+            ? "Cada producto es un libro del catálogo, con su precio, stock y paquete. El nombre y la tapa salen de Admin → Libros."
+            : TIENDA_SOLO_LIBROS
+            ? "Libros, combos y otros productos con envío. Cada combinación (tapa, idioma…) tiene su precio, stock y paquete."
+            : "Libros, combos, fotografías y lo que se sume. Cada combinación tiene su precio y stock."
         }
-        actions={<AdminButton onClick={abrirNuevo}>+ Nuevo producto</AdminButton>}
+        actions={
+          <>
+            {SHOP_CAPS.configuracion ? (
+              <AdminButton variante="secondary" onClick={() => setConfigAbierta(true)}>
+                Configuración de envíos y pagos
+              </AdminButton>
+            ) : null}
+            <AdminButton onClick={abrirNuevo}>+ Nuevo producto</AdminButton>
+          </>
+        }
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <AdminStatCard label="Publicados" value={items.filter((p) => p.status === "PUBLISHED").length} />
+        <AdminStatCard label={DE_LIBRO ? "A la venta" : "Publicados"} value={items.filter((p) => p.status === "PUBLISHED").length} />
         <AdminStatCard label="Unidades en stock" value={fisicos.reduce((acc, p) => acc + stockTotal(p), 0)} hint="Productos físicos" />
         <AdminStatCard label="Stock bajo" value={fisicos.filter((p) => tieneStockBajo(p) && stockTotal(p) > 0).length} />
         <AdminStatCard label="Sin stock" value={fisicos.filter((p) => stockTotal(p) === 0).length} />
@@ -503,6 +468,7 @@ export function AdminShopProductsPage() {
       />
       <AdminPagination {...pagination} onPageChange={pagination.setPage} />
 
+      {SHOP_CAPS.configuracion ? <ConfiguracionTienda open={configAbierta} onClose={() => setConfigAbierta(false)} /> : null}
       {stockActual ? <StockModal product={stockActual} onClose={() => setStockProduct(null)} /> : null}
 
       <AdminModal
@@ -520,172 +486,31 @@ export function AdminShopProductsPage() {
           />
         }
       >
-        <form id={FORM_ID} onSubmit={guardar}>
-          {formError ? <AdminAlert type="error">{formError}</AdminAlert> : null}
-
-          <AdminSection title="Datos" description="Lo que se ve en la tienda.">
-            <AdminField label="Nombre" required span={2}>
-              <AdminInput value={form.name} onChange={(e) => set("name", e.target.value)} required />
-            </AdminField>
-            <AdminField label="Slug (URL)" hint="Vacío = se arma con el nombre.">
-              <AdminInput value={form.slug} onChange={(e) => set("slug", e.target.value)} />
-            </AdminField>
-            <AdminField label="Estado">
-              <AdminSelect value={form.status} onChange={(e) => set("status", e.target.value)}>
-                <option value="DRAFT">Borrador (no se ve)</option>
-                <option value="PUBLISHED">Publicado</option>
-              </AdminSelect>
-            </AdminField>
-            {TIENDA_SOLO_LIBROS ? (
-              <AdminField label="Tipo" hint="Por ahora la tienda vende solo libros, con envío.">
-                <AdminInput value="Libro (físico)" disabled />
-              </AdminField>
-            ) : (
-              <>
-                <AdminField label="Tipo">
-                  <AdminSelect value={form.type} onChange={(e) => set("type", e.target.value)}>
-                    {Object.entries(TIPOS_PRODUCTO).map(([k, label]) => (
-                      <option key={k} value={k}>
-                        {label}
-                      </option>
-                    ))}
-                  </AdminSelect>
-                </AdminField>
-                <AdminField label="Entrega" hint={isNew ? null : "Cambiarla afecta envío y stock."}>
-                  <AdminSelect value={form.fulfillment} onChange={(e) => set("fulfillment", e.target.value)}>
-                    {Object.entries(ENTREGAS).map(([k, label]) => (
-                      <option key={k} value={k}>
-                        {label}
-                      </option>
-                    ))}
-                  </AdminSelect>
-                </AdminField>
-              </>
-            )}
-            <AdminField label="Categoría">
-              <AdminSelect value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
-                <option value="">Sin categoría</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </AdminSelect>
-            </AdminField>
-            <AdminField label="Nueva categoría" hint="Escribila y tocá Agregar.">
-              <div className="mt-1 flex gap-2">
-                <AdminInput
-                  className="!mt-0"
-                  value={nuevaCategoria}
-                  onChange={(e) => setNuevaCategoria(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") agregarCategoria(e);
-                  }}
-                />
-                <AdminButton variante="secondary" onClick={agregarCategoria}>
-                  Agregar
-                </AdminButton>
-              </div>
-            </AdminField>
-            <AdminField label="Descripción corta" span={2}>
-              <AdminInput value={form.shortDescription} onChange={(e) => set("shortDescription", e.target.value)} />
-            </AdminField>
-            <AdminField label="Descripción" span={2}>
-              <AdminTextarea value={form.description} onChange={(e) => set("description", e.target.value)} />
-            </AdminField>
-            <AdminField
-              label="Imágenes"
-              span={2}
-              hint="Una URL por línea; la primera es la principal. Con backend se elegirán de la biblioteca de Imágenes."
-            >
-              <AdminTextarea rows={3} value={form.images} onChange={(e) => set("images", e.target.value)} />
-            </AdminField>
-          </AdminSection>
-
-          <AdminSection
-            title="Variantes"
-            description={
-              digital
-                ? "Cada licencia con su precio (ej. uso personal / comercial). Los digitales no manejan stock."
-                : isNew
-                  ? "Cada opción con su precio y stock inicial. Después el stock se ajusta desde el botón Stock."
-                  : "El stock se cambia desde el botón Stock para que quede en el historial."
-            }
-          >
-            <div className="flex flex-col gap-3 sm:col-span-2">
-              {form.variants.map((v, i) => (
-                <div
-                  key={v.id || `nueva-${i}`}
-                  className="grid gap-3 border border-[var(--admin-border)] p-3 sm:grid-cols-4"
-                  style={{ borderRadius: "var(--radius-md)" }}
-                >
-                  <AdminField label="Nombre" required>
-                    <AdminInput value={v.name} onChange={(e) => setVariant(i, "name", e.target.value)} placeholder="Ej. Edición bilingüe" />
-                  </AdminField>
-                  <AdminField label="SKU">
-                    <AdminInput value={v.sku} onChange={(e) => setVariant(i, "sku", e.target.value)} />
-                  </AdminField>
-                  <AdminField label="Precio ($)" required>
-                    <AdminInput type="number" min="1" value={v.price} onChange={(e) => setVariant(i, "price", e.target.value)} required />
-                  </AdminField>
-                  {digital ? (
-                    <>
-                      <AdminField label="Resolución">
-                        <AdminInput value={v.resolution} onChange={(e) => setVariant(i, "resolution", e.target.value)} placeholder="6000 × 4000 px" />
-                      </AdminField>
-                      <AdminField label="Licencia" span={2}>
-                        <AdminInput value={v.license} onChange={(e) => setVariant(i, "license", e.target.value)} placeholder="Uso personal, no comercial" />
-                      </AdminField>
-                    </>
-                  ) : (
-                    <>
-                      <AdminField label={isNew || !v.id ? "Stock inicial" : "Stock actual"}>
-                        <AdminInput
-                          type="number"
-                          min="0"
-                          value={v.stock}
-                          onChange={(e) => setVariant(i, "stock", e.target.value)}
-                          disabled={!isNew && Boolean(v.id)}
-                        />
-                      </AdminField>
-                      <AdminField label="Alerta de stock bajo" hint="Avisa con esta cantidad o menos.">
-                        <AdminInput type="number" min="0" value={v.lowStockThreshold} onChange={(e) => setVariant(i, "lowStockThreshold", e.target.value)} />
-                      </AdminField>
-                      <AdminField label="Peso (g)" hint="Para cotizar Andreani.">
-                        <AdminInput type="number" min="0" value={v.weightGrams} onChange={(e) => setVariant(i, "weightGrams", e.target.value)} />
-                      </AdminField>
-                    </>
-                  )}
-                  {form.variants.length > 1 ? (
-                    <div className="flex items-end">
-                      <AdminButton
-                        variante="danger"
-                        tamano="sm"
-                        onClick={() => {
-                          setForm((f) => ({ ...f, variants: f.variants.filter((_, idx) => idx !== i) }));
-                          setDirty(true);
-                        }}
-                      >
-                        Quitar variante
-                      </AdminButton>
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-              <div>
-                <AdminButton
-                  variante="secondary"
-                  tamano="sm"
-                  onClick={() => {
-                    setForm((f) => ({ ...f, variants: [...f.variants, emptyVariant()] }));
-                    setDirty(true);
-                  }}
-                >
-                  + Agregar variante
-                </AdminButton>
-              </div>
-            </div>
-          </AdminSection>
+        <form id={FORM_ID} onSubmit={guardar} noValidate>
+          {DE_LIBRO ? (
+            <ProductoLibroForm
+              form={form}
+              onChange={update}
+              isNew={isNew}
+              books={libros}
+              productos={items}
+              errores={erroresCampos}
+              error={formError}
+            />
+          ) : (
+          <ProductoForm
+            form={form}
+            onChange={update}
+            isNew={isNew}
+            editingId={isNew ? null : editing?.id}
+            categories={categories}
+            products={items}
+            nuevaCategoria={nuevaCategoria}
+            setNuevaCategoria={setNuevaCategoria}
+            agregarCategoria={agregarCategoria}
+            error={formError}
+          />
+          )}
         </form>
       </AdminModal>
     </div>

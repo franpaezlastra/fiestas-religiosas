@@ -14,6 +14,53 @@ function textoStock(variant, digital) {
   return "En stock";
 }
 
+/**
+ * Elige la combinación que coincide con los valores marcados. Si esa no existe o no tiene stock,
+ * prioriza una disponible que respete la opción que se acaba de tocar.
+ */
+function buscarVariante(variants, valores, opcionTocada) {
+  const coincide = (v) => Object.entries(valores).every(([k, val]) => v.optionValues?.[k] === val);
+  const exacta = variants.find(coincide);
+  if (exacta) return exacta;
+  return (
+    variants.find((v) => v.available && v.optionValues?.[opcionTocada] === valores[opcionTocada]) ||
+    variants.find((v) => v.optionValues?.[opcionTocada] === valores[opcionTocada]) ||
+    variants[0]
+  );
+}
+
+function SelectorOpciones({ product, variant, onSelect }) {
+  return product.options.map((opcion) => (
+    <fieldset key={opcion.name} className="mt-5">
+      <legend className="text-sm font-medium text-azul-petroleo">
+        {opcion.name}: <span className="font-normal">{variant.optionValues?.[opcion.name]}</span>
+      </legend>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {opcion.values.map((valor) => {
+          const valores = { ...variant.optionValues, [opcion.name]: valor };
+          const candidata = product.variants.find((v) =>
+            Object.entries(valores).every(([k, val]) => v.optionValues?.[k] === val),
+          );
+          const elegida = variant.optionValues?.[opcion.name] === valor;
+          const agotada = !candidata?.available;
+          return (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={elegida}
+              onClick={() => onSelect(buscarVariante(product.variants, valores, opcion.name))}
+              className={`opcion-chip${elegida ? " is-activa" : ""}${agotada ? " is-agotada" : ""}`}
+              title={agotada ? "Sin stock en esta combinación" : undefined}
+            >
+              {valor}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  ));
+}
+
 export function PaginaProducto() {
   const { slug } = useParams();
   const dispatch = useDispatch();
@@ -89,7 +136,7 @@ export function PaginaProducto() {
           variantId: variant.id,
           slug: product.slug,
           name: product.name,
-          variantName: product.variants.length > 1 ? variant.name : null,
+          variantName: product.options?.length || product.variants.length > 1 ? variant.name : null,
           price: variant.price,
           image: product.images[0]?.url || null,
           stock: variant.stock,
@@ -155,9 +202,42 @@ export function PaginaProducto() {
             <h1 className="font-display text-3xl leading-tight text-azul-petroleo md:text-4xl">
               {product.name}
             </h1>
-            <p className="mt-3 text-2xl font-medium text-azul-petroleo">{formatPrecio(variant.price)}</p>
+            <p className="mt-3 flex flex-wrap items-baseline gap-3">
+              <span className="text-2xl font-medium text-azul-petroleo">{formatPrecio(variant.price)}</span>
+              {variant.compareAtPrice > variant.price ? (
+                <>
+                  <s className="text-lg text-azul-logo/60">{formatPrecio(variant.compareAtPrice)}</s>
+                  <span className="text-sm font-medium text-naranja-libro">
+                    {Math.round((1 - variant.price / variant.compareAtPrice) * 100)}% off
+                  </span>
+                </>
+              ) : null}
+            </p>
 
-            {product.variants.length > 1 ? (
+            {product.bundle?.length ? (
+              <div className="mt-5 border border-azul-logo/15 bg-blanco p-4">
+                <p className="text-sm font-medium text-azul-petroleo">Este combo incluye</p>
+                <ul className="mt-2 flex flex-col gap-1 text-sm">
+                  {product.bundle.map((b) => (
+                    <li key={b.variantId}>
+                      {b.quantity} × {b.productName}
+                      {b.variantName ? ` (${b.variantName})` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {product.options?.length ? (
+              <SelectorOpciones
+                product={product}
+                variant={variant}
+                onSelect={(v) => {
+                  setVariantId(v.id);
+                  setCantidad(1);
+                }}
+              />
+            ) : product.variants.length > 1 ? (
               <fieldset className="mt-6">
                 <legend className="text-sm font-medium text-azul-petroleo">
                   {digital ? "Licencia" : "Opción"}

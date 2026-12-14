@@ -6,7 +6,7 @@ import {
   fetchAdminNovedades,
   updateNovedad,
 } from "../../redux/slices/novedadesSlice";
-import { NOVEDADES_MOCKS, adminNovedadesService, novedadesMockControls } from "../../services";
+import { NOVEDADES_CAPS as CAPS, NOVEDADES_MOCKS, adminNovedadesService, novedadesMockControls } from "../../services";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
@@ -93,7 +93,22 @@ export function AdminNovedadesPage() {
   const fotos = useMemo(() => items.reduce((acc, n) => acc + n.images.length, 0), [items]);
   const esNueva = editando === "nueva";
 
-  function abrir(n) {
+  const [cargandoDetalle, setCargandoDetalle] = useState(false);
+
+  /* Con el backend real, el listado no trae texto ni fotos: se pide el detalle antes de editar. */
+  async function abrir(resumen) {
+    let n = resumen;
+    if (resumen?.resumenSinDetalle) {
+      setCargandoDetalle(true);
+      try {
+        n = await adminNovedadesService.get(resumen.id);
+      } catch (err) {
+        toast.push({ type: "error", message: err.message });
+        return;
+      } finally {
+        setCargandoDetalle(false);
+      }
+    }
     setEditando(n || "nueva");
     setForm(n ? aFormulario(n) : vacio());
     setImagenes(n ? imagenesDe(n) : []);
@@ -120,7 +135,7 @@ export function AdminNovedadesPage() {
     if (title.length < LIMITES_NOVEDAD.titleMin || title.length > LIMITES_NOVEDAD.titleMax) {
       errs.title = `Entre ${LIMITES_NOVEDAD.titleMin} y ${LIMITES_NOVEDAD.titleMax} caracteres.`;
     }
-    if (!form.date) errs.date = "Elegí la fecha.";
+    if (CAPS.fechaEvento && !form.date) errs.date = "Elegí la fecha.";
     if (form.summary.length > LIMITES_NOVEDAD.summaryMax) errs.summary = `Máximo ${LIMITES_NOVEDAD.summaryMax} caracteres.`;
     if (form.externalUrl && !/^https?:\/\/\S+\.\S+/.test(form.externalUrl.trim())) {
       errs.externalUrl = "Tiene que empezar con http:// o https://";
@@ -129,7 +144,7 @@ export function AdminNovedadesPage() {
     if (imagenes.some((i) => i.estado === "comprimiendo" || i.estado === "subiendo")) imgErr.general = "Esperá a que terminen de subir las fotos.";
     if (imagenes.some((i) => i.estado === "error")) imgErr.general = "Quitá las fotos que no se pudieron subir.";
     imagenes.forEach((i) => {
-      if (i.estado === "listo" && !i.alt.trim()) imgErr[i.key] = "Describí la foto en pocas palabras.";
+      if (CAPS.descripcionFotos && i.estado === "listo" && !i.alt.trim()) imgErr[i.key] = "Describí la foto en pocas palabras.";
     });
     if (Object.keys(imgErr).length) errs.imagenes = imgErr;
     setErrores(errs);
@@ -175,14 +190,17 @@ export function AdminNovedadesPage() {
 
   async function archivar(n) {
     const ok = await confirm.ask({
-      title: "Quitar novedad",
-      message: `“${n.title}” deja de verse en el sitio.`,
-      confirmLabel: "Quitar",
+      title: CAPS.archivar ? "Quitar novedad" : "Pasar a borrador",
+      message: CAPS.archivar
+        ? `“${n.title}” deja de verse en el sitio.`
+        : `“${n.title}” deja de verse en el sitio y queda como borrador: la podés volver a publicar cuando quieras.`,
+      confirmLabel: CAPS.archivar ? "Quitar" : "Pasar a borrador",
     });
     if (!ok) return;
     try {
       await dispatch(archiveNovedad(n.id)).unwrap();
-      toast.push({ type: "success", message: "Novedad quitada." });
+      toast.push({ type: "success", message: CAPS.archivar ? "Novedad quitada." : "Novedad pasada a borrador." });
+      if (!CAPS.archivar) dispatch(fetchAdminNovedades());
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     }
@@ -271,6 +289,12 @@ export function AdminNovedadesPage() {
         </div>
       ) : null}
 
+      {cargandoDetalle ? (
+        <div className="mb-4" role="status">
+          <AdminAlert>Abriendo la novedad…</AdminAlert>
+        </div>
+      ) : null}
+
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <AdminStatCard label="Publicadas" value={items.filter((n) => n.status === "PUBLISHED").length} />
         <AdminStatCard label="Borradores" value={items.filter((n) => n.status === "DRAFT").length} />
@@ -317,7 +341,8 @@ export function AdminNovedadesPage() {
         <form id={FORM_ID} onSubmit={guardar} noValidate>
           {errorForm ? <AdminAlert type="error">{errorForm}</AdminAlert> : null}
 
-          <AdminSection title="Qué y cuándo">
+          <AdminSection title={CAPS.tipo ? "Qué y cuándo" : "Novedad"}>
+            {CAPS.tipo ? (
             <AdminField label="Tipo">
               <AdminSelect value={form.type} onChange={(e) => set("type", e.target.value)}>
                 {Object.entries(TIPOS_NOVEDAD).map(([k, label]) => (
@@ -327,6 +352,7 @@ export function AdminNovedadesPage() {
                 ))}
               </AdminSelect>
             </AdminField>
+            ) : null}
             <AdminField label="Estado">
               <AdminSelect value={form.status} onChange={(e) => set("status", e.target.value)}>
                 <option value="DRAFT">Borrador (no se ve)</option>
@@ -336,11 +362,14 @@ export function AdminNovedadesPage() {
             <AdminField label="Título" required span={2} hint={errores.title}>
               <AdminInput value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={LIMITES_NOVEDAD.titleMax + 10} aria-invalid={errores.title ? "true" : undefined} />
             </AdminField>
+            {CAPS.fechaEvento ? (
             <AdminField label="Fecha del evento" required hint={errores.date || "Ordena el blog: la más reciente aparece primero."}>
               <AdminInput type="date" value={form.date} onChange={(e) => set("date", e.target.value)} aria-invalid={errores.date ? "true" : undefined} />
             </AdminField>
+            ) : null}
           </AdminSection>
 
+          {CAPS.lugar ? (
           <AdminSection title="Dónde fue" description="Opcional. Se muestra debajo del título.">
             <AdminField label="Lugar" span={2}>
               <AdminInput value={form.place} onChange={(e) => set("place", e.target.value)} placeholder="Ej.: Museo de Arte Sacro" />
@@ -359,17 +388,22 @@ export function AdminNovedadesPage() {
               </AdminSelect>
             </AdminField>
           </AdminSection>
+          ) : null}
 
-          <AdminSection title="Texto">
+          <AdminSection title="Texto" description={CAPS.resumen ? null : "Para publicar, la novedad necesita texto. La fecha que se muestra es la de publicación."}>
+            {CAPS.resumen ? (
             <AdminField label={`Resumen (${form.summary.length}/${LIMITES_NOVEDAD.summaryMax})`} span={2} hint={errores.summary || "Se ve en la tarjeta del listado."}>
               <AdminTextarea rows={2} value={form.summary} onChange={(e) => set("summary", e.target.value)} />
             </AdminField>
-            <AdminField label="Texto completo" span={2} hint="Separá los párrafos con una línea en blanco.">
+            ) : null}
+            <AdminField label="Texto completo" span={2} hint={errores.body || "Separá los párrafos con una línea en blanco."}>
               <AdminTextarea rows={7} value={form.body} onChange={(e) => set("body", e.target.value)} />
             </AdminField>
+            {CAPS.linkExterno ? (
             <AdminField label="Link externo (opcional)" span={2} hint={errores.externalUrl || "Por ejemplo, la nota en un diario o la página del evento."}>
               <AdminInput type="url" value={form.externalUrl} onChange={(e) => set("externalUrl", e.target.value)} placeholder="https://" aria-invalid={errores.externalUrl ? "true" : undefined} />
             </AdminField>
+            ) : null}
           </AdminSection>
 
           <AdminSection title="Fotos">
@@ -384,8 +418,13 @@ export function AdminNovedadesPage() {
                 }}
                 errores={errores.imagenes}
                 subir={adminNovedadesService.uploadImage}
-                maximo={LIMITES_NOVEDAD.imagenes}
-                ayuda="Las achicamos antes de subirlas. La portada es la foto de la tarjeta. Describí cada foto en pocas palabras."
+                maximo={CAPS.maxFotos}
+                conDescripcion={CAPS.descripcionFotos}
+                ayuda={
+                  CAPS.descripcionFotos
+                    ? "Las achicamos antes de subirlas. La portada es la foto de la tarjeta. Describí cada foto en pocas palabras."
+                    : `Hasta ${CAPS.maxFotos} fotos. Las achicamos antes de subirlas. La portada es la foto de la tarjeta.`
+                }
               />
             </div>
           </AdminSection>

@@ -1123,6 +1123,37 @@ select:focus-visible {
   }
 }
 
+/* Botones de opción del producto (Tapa, Idioma…) */
+.opcion-chip {
+  min-width: 3rem;
+  border: 1px solid rgb(65 93 130 / 0.3);
+  background: #ffffff;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-azul-petroleo);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.opcion-chip:hover {
+  border-color: var(--color-celeste-cielo);
+}
+
+.opcion-chip:focus-visible {
+  outline: 2px solid var(--color-celeste-cielo);
+  outline-offset: 2px;
+}
+
+.opcion-chip.is-activa {
+  border-color: var(--color-azul-petroleo);
+  background: var(--color-azul-petroleo);
+  color: #ffffff;
+}
+
+.opcion-chip.is-agotada:not(.is-activa) {
+  color: rgb(3 62 96 / 0.45);
+  text-decoration: line-through;
+}
+
 .opcion-radio {
   display: flex;
   cursor: pointer;

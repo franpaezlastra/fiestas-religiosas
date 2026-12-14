@@ -1322,6 +1322,7 @@ export const communityMockControls = {
 };
 
 function notaPrueba(u) {
+  if (u.role === "ADMIN") return "administrador: entra al panel";
   if (isSuspended(u)) return "suspendida";
   if (!u.emailVerified) return "email sin confirmar";
   if (!u.canPublishDirectly) return "nueva: publica con revisión";

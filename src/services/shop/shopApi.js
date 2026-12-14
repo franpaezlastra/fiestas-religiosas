@@ -1,60 +1,369 @@
-import { API_URL, api } from "../apiClient";
+import { ApiError, api } from "../apiClient";
+import { cloudinaryUploadUrl } from "../../utils/cloudinary";
 
 /**
- * Servicios reales de la tienda. Rutas relativas a VITE_API_URL (/api/v1).
- * Borrador hasta que exista docs/API_CONTRATO.md: si el contrato cambia una ruta,
- * se ajusta solo acá (shopMock.js tiene que devolver lo mismo).
+ * Tienda contra el backend real (rama preview del backend, Swagger en /docs).
+ * Traduce lo que devuelve el backend a la forma que ya usa el frontend, así las pantallas
+ * son las mismas con la simulación (shopMock.js) y con el backend.
+ *
+ * Hoy el backend tiene: productos (uno por libro), checkout con Mercado Pago, estado del pedido,
+ * stock con historial y pedidos del admin con cancelación y reintegros.
+ * Lo que todavía no tiene queda apagado en `capacidades` y las pantallas lo esconden.
  */
+export const capacidades = {
+  /** Productos ligados a un libro del catálogo (bookId). */
+  productoDeLibro: true,
+  categorias: false,
+  opcionesYCombos: false,
+  configuracion: false,
+  /** Envío: cotización Andreani, dirección y sucursales. */
+  envio: false,
+  dni: false,
+  /** Página del pedido con artículos (hoy solo hay un resumen del estado). */
+  detallePedidoPublico: false,
+  cambioDeEstado: false,
+  enviosAndreani: false,
+  arrepentimiento: false,
+  cancelarPendiente: true,
+  reintegros: true,
+};
 
-function withQuery(path, params = {}) {
-  const q = new URLSearchParams();
-  Object.entries(params).forEach(([key, value]) => {
-    if (value != null && value !== "") q.set(key, String(value));
-  });
-  const qs = q.toString();
-  return qs ? `${path}?${qs}` : path;
+const json = (method, body, headers) => ({ method, body: JSON.stringify(body), headers });
+const num = (x) => (x == null || x === "" ? null : Number(x));
+const precio = (x) => Number(x).toFixed(2);
+const nuevaClave = () =>
+  typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+/* ---------- Errores: códigos del backend → los que entienden las pantallas ---------- */
+
+const MENSAJES = {
+  INVALID_REQUEST: "Revisá los datos: hay algo que no es válido.",
+  IDEMPOTENCY_KEY_REQUIRED: "No pudimos iniciar el pago. Probá de nuevo.",
+  PRODUCT_NOT_FOUND: "Algún producto ya no está disponible.",
+  PRODUCT_NOT_ACTIVE: "Algún producto ya no está a la venta.",
+  INSUFFICIENT_STOCK: "Algunos productos ya no tienen stock suficiente.",
+  ORDER_NOT_FOUND: "No encontramos ese pedido.",
+  CHECKOUT_EXPIRED: "El pago venció. Volvé a iniciar la compra.",
+  CHECKOUT_NOT_ACTIVE: "Ese pago ya no está activo. Volvé a iniciar la compra.",
+  BOOK_NOT_FOUND: "No encontramos ese libro.",
+  INVALID_STOCK_ADJUSTMENT: "El stock no puede quedar negativo.",
+  CHECKOUT_FRONTEND_NOT_CONFIGURED: "La tienda todavía no está configurada para cobrar.",
+};
+
+const SIN_STOCK = ["INSUFFICIENT_STOCK", "PRODUCT_NOT_ACTIVE", "PRODUCT_NOT_FOUND"];
+
+async function llamar(path, options) {
+  try {
+    return await api(path, options);
+  } catch (err) {
+    if (!(err instanceof ApiError)) throw err;
+    const code = SIN_STOCK.includes(err.code) && path === "/public/checkout" ? "OUT_OF_STOCK" : err.code;
+    const message = MENSAJES[err.code] || (err.status === 409 && err.code === "CONFLICT" ? "Ese dato ya existe." : err.message);
+    throw new ApiError({ code, message, details: err.details }, err.status);
+  }
 }
 
-const json = (method, body) => ({ method, body: JSON.stringify(body) });
+function noDisponible(que) {
+  return Promise.reject(
+    new ApiError({ code: "NOT_IMPLEMENTED", message: `${que} todavía no está disponible en el backend.` }, 501),
+  );
+}
+
+/* ---------- Productos ---------- */
+
+function tituloDelLibro(book) {
+  if (!book) return null;
+  if (book.title) return book.title;
+  const t = book.translations?.find((x) => x.locale === "es") || book.translations?.[0];
+  return t?.title || null;
+}
+
+function tapaDelLibro(book) {
+  if (book?.coverImage) return book.coverImage;
+  const media = book?.images?.[0]?.media;
+  return media ? media.url || cloudinaryUploadUrl(media.storageKey) : null;
+}
+
+function aProducto(p) {
+  const nombre = tituloDelLibro(p.book) || p.sku;
+  const tapa = tapaDelLibro(p.book);
+  const disponible = p.isAvailable ?? (p.isActive && p.stock > 0);
+  const variante = {
+    id: p.id,
+    name: "Única",
+    optionValues: {},
+    sku: p.sku,
+    barcode: "",
+    price: num(p.price),
+    compareAtPrice: null,
+    stock: p.stock,
+    available: Boolean(disponible),
+    lowStockThreshold: null,
+    weightGrams: p.weightGrams ?? null,
+    dimensions:
+      p.lengthCm != null ? { lengthCm: num(p.lengthCm), widthCm: num(p.widthCm), heightCm: num(p.heightCm) } : null,
+    digital: null,
+  };
+  return {
+    id: p.id,
+    slug: p.id,
+    name: nombre,
+    type: "book",
+    fulfillment: "physical",
+    category: null,
+    categoryId: null,
+    status: p.isActive === false ? "DRAFT" : "PUBLISHED",
+    isActive: p.isActive ?? true,
+    shortDescription: "",
+    description: "",
+    images: tapa ? [{ url: tapa, alt: `Tapa de ${nombre}` }] : [],
+    options: [],
+    bundle: null,
+    variants: [variante],
+    priceFrom: variante.price,
+    available: variante.available,
+    bookId: p.book?.id || p.bookId || null,
+    currency: p.currency || "ARS",
+  };
+}
+
+const listaPublica = async () => (await llamar("/public/products?locale=es")).map(aProducto);
 
 export const shopService = {
-  listCategories: () => api("/shop/categories"),
-  listProducts: (params = {}) => api(withQuery("/shop/products", params)),
-  getProduct: (slug) => api(`/shop/products/${encodeURIComponent(slug)}`),
-  validateCart: (items) => api("/shop/cart/validate", json("POST", { items })),
+  listCategories: async () => [],
+  listProducts: async ({ q } = {}) => {
+    const query = String(q || "").trim().toLowerCase();
+    const lista = await listaPublica();
+    return query ? lista.filter((p) => p.name.toLowerCase().includes(query)) : lista;
+  },
+  /** El backend no tiene ficha por slug: el slug del frontend es el id del producto. */
+  getProduct: async (slug) => {
+    const p = (await listaPublica()).find((x) => x.id === slug);
+    if (!p) throw new ApiError({ code: "NOT_FOUND", message: "No encontramos ese producto." }, 404);
+    return p;
+  },
+  /** Sin endpoint propio: se compara el carrito con el catálogo público. */
+  validateCart: async (items = []) => {
+    const lista = await listaPublica();
+    return {
+      items: items.map(({ variantId, quantity }) => {
+        const p = lista.find((x) => x.id === variantId);
+        if (!p) return { variantId, status: "unavailable", stock: 0, price: null };
+        const stock = p.variants[0].stock;
+        let status = "ok";
+        if (!p.available || stock <= 0) status = "out_of_stock";
+        else if (quantity > stock) status = "insufficient_stock";
+        return { variantId, status, stock, price: p.priceFrom };
+      }),
+    };
+  },
 };
 
 export const shippingService = {
-  quote: (body) => api("/shipping/quote", json("POST", body)),
-  branches: (params) => api(withQuery("/shipping/branches", params)),
+  quote: () => noDisponible("La cotización de envíos"),
+  branches: () => noDisponible("La lista de sucursales"),
 };
 
+/* ---------- Pedidos ---------- */
+
+/** Estado del backend (MAYÚSCULAS) → estado del frontend. */
+function aEstado(status, payment) {
+  if (status === "PENDING_PAYMENT" && payment?.status === "REJECTED") return "payment_rejected";
+  return String(status || "").toLowerCase();
+}
+
+function aPedidoResumen(o) {
+  return {
+    id: o.id,
+    number: o.orderNumber,
+    publicToken: o.id,
+    status: aEstado(o.status, o.payment),
+    total: num(o.total),
+    currency: o.currency,
+    expiresAt: o.expiresAt,
+    updatedAt: o.updatedAt,
+    payment: o.payment ? { ...o.payment, status: String(o.payment.status || "").toLowerCase() } : null,
+    /* El estado público no trae artículos ni comprador. */
+    items: null,
+    buyer: null,
+    resumen: true,
+  };
+}
+
+function aPedidoAdmin(o) {
+  return {
+    id: o.id,
+    number: o.orderNumber,
+    publicToken: o.id,
+    status: aEstado(o.status, o.payment),
+    createdAt: o.createdAt,
+    paidAt: o.payment?.approvedAt || null,
+    expiresAt: o.expiresAt,
+    buyer: {
+      firstName: o.customerFirstName,
+      lastName: o.customerLastName,
+      email: o.customerEmail,
+      phone: o.customerPhone,
+      dni: null,
+    },
+    items: (o.items || []).map((i) => ({
+      productId: i.productId,
+      variantId: i.productId,
+      productName: i.nameSnapshot,
+      variantName: null,
+      sku: i.skuSnapshot,
+      fulfillment: "physical",
+      unitPrice: num(i.unitPrice),
+      quantity: i.quantity,
+      total: num(i.lineTotal),
+      components: null,
+    })),
+    shipping: null,
+    subtotal: num(o.subtotal),
+    discountTotal: num(o.discountTotal),
+    shippingCost: num(o.shippingTotal),
+    total: num(o.total),
+    currency: o.currency,
+    payment: o.payment
+      ? {
+          status: String(o.payment.status || "").toLowerCase(),
+          providerStatus: o.payment.providerStatus,
+          providerStatusDetail: o.payment.providerStatusDetail,
+          amount: num(o.payment.amount),
+          paidAmount: num(o.payment.paidAmount),
+          refunds: (o.payment.refunds || []).map((r) => ({ ...r, amount: num(r.amount) })),
+        }
+      : null,
+    history: [],
+  };
+}
+
 export const ordersService = {
-  create: (body) => api("/orders", json("POST", body)),
-  get: (publicToken) => api(`/orders/${encodeURIComponent(publicToken)}`),
-  requestWithdrawal: (body) => api("/orders/withdrawals", json("POST", body)),
+  /**
+   * POST /public/checkout. Cada intento lleva su Idempotency-Key: si se corta la conexión,
+   * reintentar con la misma clave no crea dos pedidos.
+   */
+  create: async (body) => {
+    const clave = body.idempotencyKey || nuevaClave();
+    const res = await llamar(
+      "/public/checkout",
+      json(
+        "POST",
+        {
+          items: body.items.map((i) => ({ productId: i.variantId, quantity: i.quantity })),
+          customer: {
+            email: body.buyer.email.trim(),
+            firstName: body.buyer.firstName.trim(),
+            lastName: body.buyer.lastName.trim(),
+            phone: body.buyer.phone.trim(),
+          },
+        },
+        { "Idempotency-Key": clave },
+      ),
+    );
+    return {
+      orderId: res.orderId,
+      number: res.orderNumber,
+      publicToken: res.orderId,
+      total: null,
+      checkoutUrl: res.checkoutUrl,
+      expiresAt: res.expiresAt,
+    };
+  },
+  get: async (orderId) => aPedidoResumen(await llamar(`/public/orders/${encodeURIComponent(orderId)}/status`)),
+  requestWithdrawal: () => noDisponible("El botón de arrepentimiento"),
+};
+
+/* ---------- Admin ---------- */
+
+const MOTIVOS = {
+  INITIAL_STOCK: "Stock inicial",
+  RESTOCK: "Reposición",
+  RESERVATION: "Reserva por compra",
+  RELEASE: "Reserva liberada",
+  MANUAL_ADJUSTMENT: "Ajuste manual",
+  RETURN: "Devolución",
 };
 
 export const adminShopService = {
-  listProducts: () => api("/admin/shop/products"),
-  createProduct: (body) => api("/admin/shop/products", json("POST", body)),
-  updateProduct: (id, body) => api(`/admin/shop/products/${id}`, json("PATCH", body)),
-  archiveProduct: (id) => api(`/admin/shop/products/${id}`, { method: "DELETE" }),
-  adjustStock: (variantId, body) =>
-    api(`/admin/shop/variants/${variantId}/stock-adjustments`, json("POST", body)),
-  stockMovements: (params = {}) => api(withQuery("/admin/shop/stock-movements", params)),
-  listCategories: () => api("/admin/shop/categories"),
-  createCategory: (body) => api("/admin/shop/categories", json("POST", body)),
+  listProducts: async () => (await llamar("/admin/products")).map(aProducto),
+  /** Body del backend: { bookId, sku, price, initialStock, isActive, weightGrams, heightCm, widthCm, lengthCm }. */
+  createProduct: async (body) =>
+    aProducto(await llamar("/admin/products", json("POST", { ...body, price: precio(body.price) }))),
+  updateProduct: async (id, body) =>
+    aProducto(
+      await llamar(`/admin/products/${id}`, json("PATCH", body.price != null ? { ...body, price: precio(body.price) } : body)),
+    ),
+  /** No se borran: se desactivan (dejan de venderse y los pedidos viejos los siguen usando). */
+  archiveProduct: async (id) => {
+    await llamar(`/admin/products/${id}`, json("PATCH", { isActive: false }));
+    return null;
+  },
+  adjustStock: async (variantId, { delta, reason }) =>
+    aProducto(
+      await llamar(
+        `/admin/products/${variantId}/inventory-adjustments`,
+        json("POST", { quantityDelta: Number(delta), reason: String(reason || "").trim() || "Ajuste manual" }),
+      ),
+    ),
+  stockMovements: async ({ productId } = {}) => {
+    const rows = await llamar(`/admin/products/${productId}/inventory-movements?page=1&pageSize=100`);
+    return (Array.isArray(rows) ? rows : rows?.data || []).map((m) => ({
+      id: m.id,
+      variantId: m.productId,
+      delta: m.quantityDelta,
+      reason: m.reason && m.reason !== "Initial stock" ? m.reason : MOTIVOS[m.type] || m.type,
+      orderNumber: null,
+      stockAfter: m.stockAfter,
+      at: m.createdAt,
+      admin: m.admin?.email || null,
+    }));
+  },
+  listCategories: async () => [],
+  createCategory: () => noDisponible("Las categorías"),
+  getSettings: () => noDisponible("La configuración de la tienda"),
+  updateSettings: () => noDisponible("La configuración de la tienda"),
+};
+
+const FILTRO_ESTADO = {
+  pending_payment: "PENDING_PAYMENT",
+  paid: "PAID",
+  preparing: "PREPARING",
+  shipped: "SHIPPED",
+  delivered: "DELIVERED",
+  cancelled: "CANCELLED",
+  expired: "EXPIRED",
+  refunded: "REFUNDED",
 };
 
 export const adminOrdersService = {
-  list: (params = {}) => api(withQuery("/admin/orders", params)),
-  get: (id) => api(`/admin/orders/${id}`),
-  updateStatus: (id, body) => api(`/admin/orders/${id}/status`, json("PATCH", body)),
-  createShipment: (id) => api(`/admin/orders/${id}/shipment`, { method: "POST" }),
-  /** La etiqueta es un PDF: se abre directo (la cookie de sesión viaja sola). */
-  labelUrl: async (id) => `${API_URL}/admin/orders/${id}/shipment/label`,
-  listWithdrawals: () => api("/admin/orders/withdrawals"),
+  list: async ({ status, q } = {}) => {
+    const params = new URLSearchParams({ page: "1", pageSize: "100" });
+    if (status && FILTRO_ESTADO[status]) params.set("status", FILTRO_ESTADO[status]);
+    if (q) params.set(String(q).includes("@") ? "customerEmail" : "orderNumber", q);
+    const rows = await llamar(`/admin/orders?${params}`);
+    return (Array.isArray(rows) ? rows : rows?.data || []).map(aPedidoAdmin);
+  },
+  get: async (id) => aPedidoAdmin(await llamar(`/admin/orders/${id}`)),
+  /** Solo pedidos esperando el pago: libera el stock reservado. */
+  cancel: async (id) =>
+    aPedidoAdmin(await llamar(`/admin/orders/${id}/cancel`, json("POST", {}, { "Idempotency-Key": nuevaClave() }))),
+  /** Reintegro total (sin monto) o parcial. Puede quedar en proceso hasta que Mercado Pago confirme. */
+  refund: async (id, { amount, reason } = {}) =>
+    llamar(
+      `/admin/orders/${id}/refunds`,
+      json(
+        "POST",
+        { ...(amount ? { amount: precio(amount) } : {}), ...(reason ? { reason } : {}) },
+        { "Idempotency-Key": nuevaClave() },
+      ),
+    ),
+  updateStatus: () => noDisponible("El cambio de estado de pedidos"),
+  createShipment: () => noDisponible("La generación de envíos"),
+  labelUrl: () => noDisponible("La etiqueta de envío"),
+  listWithdrawals: async () => [],
 };
 
 /* Solo existen en la simulación */

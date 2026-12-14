@@ -1,9 +1,17 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { visualizer } from "rollup-plugin-visualizer";
 
-export default defineConfig({
+/**
+ * API_PROXY_TARGET (en .env.development.local, no se sube): a qué backend apunta el proxy
+ * de `npm run dev`. Por defecto, producción. Para probar Preview:
+ *   API_PROXY_TARGET=https://api-preview.fiestasreligiosas.com
+ */
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const proxyTarget = env.API_PROXY_TARGET || "https://api.fiestasreligiosas.com";
+  return {
   plugins: [
     react(),
     tailwindcss(),
@@ -32,7 +40,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "https://api.fiestasreligiosas.com",
+        target: proxyTarget,
         changeOrigin: true,
         secure: true,
         cookieDomainRewrite: "",
@@ -50,4 +58,5 @@ export default defineConfig({
       },
     },
   },
+};
 });

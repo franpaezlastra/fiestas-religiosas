@@ -89,6 +89,8 @@ export const ESTADOS_PEDIDO = {
   shipped: { label: "Enviado", tono: "info" },
   delivered: { label: "Entregado", tono: "ok" },
   cancelled: { label: "Cancelado", tono: "error" },
+  expired: { label: "Vencido sin pagar", tono: "error" },
+  refunded: { label: "Reintegrado", tono: "info" },
 };
 
 export function estadoPedido(status) {
@@ -104,25 +106,72 @@ export const TRANSICIONES_PEDIDO = {
   shipped: ["delivered"],
   delivered: [],
   cancelled: [],
+  expired: [],
+  refunded: [],
 };
 
 /**
- * Por ahora la tienda vende solo libros (físicos, con envío).
- * Para sumar fotografías digitales u otros productos, poner en false: el carrito, el checkout
- * y el admin ya soportan productos digitales y variantes.
+ * Por ahora la tienda vende solo productos físicos con envío (libros, combos y otros).
+ * Para sumar fotografías digitales, poner en false: el carrito, el checkout
+ * y el admin ya soportan productos digitales.
  */
 export const TIENDA_SOLO_LIBROS = true;
 
 export const TIPOS_PRODUCTO = {
   book: "Libro",
+  bundle: "Combo",
+  other: "Otro producto",
   photo: "Fotografía",
-  other: "Otro",
 };
+
+/** Tipos que se pueden elegir en el admin mientras la tienda vende solo físicos. */
+export const TIPOS_FISICOS = ["book", "bundle", "other"];
 
 export const ENTREGAS = {
   physical: "Físico (con envío)",
   digital: "Digital (descarga)",
 };
+
+/** Como Tiendanube/Shopify: hasta 3 opciones por producto (ej. Tapa, Idioma, Edición). */
+export const MAX_OPCIONES = 3;
+export const MAX_COMBINACIONES = 100;
+
+/**
+ * Categorías de ítem de Mercado Pago (campo items.category_id). Ayudan a que se aprueben más pagos.
+ * Lista de la documentación de Checkout Pro; el backend la manda tal cual.
+ */
+export const CATEGORIAS_MP = {
+  learnings: "Educación y libros",
+  art: "Arte",
+  entertainment: "Entretenimiento",
+  fashion: "Ropa y accesorios",
+  home: "Hogar",
+  others: "Otros",
+};
+
+/** Lo que permite Mercado Pago para el título de un ítem. */
+export const MP_MAX_TITULO = 256;
+/** Nombre que aparece en el resumen de la tarjeta (statement_descriptor). */
+export const MP_MAX_DESCRIPTOR = 22;
+
+/** Límites de Andreani para un envío B2C de un bulto. */
+export const ANDREANI_MAX_KG = 50;
+
+export const esCombo = (product) => product?.type === "bundle";
+
+/** Nombre de una combinación a partir de sus valores: "Tapa dura · Español". */
+export function nombreCombinacion(optionValues = {}, options = []) {
+  return options.map((o) => optionValues[o.name]).filter(Boolean).join(" · ");
+}
+
+/** Producto cartesiano de las opciones: [{Tapa: "Dura", Idioma: "Español"}, …]. */
+export function combinaciones(options = []) {
+  const validas = options.filter((o) => o.name && o.values?.length);
+  return validas.reduce(
+    (acc, o) => acc.flatMap((combo) => o.values.map((v) => ({ ...combo, [o.name]: v }))),
+    [{}],
+  );
+}
 
 /** Cuántas unidades hay en total de un producto físico (null si es digital). */
 export function stockTotal(product) {
@@ -131,10 +180,18 @@ export function stockTotal(product) {
 }
 
 export function tieneStockBajo(product) {
-  if (product.fulfillment === "digital") return false;
+  if (product.fulfillment === "digital" || esCombo(product)) return false;
   return product.variants.some(
     (v) => v.lowStockThreshold != null && (v.stock ?? 0) <= v.lowStockThreshold,
   );
+}
+
+/** Volumen en cm³ que pide Andreani (largo × ancho × alto). */
+export function volumenCm3(dimensions) {
+  if (!dimensions) return null;
+  const { lengthCm, widthCm, heightCm } = dimensions;
+  if (!(lengthCm > 0 && widthCm > 0 && heightCm > 0)) return null;
+  return Math.round(lengthCm * widthCm * heightCm);
 }
 
 export const ULTIMO_PEDIDO_KEY = "fr-ultimo-pedido";

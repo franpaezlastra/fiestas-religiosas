@@ -51,6 +51,12 @@ export const NAV_LIBRO = [
     resumen: "Presentaciones, muestras y notas de prensa del libro.",
   },
   {
+    to: "/conferencias",
+    label: "Conferencias",
+    kicker: "Recorridos",
+    resumen: "Charlas, visitas a fiestas, muestras y entrevistas del autor por todo el país.",
+  },
+  {
     to: "/escritores",
     label: "Escritores",
     kicker: "Colaboraciones",

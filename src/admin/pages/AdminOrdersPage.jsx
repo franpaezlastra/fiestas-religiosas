@@ -5,7 +5,7 @@ import {
   fetchAdminOrders,
   updateOrderStatus,
 } from "../../redux/slices/ordersSlice";
-import { USE_MOCKS, adminOrdersService, mockControls } from "../../services";
+import { SHOP_CAPS, USE_MOCKS, adminOrdersService, mockControls } from "../../services";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
@@ -57,13 +57,24 @@ function OrderBadge({ status }) {
 
 const ESTADOS_PAGO = {
   created: "sin iniciar",
+  pending: "pendiente",
   in_process: "en proceso",
   approved: "aprobado",
   rejected: "rechazado",
+  cancelled: "cancelado",
+  expired: "vencido",
+  partially_refunded: "reintegro parcial",
+  refunded: "reintegrado",
+  error: "error al crear el pago",
 };
 
+const ESTADOS_REINTEGRO = { pending: "pendiente", processing: "en proceso", processed: "hecho", failed: "falló" };
+
+/** Pedidos que se pueden reintegrar desde el panel (backend real). */
+const REINTEGRABLES = ["paid", "preparing", "shipped", "delivered"];
+
 function envioResumen(order) {
-  if (!order.shipping) return "Digital";
+  if (!order.shipping) return SHOP_CAPS.envio ? "Digital" : "A coordinar";
   if (order.shipping.type === "pickup") return "Retiro";
   return order.shipping.type === "branch" ? "Sucursal" : "Domicilio";
 }
@@ -103,7 +114,11 @@ export function AdminOrdersPage() {
   );
   const pagination = useAdminPagination(porEstado, { filterFn: filterOrders });
   const selected = items.find((o) => o.id === selectedId) || null;
-  const transiciones = selected ? TRANSICIONES_PEDIDO[selected.status] || [] : [];
+  const transiciones =
+    selected && SHOP_CAPS.cambioDeEstado ? TRANSICIONES_PEDIDO[selected.status] || [] : [];
+  const puedeCancelar = SHOP_CAPS.cancelarPendiente && selected?.status === "pending_payment";
+  const puedeReintegrar =
+    SHOP_CAPS.reintegros && REINTEGRABLES.includes(selected?.status) && selected?.payment?.status !== "refunded";
 
   const count = (st) => items.filter((o) => o.status === st).length;
 
@@ -159,6 +174,46 @@ export function AdminOrdersPage() {
       a.target = "_blank";
       a.rel = "noopener";
       a.click();
+    } catch (err) {
+      toast.push({ type: "error", message: err.message });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /* Backend real: cancela un pedido que espera el pago y libera el stock reservado. */
+  async function cancelarPendiente() {
+    const ok = await confirm.ask({
+      title: "Cancelar pedido",
+      message: `¿Cancelar el pedido ${selected.number}? Todavía no se pagó: el stock reservado vuelve a estar disponible.`,
+      confirmLabel: "Cancelar pedido",
+    });
+    if (!ok) return;
+    setBusy("cancelar");
+    try {
+      await adminOrdersService.cancel(selected.id);
+      toast.push({ type: "success", message: `Pedido ${selected.number} cancelado.` });
+      cargar();
+    } catch (err) {
+      toast.push({ type: "error", message: err.message });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /* Backend real: reintegro total por Mercado Pago. */
+  async function reintegrar() {
+    const ok = await confirm.ask({
+      title: "Reintegrar el pago",
+      message: `¿Devolver ${formatPrecio(selected.total)} del pedido ${selected.number}? El dinero vuelve al comprador por Mercado Pago. Puede quedar "en proceso" unos minutos.`,
+      confirmLabel: "Reintegrar",
+    });
+    if (!ok) return;
+    setBusy("reintegro");
+    try {
+      await adminOrdersService.refund(selected.id, { reason: "Reintegro desde el panel" });
+      toast.push({ type: "success", message: "Reintegro pedido a Mercado Pago." });
+      cargar();
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     } finally {
@@ -319,7 +374,8 @@ export function AdminOrdersPage() {
             <section>
               <h3 className="mb-2 font-semibold">Comprador</h3>
               <p>
-                {selected.buyer.firstName} {selected.buyer.lastName} · DNI {selected.buyer.dni}
+                {selected.buyer.firstName} {selected.buyer.lastName}
+                {selected.buyer.dni ? ` · DNI ${selected.buyer.dni}` : ""}
               </p>
               <p>
                 {selected.buyer.email} · {selected.buyer.phone}
@@ -335,6 +391,15 @@ export function AdminOrdersPage() {
                       {i.quantity} × {i.productName}
                       {i.variantName ? ` (${i.variantName})` : ""}
                       {i.fulfillment === "digital" ? " · digital" : ""}
+                      {i.sku ? <span className="text-xs text-[var(--admin-text-muted)]"> · {i.sku}</span> : null}
+                      {i.components?.length ? (
+                        <span className="mt-0.5 block text-xs text-[var(--admin-text-muted)]">
+                          Armar con:{" "}
+                          {i.components
+                            .map((c) => `${c.quantity} × ${c.productName}${c.variantName ? ` (${c.variantName})` : ""}`)
+                            .join(", ")}
+                        </span>
+                      ) : null}
                     </span>
                     <span>{formatPrecio(i.total)}</span>
                   </li>
@@ -414,6 +479,50 @@ export function AdminOrdersPage() {
               </section>
             ) : null}
 
+            {!selected.shipping && !SHOP_CAPS.envio ? (
+              <section>
+                <h3 className="mb-2 font-semibold">Envío</h3>
+                <p className="text-[var(--admin-text-muted)]">
+                  A coordinar con el comprador por email o teléfono: el checkout todavía no pide dirección.
+                </p>
+              </section>
+            ) : null}
+
+            {selected.payment?.refunds?.length ? (
+              <section>
+                <h3 className="mb-2 font-semibold">Reintegros</h3>
+                <ul className="flex flex-col gap-1">
+                  {selected.payment.refunds.map((r) => (
+                    <li key={r.id} className="flex justify-between gap-3">
+                      <span>
+                        {formatFecha(r.createdAt)} · {ESTADOS_REINTEGRO[String(r.status).toLowerCase()] || r.status}
+                      </span>
+                      <span>{formatPrecio(r.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {puedeCancelar || puedeReintegrar ? (
+              <section>
+                <h3 className="mb-2 font-semibold">Acciones</h3>
+                <div className="flex flex-wrap gap-2">
+                  {puedeCancelar ? (
+                    <AdminButton variante="danger" onClick={cancelarPendiente} disabled={busy != null}>
+                      {busy === "cancelar" ? "Cancelando…" : "Cancelar pedido"}
+                    </AdminButton>
+                  ) : null}
+                  {puedeReintegrar ? (
+                    <AdminButton variante="secondary" onClick={reintegrar} disabled={busy != null}>
+                      {busy === "reintegro" ? "Pidiendo reintegro…" : "Reintegrar el pago"}
+                    </AdminButton>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
+
+            {selected.history?.length ? (
             <section>
               <h3 className="mb-2 font-semibold">Historial</h3>
               <ol className="flex flex-col gap-1 text-[var(--admin-text-muted)]">
@@ -424,6 +533,7 @@ export function AdminOrdersPage() {
                 ))}
               </ol>
             </section>
+            ) : null}
           </div>
         ) : null}
       </AdminModal>

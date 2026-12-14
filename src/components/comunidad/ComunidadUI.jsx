@@ -135,7 +135,7 @@ export function ModalIngresar({ open, onClose, motivo = "Para participar en la c
       <p>{motivo}, ingresá con tu cuenta o creá una nueva. Es gratis.</p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Link
-          to="/comunidad/ingresar"
+          to="/ingresar"
           state={{ from }}
           data-autofocus
           className="boton-sitio inline-flex items-center justify-center bg-azul-petroleo px-6 py-3 text-sm font-medium text-blanco hover:bg-celeste-cielo"

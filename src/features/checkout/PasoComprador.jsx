@@ -5,6 +5,7 @@ import {
   validarRequerido,
   validarTelefono,
 } from "../../utils/tienda";
+import { SHOP_CAPS } from "../../services";
 
 export function validarComprador(c) {
   const errs = {
@@ -12,7 +13,7 @@ export function validarComprador(c) {
     lastName: validarRequerido(c.lastName, "El apellido"),
     email: validarEmail(c.email),
     phone: validarTelefono(c.phone),
-    dni: validarDni(c.dni),
+    dni: SHOP_CAPS.dni ? validarDni(c.dni) : null,
   };
   return Object.fromEntries(Object.entries(errs).filter(([, v]) => v));
 }
@@ -45,8 +46,13 @@ export function PasoComprador({ value, onChange, errores }) {
         value={value.phone}
         onChange={set("phone")}
         error={errores.phone}
-        hint="Con código de área. Andreani lo usa para coordinar la entrega."
+        hint={
+          SHOP_CAPS.envio
+            ? "Con código de área. Andreani lo usa para coordinar la entrega."
+            : "Con código de área. Te escribimos para coordinar la entrega."
+        }
       />
+      {SHOP_CAPS.dni ? (
       <Campo
         id="dni"
         label="DNI"
@@ -57,6 +63,7 @@ export function PasoComprador({ value, onChange, errores }) {
         error={errores.dni}
         hint="Sin puntos. Lo pide Mercado Pago para la factura."
       />
+      ) : null}
     </div>
   );
 }

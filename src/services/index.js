@@ -5,6 +5,8 @@ import * as communityApi from "./community/communityApi";
 import * as communityMock from "./community/communityMock";
 import * as novedadesApi from "./novedades/novedadesApi";
 import * as novedadesMock from "./novedades/novedadesMock";
+import * as conferenciasApi from "./conferencias/conferenciasApi";
+import * as conferenciasMock from "./conferencias/conferenciasMock";
 
 /** VITE_USE_MOCKS=true → tienda simulada (sin backend). El resto del sitio no cambia. */
 export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
@@ -17,6 +19,8 @@ export const adminShopService = shop.adminShopService;
 export const adminOrdersService = shop.adminOrdersService;
 export const paymentSimulator = shop.paymentSimulator;
 export const mockControls = shop.mockControls;
+/** Qué partes de la tienda existen en el backend que se está usando (la simulación las tiene todas). */
+export const SHOP_CAPS = shop.capacidades;
 
 /** VITE_COMMUNITY_MOCKS=true → Comunidad simulada, independiente de la tienda. */
 export const COMMUNITY_MOCKS = import.meta.env.VITE_COMMUNITY_MOCKS === "true";
@@ -35,6 +39,16 @@ const novedades = NOVEDADES_MOCKS ? novedadesMock : novedadesApi;
 export const novedadesService = novedades.novedadesService;
 export const adminNovedadesService = novedades.adminNovedadesService;
 export const novedadesMockControls = novedades.novedadesMockControls;
+/** Qué campos de Novedades guarda el backend que se está usando (la simulación los tiene todos). */
+export const NOVEDADES_CAPS = novedades.capacidades;
+
+/** VITE_CONFERENCIAS_MOCKS=true → Conferencias y recorridos simulados. */
+export const CONFERENCIAS_MOCKS = import.meta.env.VITE_CONFERENCIAS_MOCKS === "true";
+const conferencias = CONFERENCIAS_MOCKS ? conferenciasMock : conferenciasApi;
+
+export const conferenciasService = conferencias.conferenciasService;
+export const adminConferenciasService = conferencias.adminConferenciasService;
+export const conferenciasMockControls = conferencias.conferenciasMockControls;
 
 export const authService = {
   login: (email, password) =>

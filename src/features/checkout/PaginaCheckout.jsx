@@ -8,7 +8,7 @@ import {
   selectCartSubtotal,
   validateCart,
 } from "../../redux/slices/cartSlice";
-import { ordersService } from "../../services";
+import { SHOP_CAPS, ordersService } from "../../services";
 import { Boton } from "../../components/ui/Boton";
 import { EncabezadoTienda } from "../../components/tienda/TiendaUI";
 import { ULTIMO_PEDIDO_KEY, formatPrecio } from "../../utils/tienda";
@@ -29,7 +29,10 @@ export function PaginaCheckout() {
   const navigate = useNavigate();
   const items = useSelector(selectCartItems);
   const subtotal = useSelector(selectCartSubtotal);
-  const hasPhysical = useSelector(selectCartHasPhysical);
+  const tieneFisicos = useSelector(selectCartHasPhysical);
+  /* Con el backend real todavía no hay envío: se saltea el paso y la entrega se coordina después. */
+  const hasPhysical = tieneFisicos && SHOP_CAPS.envio;
+  const entregaACoordinar = tieneFisicos && !SHOP_CAPS.envio;
 
   const pasos = hasPhysical ? ["Tus datos", "Envío", "Resumen"] : ["Tus datos", "Resumen"];
   const [paso, setPaso] = useState(0);
@@ -39,6 +42,8 @@ export function PaginaCheckout() {
   const [terminos, setTerminos] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [errorGeneral, setErrorGeneral] = useState(null);
+  /* Una clave por intento de pago: si el pedido se corta y se reintenta, no se crean dos órdenes. */
+  const claveIntento = useRef(null);
   const tituloRef = useRef(null);
 
   /* Si el carrito tiene problemas (stock, bajas), no se puede pagar. */
@@ -86,7 +91,9 @@ export function PaginaCheckout() {
     setEnviando(true);
     setErrorGeneral(null);
     try {
+      if (!claveIntento.current) claveIntento.current = crypto.randomUUID?.() || String(Date.now());
       const body = {
+        idempotencyKey: claveIntento.current,
         buyer: { ...comprador, dni: comprador.dni.replace(/\./g, "") },
         items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
         shipping: hasPhysical
@@ -121,6 +128,8 @@ export function PaginaCheckout() {
         setErrores({ postalCode: err.message });
         return;
       }
+      /* El pago venció o ya no sirve: el próximo intento necesita una clave nueva. */
+      if (["CHECKOUT_EXPIRED", "CHECKOUT_NOT_ACTIVE"].includes(err.code)) claveIntento.current = null;
       setErrorGeneral(err.message || "No pudimos crear la orden. Probá de nuevo.");
     }
   }
@@ -176,8 +185,12 @@ export function PaginaCheckout() {
                     {comprador.firstName} {comprador.lastName}
                     <br />
                     {comprador.email} · {comprador.phone}
-                    <br />
-                    DNI {comprador.dni}
+                    {SHOP_CAPS.dni ? (
+                      <>
+                        <br />
+                        DNI {comprador.dni}
+                      </>
+                    ) : null}
                   </dd>
                   <button type="button" className="mt-1 text-celeste-cielo underline" onClick={() => setPaso(0)}>
                     Cambiar
@@ -204,6 +217,14 @@ export function PaginaCheckout() {
                     >
                       Cambiar
                     </button>
+                  </div>
+                ) : entregaACoordinar ? (
+                  <div>
+                    <dt className="font-medium text-azul-petroleo">Entrega</dt>
+                    <dd>
+                      Después del pago te escribimos a {comprador.email} o al {comprador.phone} para coordinar el envío
+                      y su costo.
+                    </dd>
                   </div>
                 ) : (
                   <div>
@@ -298,6 +319,12 @@ export function PaginaCheckout() {
               <dt>Subtotal</dt>
               <dd>{formatPrecio(subtotal)}</dd>
             </div>
+            {entregaACoordinar ? (
+              <div className="flex justify-between">
+                <dt>Envío</dt>
+                <dd>A coordinar</dd>
+              </div>
+            ) : null}
             {hasPhysical ? (
               <div className="flex justify-between">
                 <dt>Envío</dt>

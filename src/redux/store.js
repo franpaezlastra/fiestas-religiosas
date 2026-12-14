@@ -15,6 +15,7 @@ import userAuthReducer from "./slices/userAuthSlice";
 import communityReducer from "./slices/communitySlice";
 import communityAdminReducer from "./slices/communityAdminSlice";
 import novedadesReducer from "./slices/novedadesSlice";
+import conferenciasReducer from "./slices/conferenciasSlice";
 
 export const store = configureStore({
   reducer: {
@@ -34,6 +35,7 @@ export const store = configureStore({
     community: communityReducer,
     communityAdmin: communityAdminReducer,
     novedades: novedadesReducer,
+    conferencias: conferenciasReducer,
   },
 });
 

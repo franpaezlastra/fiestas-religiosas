@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { login, setAdminDesdeUsuario } from "../../../redux/slices/authSlice";
 import {
   forgotPassword,
   loginUser,
+  logoutUser,
   registerUser,
   resendVerification,
   resetPassword,
@@ -124,21 +126,64 @@ function CasillasLegales({ terminos, setTerminos, edad, setEdad, intentado, pref
   );
 }
 
-/* ---------- /comunidad/ingresar ---------- */
+/* ---------- /ingresar (también /comunidad/ingresar) ---------- */
 
+const esRutaAdmin = (ruta) => ruta === "/admin" || ruta.startsWith("/admin/");
+
+/**
+ * Ingreso único: un solo formulario para todas las cuentas. Según el rol se abre un panel distinto:
+ * - role "ADMIN" → panel de administración;
+ * - el resto → la comunidad (o la página desde la que venía).
+ * Mientras el backend tenga dos logins separados, si la cuenta no existe en la comunidad se prueba
+ * con el login del panel de siempre (/auth/login). Ver docs/PROPUESTA_ROLES.md.
+ */
 export function PaginaIngresar() {
-  useMetaPagina({ title: "Ingresar", description: "Ingresá a la comunidad de Fiestas Religiosas." });
+  useMetaPagina({ title: "Ingresar", description: "Ingresá a tu cuenta de Fiestas Religiosas." });
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const destino = useDestino();
   const user = useSelector((s) => s.userAuth.user);
+  const admin = useSelector((s) => s.auth.admin);
   const [form, setForm] = useState({ email: "", password: "" });
   const [errores, setErrores] = useState({});
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  if (user && !enviando) return <Navigate to={destino} replace />;
+  const vieneDelPanel = esRutaAdmin(destino);
+  const destinoAdmin = vieneDelPanel ? destino : "/admin";
+  const destinoUsuario = vieneDelPanel ? "/comunidad" : destino;
+  const sinPermiso = Boolean(location.state?.sinPermiso);
+
+  /* Entró con una cuenta común e intentó abrir el panel: se lo explicamos en vez de rebotar. */
+  if (sinPermiso && user && user.role !== "ADMIN" && !admin && !enviando) {
+    return (
+      <Marco titulo="Sin acceso al panel" kicker="Tu cuenta">
+        <div className="flex flex-col gap-4">
+          <Alerta tono="info">
+            Ingresaste como <strong>{user.email}</strong>. Esta cuenta es de la comunidad y no tiene permiso para el panel
+            de administración.
+          </Alerta>
+          <Boton to="/comunidad">Ir a la comunidad</Boton>
+          <button
+            type="button"
+            className="text-sm text-celeste-cielo underline"
+            onClick={async () => {
+              await dispatch(logoutUser());
+              navigate("/ingresar", { replace: true, state: { from: { pathname: destinoAdmin } } });
+            }}
+          >
+            Ingresar con otra cuenta
+          </button>
+        </div>
+      </Marco>
+    );
+  }
+
+  if (!enviando) {
+    if (admin || user?.role === "ADMIN") return <Navigate to={destinoAdmin} replace />;
+    if (user && !vieneDelPanel) return <Navigate to={destinoUsuario} replace />;
+  }
 
   async function enviar(e) {
     e.preventDefault();
@@ -151,36 +196,59 @@ export function PaginaIngresar() {
     setError(null);
     if (Object.keys(errs).length) return enfocarPrimerError();
     setEnviando(true);
+    const credenciales = { email: form.email.trim(), password: form.password };
     try {
-      await dispatch(loginUser({ email: form.email.trim(), password: form.password })).unwrap();
-      navigate(destino, { replace: true });
+      const cuenta = await dispatch(loginUser(credenciales)).unwrap();
+      if (cuenta?.role === "ADMIN") {
+        dispatch(setAdminDesdeUsuario(cuenta));
+        navigate(destinoAdmin, { replace: true });
+      } else if (vieneDelPanel) {
+        navigate("/ingresar", { replace: true, state: { from: location.state?.from, sinPermiso: true } });
+        setEnviando(false);
+      } else {
+        navigate(destinoUsuario, { replace: true });
+      }
     } catch (err) {
+      /* No es una cuenta de la comunidad: puede ser un admin del login de siempre. */
+      if (err.code === "INVALID_CREDENTIALS" || err.status === 404 || err.status === 405) {
+        try {
+          await dispatch(login(credenciales)).unwrap();
+          navigate(destinoAdmin, { replace: true });
+          return;
+        } catch {
+          /* tampoco es admin: se muestra el error de credenciales */
+        }
+      }
       setEnviando(false);
-      setError(err.code === "INVALID_CREDENTIALS" ? "El email o la contraseña no son correctos." : mensajeError(err));
+      setError(
+        err.code === "INVALID_CREDENTIALS" || err.status === 404 ? "El email o la contraseña no son correctos." : mensajeError(err),
+      );
     }
   }
 
   return (
-    <Marco titulo="Ingresar">
-        <>
-          <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
-            {error ? <Alerta>{error}</Alerta> : null}
-            <Campo id="email" type="email" label="Email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errores.email} />
-            <Campo id="password" type="password" label="Contraseña" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={errores.password} />
-            <Link to="/comunidad/recuperar" className="-mt-2 self-end text-sm text-celeste-cielo underline">
-              Olvidé mi contraseña
-            </Link>
-            <Boton type="submit" disabled={enviando} className="disabled:opacity-60">
-              {enviando ? "Ingresando…" : "Ingresar"}
-            </Boton>
-          </form>
-          <p className="mt-6 text-center text-sm">
-            ¿Todavía no tenés cuenta?{" "}
-            <Link to="/comunidad/registro" state={location.state} className="font-medium text-celeste-cielo underline">
-              Creá una
-            </Link>
-          </p>
-        </>
+    <Marco titulo="Ingresar" kicker="Tu cuenta">
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+        {sinPermiso && !user ? <Alerta tono="info">Ingresá con una cuenta de administrador para abrir el panel.</Alerta> : null}
+        {error ? <Alerta>{error}</Alerta> : null}
+        <Campo id="email" type="email" label="Email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errores.email} />
+        <Campo id="password" type="password" label="Contraseña" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={errores.password} />
+        <Link to="/comunidad/recuperar" className="-mt-2 self-end text-sm text-celeste-cielo underline">
+          Olvidé mi contraseña
+        </Link>
+        <Boton type="submit" disabled={enviando} className="disabled:opacity-60">
+          {enviando ? "Ingresando…" : "Ingresar"}
+        </Boton>
+      </form>
+      <p className="mt-6 text-center text-sm">
+        ¿Todavía no tenés cuenta?{" "}
+        <Link to="/comunidad/registro" state={location.state} className="font-medium text-celeste-cielo underline">
+          Creá una
+        </Link>
+      </p>
+      <p className="mt-3 text-center text-xs">
+        Es el mismo ingreso para la comunidad y para quienes administran el sitio: cada cuenta ve lo que le corresponde.
+      </p>
     </Marco>
   );
 }
@@ -319,7 +387,7 @@ export function PaginaRegistro() {
           </form>
           <p className="mt-6 text-center text-sm">
             ¿Ya tenés cuenta?{" "}
-            <Link to="/comunidad/ingresar" state={location.state} className="font-medium text-celeste-cielo underline">
+            <Link to="/ingresar" state={location.state} className="font-medium text-celeste-cielo underline">
               Ingresá
             </Link>
           </p>
@@ -458,7 +526,7 @@ export function PaginaRecuperar() {
           <Boton type="submit" disabled={enviando}>
             {enviando ? "Enviando…" : "Mandarme el link"}
           </Boton>
-          <Link to="/comunidad/ingresar" className="text-center text-sm text-celeste-cielo underline">
+          <Link to="/ingresar" className="text-center text-sm text-celeste-cielo underline">
             Volver a ingresar
           </Link>
         </form>
@@ -511,7 +579,7 @@ export function PaginaRestablecer() {
       ) : listo ? (
         <div className="flex flex-col gap-4">
           <Alerta tono="ok">Tu contraseña cambió. Por seguridad cerramos todas tus sesiones.</Alerta>
-          <Boton to="/comunidad/ingresar">Ingresar</Boton>
+          <Boton to="/ingresar">Ingresar</Boton>
         </div>
       ) : (
         <form onSubmit={enviar} noValidate className="flex flex-col gap-4">

@@ -90,6 +90,34 @@ export function PaginaPedido() {
     );
   }
 
+  /* El backend real hoy solo da un resumen del estado (sin artículos ni envío). */
+  if (order.resumen) {
+    return (
+      <section>
+        <EncabezadoTienda titulo={`Pedido ${order.number}`} kicker="Seguimiento">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <EstadoPedido status={order.status} />
+          </div>
+        </EncabezadoTienda>
+        <div className="mx-auto max-w-3xl px-4 py-8">
+          {order.total != null ? (
+            <p className="flex justify-between border border-azul-logo/15 bg-blanco p-5 font-medium text-azul-petroleo">
+              <span>Total</span>
+              <span>{formatPrecio(order.total)}</span>
+            </p>
+          ) : null}
+          <p className="mt-4 text-sm">El detalle y el seguimiento del envío te llegan por email.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Boton onClick={cargar}>Actualizar estado</Boton>
+            <Boton to="/tienda" variante="secundario">
+              Volver a la tienda
+            </Boton>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const digitales = order.items.filter((i) => i.fulfillment === "digital");
 
   return (

@@ -167,6 +167,15 @@ const AdminShopProductsPage = lazyPage(() =>
     default: m.AdminShopProductsPage,
   })),
 );
+const PaginaConferencias = lazyPage(() =>
+  import("./features/conferencias/PaginaConferencias").then((m) => ({ default: m.PaginaConferencias })),
+);
+const PaginaConferencia = lazyPage(() =>
+  import("./features/conferencias/PaginaConferencias").then((m) => ({ default: m.PaginaConferencia })),
+);
+const AdminConferenciasPage = lazyPage(() =>
+  import("./admin/pages/AdminConferenciasPage").then((m) => ({ default: m.AdminConferenciasPage })),
+);
 const AdminNovedadesPage = lazyPage(() =>
   import("./admin/pages/AdminNovedadesPage").then((m) => ({ default: m.AdminNovedadesPage })),
 );
@@ -192,6 +201,7 @@ export default function App() {
             <Route path="tienda" element={<AdminShopProductsPage />} />
             <Route path="comunidad" element={<AdminCommunityPage />} />
             <Route path="novedades" element={<AdminNovedadesPage />} />
+            <Route path="conferencias" element={<AdminConferenciasPage />} />
           </Route>
         </Route>
 
@@ -208,12 +218,16 @@ export default function App() {
           <Route path="creditos" element={<PaginaCreditos />} />
           <Route path="novedades" element={<PaginaNovedades />} />
           <Route path="novedades/:slug" element={<PaginaNovedad />} />
+          <Route path="conferencias" element={<PaginaConferencias />} />
+          <Route path="conferencias/:slug" element={<PaginaConferencia />} />
           <Route path="el-libro" element={<Navigate to="/creditos" replace />} />
           <Route path="tienda" element={<PaginaTienda />} />
           <Route path="tienda/:slug" element={<PaginaProducto />} />
           <Route path="carrito" element={<PaginaCarrito />} />
           <Route path="checkout" element={<PaginaCheckout />} />
           <Route path="checkout/resultado" element={<PaginaResultado />} />
+          {/* La vuelta de Mercado Pago que configura el backend (CHECKOUT_FRONTEND_URL + /compra/resultado). */}
+          <Route path="compra/resultado" element={<PaginaResultado />} />
           <Route path="pedido/:publicToken" element={<PaginaPedido />} />
           {USE_MOCKS ? <Route path="simulacion/pago" element={<SimuladorPago />} /> : null}
           <Route path="terminos" element={<PaginaTerminos />} />
@@ -222,6 +236,7 @@ export default function App() {
           <Route path="comunidad" element={<PaginaComunidad />} />
           <Route path="comunidad/p/:slug" element={<PaginaPublicacion />} />
           <Route path="comunidad/u/:username" element={<PaginaPerfil />} />
+          <Route path="ingresar" element={<PaginaIngresar />} />
           <Route path="comunidad/ingresar" element={<PaginaIngresar />} />
           <Route path="comunidad/registro" element={<PaginaRegistro />} />
           <Route path="comunidad/verificar" element={<PaginaVerificar />} />

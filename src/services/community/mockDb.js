@@ -43,6 +43,25 @@ function imagenes(postId, paginas, alts) {
   }));
 }
 
+/**
+ * Cuenta de prueba con rol ADMIN: entra por el mismo "Ingresar" que todos y va al panel.
+ * Es como va a funcionar con el backend cuando haya una sola tabla de usuarios con rol
+ * (docs/PROPUESTA_ROLES.md).
+ */
+const ADMIN_PRUEBA = {
+  id: "u-admin",
+  email: "admin@prueba.com",
+  username: "federico-admin",
+  displayName: "Federico (admin)",
+  bio: "",
+  provinceSlug: "tucuman",
+  role: "ADMIN",
+  canPublishDirectly: true,
+  approvedPostsCount: 0,
+  emailVerified: true,
+  createdAt: new Date(Date.now() - 400 * 86400000).toISOString(),
+};
+
 const seedUsers = () => [
   {
     id: "u-maria",
@@ -119,6 +138,7 @@ const seedUsers = () => [
     suspensionReason: "Publicidad repetida en comentarios",
     createdAt: hace(30 * DIA),
   },
+  ADMIN_PRUEBA,
 ].map((u) => ({
   password: PASSWORD_PRUEBA,
   avatarUrl: null,
@@ -429,10 +449,25 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+/** Los datos guardados antes de que existiera la cuenta admin de prueba la reciben sin reiniciar. */
+function conAdminDePrueba(db) {
+  if (!db.users?.some((u) => u.id === ADMIN_PRUEBA.id)) {
+    db.users.push({
+      password: PASSWORD_PRUEBA,
+      avatarUrl: null,
+      status: "ACTIVE",
+      suspendedUntil: null,
+      suspensionReason: null,
+      ...ADMIN_PRUEBA,
+    });
+  }
+  return db;
+}
+
 export function loadDb() {
   try {
     const raw = localStorage.getItem(DB_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) return conAdminDePrueba(JSON.parse(raw));
   } catch {
     /* localStorage bloqueado: arranca de cero */
   }

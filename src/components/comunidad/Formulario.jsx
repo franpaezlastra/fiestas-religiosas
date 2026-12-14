@@ -190,6 +190,8 @@ export function CargadorImagenes({
   subir = communityService.uploadImage,
   maximo = LIMITES.imagenes,
   ayuda = "Solo fotos tuyas. Las achicamos antes de subirlas. Describí cada foto para las personas que no pueden verla.",
+  /* false cuando el backend no guarda la descripción de cada foto */
+  conDescripcion = true,
 }) {
   const inputRef = useRef(null);
   const idBase = useId();
@@ -279,6 +281,7 @@ export function CargadorImagenes({
                       {img.error}
                     </p>
                   ) : null}
+                  {conDescripcion ? (
                   <div>
                     <label htmlFor={altId} className="text-xs font-medium text-azul-petroleo">
                       Descripción de la foto {i + 1} *
@@ -300,6 +303,7 @@ export function CargadorImagenes({
                       </p>
                     ) : null}
                   </div>
+                  ) : null}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                     {img.estado === "listo" ? (
                       <label className="inline-flex items-center gap-1.5">

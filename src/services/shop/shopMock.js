@@ -11,6 +11,22 @@ import { loadDb, resetDb, saveDb } from "./mockDb";
  * - ?mockError=CODIGO en la URL       → cualquier código en la próxima llamada
  */
 
+/** La simulación tiene todo lo que diseñamos para la fase 2 (ver shopApi.js para el backend real). */
+export const capacidades = {
+  productoDeLibro: false,
+  categorias: true,
+  opcionesYCombos: true,
+  configuracion: true,
+  envio: true,
+  dni: true,
+  detallePedidoPublico: true,
+  cambioDeEstado: true,
+  enviosAndreani: true,
+  arrepentimiento: true,
+  cancelarPendiente: false,
+  reintegros: false,
+};
+
 const LATENCY_MS = [250, 650];
 const PENDING_AUTO_APPROVE_MS = 12000;
 const DOWNLOAD_TTL_DAYS = 7;
@@ -71,20 +87,77 @@ function categoryOf(db, id) {
   return c ? { id: c.id, slug: c.slug, name: c.name } : null;
 }
 
-function variantAvailable(product, variant) {
+function findVariant(db, variantId) {
+  for (const product of db.products) {
+    const variant = product.variants.find((v) => v.id === variantId);
+    if (variant) return { product, variant };
+  }
+  return null;
+}
+
+const isBundle = (product) => product.type === "bundle";
+
+/** Componentes de un combo con su producto y variante (los que ya no existen se marcan). */
+function bundleParts(db, product) {
+  return (product.bundle || []).map(({ variantId, quantity }) => {
+    const found = findVariant(db, variantId);
+    return { variantId, quantity, product: found?.product || null, variant: found?.variant || null };
+  });
+}
+
+/**
+ * Stock que se puede vender de una variante. Un combo no tiene stock propio: alcanza para
+ * tantos combos como permita su componente más escaso.
+ */
+function effectiveStock(db, product, variant) {
+  if (product.fulfillment === "digital") return null;
+  if (!isBundle(product)) return variant.stock ?? 0;
+  const parts = bundleParts(db, product);
+  if (!parts.length) return 0;
+  return Math.min(
+    ...parts.map((p) =>
+      !p.variant || p.product.status === "ARCHIVED"
+        ? 0
+        : Math.floor((p.variant.stock ?? 0) / p.quantity),
+    ),
+  );
+}
+
+function variantAvailable(db, product, variant) {
   if (product.status !== "PUBLISHED") return false;
   if (product.fulfillment === "digital") return true;
-  return (variant.stock ?? 0) > 0;
+  return effectiveStock(db, product, variant) > 0;
+}
+
+/** Variantes base que consume una línea del carrito (un combo se abre en sus componentes). */
+function expandLine(db, product, variant, quantity) {
+  if (!isBundle(product)) return [{ product, variant, quantity }];
+  return bundleParts(db, product)
+    .filter((p) => p.variant)
+    .map((p) => ({ product: p.product, variant: p.variant, quantity: p.quantity * quantity }));
+}
+
+function bundleSummary(db, product) {
+  if (!isBundle(product)) return null;
+  return bundleParts(db, product).map((p) => ({
+    variantId: p.variantId,
+    quantity: p.quantity,
+    productName: p.product?.name || "Producto eliminado",
+    variantName: p.product?.options?.length ? p.variant?.name : null,
+    unitPrice: p.variant?.price ?? null,
+  }));
 }
 
 function toPublicProduct(db, product) {
   const variants = product.variants.map((v) => ({
     id: v.id,
     name: v.name,
+    optionValues: v.optionValues || {},
     sku: v.sku,
     price: v.price,
-    stock: product.fulfillment === "digital" ? null : v.stock,
-    available: variantAvailable(product, v),
+    compareAtPrice: v.compareAtPrice || null,
+    stock: effectiveStock(db, product, v),
+    available: variantAvailable(db, product, v),
     digital: v.digital || null,
   }));
   return {
@@ -97,18 +170,12 @@ function toPublicProduct(db, product) {
     shortDescription: product.shortDescription,
     description: product.description,
     images: product.images,
+    options: product.options || [],
+    bundle: bundleSummary(db, product),
     variants,
     priceFrom: Math.min(...variants.map((v) => v.price)),
     available: variants.some((v) => v.available),
   };
-}
-
-function findVariant(db, variantId) {
-  for (const product of db.products) {
-    const variant = product.variants.find((v) => v.id === variantId);
-    if (variant) return { product, variant };
-  }
-  return null;
 }
 
 export const shopService = {
@@ -146,7 +213,7 @@ export const shopService = {
           return { variantId, status: "unavailable", stock: 0, price: null };
         }
         const { product, variant } = found;
-        const stock = product.fulfillment === "digital" ? null : variant.stock;
+        const stock = effectiveStock(db, product, variant);
         let status = "ok";
         if (stock != null && stock <= 0) status = "out_of_stock";
         else if (stock != null && quantity > stock) status = "insufficient_stock";
@@ -175,6 +242,7 @@ function quoteFor(db, { postalCode, items = [] }) {
     fail("SHIPPING_UNAVAILABLE", "No hacemos envíos a ese código postal por ahora.", 422);
   }
 
+  /* Como el backend con Andreani: peso real de cada variante (un combo tiene el suyo) + embalaje. */
   let weight = 0;
   let subtotal = 0;
   for (const { variantId, quantity } of items) {
@@ -185,6 +253,7 @@ function quoteFor(db, { postalCode, items = [] }) {
       weight += (found.variant.weightGrams || 500) * quantity;
     }
   }
+  if (weight > 0) weight += db.settings.packagingWeightGrams || 0;
 
   const amba = Number(digits) < 2000;
   const base = (amba ? 5200 : 7800) + Math.ceil(weight / 1000) * 1300;
@@ -266,6 +335,22 @@ function addMovement(db, { productId, variantId, delta, reason, orderNumber }) {
   });
 }
 
+/** Descuenta (signo -1) o devuelve (+1) el stock de una línea; un combo mueve sus componentes. */
+function moveLineStock(db, item, sign, reason, orderNumber) {
+  const targets = item.stockItems || [
+    { productId: item.productId, variantId: item.variantId, quantity: item.quantity },
+  ];
+  for (const t of targets) {
+    addMovement(db, {
+      productId: t.productId,
+      variantId: t.variantId,
+      delta: sign * t.quantity,
+      reason,
+      orderNumber,
+    });
+  }
+}
+
 function approve(db, order) {
   if (order.status !== "pending_payment") return;
   pushHistory(order, "paid", "Pago aprobado");
@@ -273,13 +358,7 @@ function approve(db, order) {
   order.payment = { ...order.payment, status: "approved" };
   for (const item of order.items) {
     if (item.fulfillment === "physical") {
-      addMovement(db, {
-        productId: item.productId,
-        variantId: item.variantId,
-        delta: -item.quantity,
-        reason: "Venta",
-        orderNumber: order.number,
-      });
+      moveLineStock(db, item, -1, item.components ? `Venta (combo ${item.productName})` : "Venta", order.number);
     } else {
       const expires = new Date(Date.now() + DOWNLOAD_TTL_DAYS * 86400000).toISOString();
       item.download = {
@@ -332,8 +411,8 @@ function createOrder(db, body) {
     }
     const { product, variant } = found;
     const physical = product.fulfillment === "physical";
-    const stock = physical ? variant.stock ?? 0 : null;
-    if (physical && forceNoStock && !unavailable.length) {
+    const stock = effectiveStock(db, product, variant);
+    if (physical && !isBundle(product) && forceNoStock && !unavailable.length) {
       unavailable.push({ variantId, product, variant });
       continue;
     }
@@ -342,18 +421,52 @@ function createOrder(db, body) {
       continue;
     }
     const qty = physical ? quantity : 1;
+    const expanded = physical ? expandLine(db, product, variant, qty) : [];
     lines.push({
       productId: product.id,
       variantId: variant.id,
       productName: product.name,
-      variantName: variant.name,
+      variantName: product.options?.length ? variant.name : null,
+      sku: variant.sku || null,
       fulfillment: product.fulfillment,
       image: product.images?.[0]?.url || null,
       unitPrice: variant.price,
       quantity: qty,
       total: variant.price * qty,
+      /* Qué variantes descuenta del stock (un combo descuenta sus componentes). */
+      stockItems: expanded.map((e) => ({ productId: e.product.id, variantId: e.variant.id, quantity: e.quantity })),
+      /* Para armar el paquete: qué lleva el combo. */
+      components: isBundle(product)
+        ? expanded.map((e) => ({
+            productName: e.product.name,
+            variantName: e.product.options?.length ? e.variant.name : null,
+            quantity: e.quantity,
+          }))
+        : null,
       download: null,
     });
+  }
+
+  /*
+   * Un mismo libro puede venir suelto y dentro de un combo: se controla el total que se
+   * pide de cada variante base contra su stock.
+   */
+  if (!unavailable.length) {
+    const demand = new Map();
+    for (const line of lines) {
+      for (const s of line.stockItems) demand.set(s.variantId, (demand.get(s.variantId) || 0) + s.quantity);
+    }
+    for (const [vid, qty] of demand) {
+      const base = findVariant(db, vid);
+      const available = base?.variant.stock ?? 0;
+      if (qty > available) {
+        for (const line of lines) {
+          if (line.stockItems.some((s) => s.variantId === vid)) {
+            unavailable.push({ variantId: line.variantId, available: 0 });
+          }
+        }
+      }
+    }
   }
 
   if (unavailable.length) {
@@ -523,39 +636,156 @@ function slugify(text) {
 }
 
 function toAdminProduct(db, product) {
-  return { ...product, category: categoryOf(db, product.categoryId) };
+  const bundle = isBundle(product);
+  return {
+    ...product,
+    category: categoryOf(db, product.categoryId),
+    /* En un combo el stock es calculado: se muestra, pero no se ajusta a mano. */
+    variants: bundle
+      ? product.variants.map((v) => ({ ...v, stock: effectiveStock(db, product, v) }))
+      : product.variants,
+    bundleDetail: bundleSummary(db, product),
+  };
 }
 
-function normalizeVariant(v, fulfillment) {
+const MP_CATEGORIES = ["learnings", "art", "entertainment", "fashion", "home", "others"];
+
+function normalizeDimensions(d) {
+  if (!d) return null;
+  const n = (x) => (Number(x) > 0 ? Number(x) : null);
+  const out = { lengthCm: n(d.lengthCm), widthCm: n(d.widthCm), heightCm: n(d.heightCm) };
+  return out.lengthCm || out.widthCm || out.heightCm ? out : null;
+}
+
+function normalizeVariant(v, fulfillment, bundle) {
   const digital = fulfillment === "digital";
+  const compareAt = Number(v.compareAtPrice);
   return {
     id: v.id || `var-${randomToken(10)}`,
     name: String(v.name || "").trim() || "Única",
+    optionValues: v.optionValues || {},
     sku: String(v.sku || "").trim(),
+    barcode: String(v.barcode || "").replace(/[\s-]/g, ""),
     price: Number(v.price) || 0,
-    stock: digital ? null : Math.max(0, Number(v.stock) || 0),
-    lowStockThreshold: digital ? null : Math.max(0, Number(v.lowStockThreshold) || 0),
+    compareAtPrice: compareAt > 0 ? compareAt : null,
+    stock: digital || bundle ? null : Math.max(0, Number(v.stock) || 0),
+    lowStockThreshold: digital || bundle ? null : Math.max(0, Number(v.lowStockThreshold) || 0),
     weightGrams: digital ? null : Number(v.weightGrams) || null,
-    dimensions: digital ? null : v.dimensions || null,
+    dimensions: digital ? null : normalizeDimensions(v.dimensions),
     digital: digital ? v.digital || { resolution: "", license: "" } : null,
   };
 }
 
+function normalizeOptions(options = []) {
+  return options
+    .map((o) => ({
+      name: String(o.name || "").trim(),
+      values: [...new Set((o.values || []).map((x) => String(x).trim()).filter(Boolean))],
+    }))
+    .filter((o) => o.name && o.values.length);
+}
+
+/** Valida como lo haría el backend. Devuelve el slug definitivo. */
 function validateProduct(db, body, currentId) {
-  if (!String(body.name || "").trim()) {
-    fail("VALIDATION_ERROR", "El nombre es obligatorio.", 422, { fields: { name: "Obligatorio" } });
+  const errors = {};
+  const name = String(body.name || "").trim();
+  if (!name) errors.name = "El nombre es obligatorio.";
+  else if (name.length > 256) errors.name = "Mercado Pago acepta hasta 256 caracteres en el título.";
+  if (body.mpCategory && !MP_CATEGORIES.includes(body.mpCategory)) {
+    errors.mpCategory = "Categoría de Mercado Pago no válida.";
   }
-  if (!body.variants?.length) {
-    fail("VALIDATION_ERROR", "El producto necesita al menos una variante.", 422);
+
+  const options = normalizeOptions(body.options);
+  if (options.length > 3) errors.options = "Hasta 3 opciones por producto.";
+  if (new Set(options.map((o) => o.name.toLowerCase())).size !== options.length) {
+    errors.options = "Hay dos opciones con el mismo nombre.";
   }
-  if (body.variants.some((v) => !(Number(v.price) > 0))) {
-    fail("VALIDATION_ERROR", "Cada variante necesita un precio mayor a 0.", 422);
+
+  const variants = body.variants || [];
+  if (!variants.length) errors.variants = "El producto necesita al menos una combinación.";
+  if (variants.some((v) => !(Number(v.price) > 0))) {
+    errors.variants = "Cada combinación necesita un precio mayor a 0.";
   }
+  if (variants.some((v) => v.compareAtPrice && Number(v.compareAtPrice) <= Number(v.price))) {
+    errors.variants = "El precio anterior (tachado) tiene que ser mayor al precio de venta.";
+  }
+  const skus = variants.map((v) => String(v.sku || "").trim()).filter(Boolean);
+  const takenSku = skus.find(
+    (sku, i) =>
+      skus.indexOf(sku) !== i ||
+      db.products.some((p) => p.id !== currentId && p.variants.some((x) => x.sku === sku)),
+  );
+  if (takenSku) errors.variants = `El SKU "${takenSku}" ya está en uso.`;
+  const badBarcode = variants.find((v) => v.barcode && !/^\d{8,14}$/.test(String(v.barcode).replace(/[\s-]/g, "")));
+  if (badBarcode) errors.variants = "El ISBN / código de barras tiene que tener entre 8 y 14 números.";
+
+  const physical = (body.fulfillment || "physical") === "physical";
+  if (physical && body.status === "PUBLISHED") {
+    /* Andreani no cotiza sin peso y medidas del paquete. */
+    const sinDatos = variants.find(
+      (v) => !(Number(v.weightGrams) > 0) || !normalizeDimensions(v.dimensions)?.heightCm ||
+        !normalizeDimensions(v.dimensions)?.lengthCm || !normalizeDimensions(v.dimensions)?.widthCm,
+    );
+    if (sinDatos) {
+      errors.variants = `Para publicar, "${sinDatos.name || "la combinación"}" necesita peso y medidas (Andreani los pide para cotizar). Podés guardarlo como borrador.`;
+    }
+    if (variants.some((v) => Number(v.weightGrams) > 50000)) {
+      errors.variants = "Andreani lleva hasta 50 kg por paquete en envíos a particulares.";
+    }
+  }
+
+  if (body.type === "bundle") {
+    const parts = body.bundle || [];
+    if (parts.length === 0) errors.bundle = "Agregá los productos que incluye el combo.";
+    for (const part of parts) {
+      const found = findVariant(db, part.variantId);
+      if (!found) errors.bundle = "Uno de los productos del combo ya no existe.";
+      else if (isBundle(found.product)) errors.bundle = "Un combo no puede incluir otro combo.";
+      else if (found.product.fulfillment === "digital") errors.bundle = "Por ahora los combos son solo de productos físicos.";
+      if (!(Number(part.quantity) >= 1)) errors.bundle = "Cada producto del combo lleva al menos 1 unidad.";
+    }
+    if (new Set(parts.map((p) => p.variantId)).size !== parts.length) {
+      errors.bundle = "Hay un producto repetido en el combo: subí la cantidad en vez de agregarlo dos veces.";
+    }
+    if (parts.reduce((acc, p) => acc + (Number(p.quantity) || 0), 0) < 2) {
+      errors.bundle = "Un combo tiene que tener al menos 2 unidades.";
+    }
+  }
+
   const slug = slugify(body.slug || body.name);
   if (db.products.some((p) => p.slug === slug && p.id !== currentId)) {
-    fail("CONFLICT", "Ya existe un producto con ese slug.", 409, { fields: { slug: "Duplicado" } });
+    errors.slug = "Ya existe un producto con esa URL.";
   }
-  return slug;
+
+  const keys = Object.keys(errors);
+  if (keys.length) {
+    fail(keys.includes("slug") && keys.length === 1 ? "CONFLICT" : "VALIDATION_ERROR", errors[keys[0]], 422, {
+      fields: errors,
+    });
+  }
+  return { slug, options };
+}
+
+function productFromBody(body, { slug, options }) {
+  const bundle = body.type === "bundle";
+  const fulfillment = body.fulfillment || "physical";
+  return {
+    slug,
+    name: body.name.trim(),
+    type: body.type || "other",
+    fulfillment,
+    categoryId: body.categoryId || null,
+    status: body.status || "DRAFT",
+    mpCategory: body.mpCategory || "others",
+    shortDescription: body.shortDescription || "",
+    description: body.description || "",
+    images: body.images || [],
+    options: bundle ? [] : options,
+    bundle: bundle
+      ? body.bundle.map((p) => ({ variantId: p.variantId, quantity: Math.max(1, Number(p.quantity) || 1) }))
+      : null,
+    variants: body.variants.map((v) => normalizeVariant(v, fulfillment, bundle)),
+  };
 }
 
 export const adminShopService = {
@@ -564,20 +794,7 @@ export const adminShopService = {
 
   createProduct: (body) =>
     run((db) => {
-      const slug = validateProduct(db, body);
-      const product = {
-        id: `prod-${randomToken(10)}`,
-        slug,
-        name: body.name.trim(),
-        type: body.type || "other",
-        fulfillment: body.fulfillment || "physical",
-        categoryId: body.categoryId || null,
-        status: body.status || "DRAFT",
-        shortDescription: body.shortDescription || "",
-        description: body.description || "",
-        images: body.images || [],
-        variants: body.variants.map((v) => normalizeVariant(v, body.fulfillment)),
-      };
+      const product = { id: `prod-${randomToken(10)}`, ...productFromBody(body, validateProduct(db, body)) };
       db.products.unshift(product);
       for (const v of product.variants) {
         if (v.stock) {
@@ -601,26 +818,38 @@ export const adminShopService = {
     run((db) => {
       const product = db.products.find((p) => p.id === id);
       if (!product) fail("NOT_FOUND", "Producto no encontrado.", 404);
-      const slug = validateProduct(db, body, id);
-      const fulfillment = body.fulfillment || product.fulfillment;
-      const variants = body.variants.map((v) => {
+      const next = productFromBody(
+        { ...body, fulfillment: body.fulfillment || product.fulfillment },
+        validateProduct(db, body, id),
+      );
+      const usadoEnCombos = db.products.filter(
+        (p) => p.id !== id && isBundle(p) && p.bundle?.some((b) => product.variants.some((v) => v.id === b.variantId)),
+      );
+      const removed = product.variants.filter((v) => !next.variants.some((n) => n.id === v.id));
+      const rota = usadoEnCombos.find((p) => p.bundle.some((b) => removed.some((r) => r.id === b.variantId)));
+      if (rota) {
+        fail("CONFLICT", `No se puede quitar esa combinación: la usa el combo "${rota.name}".`, 409);
+      }
+      /* El stock existente no se pisa desde el formulario: se cambia con adjustStock (queda historial). */
+      const nuevas = [];
+      next.variants.forEach((v) => {
         const prev = product.variants.find((x) => x.id === v.id);
-        const next = normalizeVariant(v, fulfillment);
-        if (prev && fulfillment === "physical") next.stock = prev.stock ?? 0;
-        return next;
+        if (prev && v.stock != null) v.stock = prev.stock ?? 0;
+        if (!prev && v.stock) nuevas.push(v);
       });
-      Object.assign(product, {
-        slug,
-        name: body.name.trim(),
-        type: body.type,
-        fulfillment,
-        categoryId: body.categoryId || null,
-        status: body.status,
-        shortDescription: body.shortDescription || "",
-        description: body.description || "",
-        images: body.images || [],
-        variants,
-      });
+      Object.assign(product, next);
+      for (const v of nuevas) {
+        db.stockMovements.unshift({
+          id: `mov-${randomToken(10)}`,
+          productId: product.id,
+          variantId: v.id,
+          delta: v.stock,
+          reason: "Stock inicial",
+          orderNumber: null,
+          stockAfter: v.stock,
+          at: nowIso(),
+        });
+      }
       return toAdminProduct(db, product);
     }),
 
@@ -638,6 +867,9 @@ export const adminShopService = {
       if (!found) fail("NOT_FOUND", "Variante no encontrada.", 404);
       if (found.product.fulfillment === "digital") {
         fail("VALIDATION_ERROR", "Los productos digitales no manejan stock.", 422);
+      }
+      if (isBundle(found.product)) {
+        fail("VALIDATION_ERROR", "El stock de un combo sale de sus productos: ajustá el de cada uno.", 422);
       }
       const amount = Number(delta);
       if (!Number.isInteger(amount) || amount === 0) {
@@ -660,6 +892,44 @@ export const adminShopService = {
 
   listCategories: () =>
     run((db) => [...db.categories].sort((a, b) => a.displayOrder - b.displayOrder)),
+
+  /** Configuración de la tienda: envíos, remitente de Andreani y checkout de Mercado Pago. */
+  getSettings: () => run((db) => db.settings),
+
+  updateSettings: (body) =>
+    run((db) => {
+      const errors = {};
+      const payments = { ...db.settings.payments, ...(body?.payments || {}) };
+      const sender = { ...db.settings.sender, ...(body?.sender || {}) };
+      payments.statementDescriptor = String(payments.statementDescriptor || "").trim().toUpperCase();
+      if (payments.statementDescriptor.length > 22) {
+        errors.statementDescriptor = "Hasta 22 caracteres.";
+      }
+      payments.maxInstallments = Number(payments.maxInstallments) || 1;
+      if (payments.maxInstallments < 1 || payments.maxInstallments > 12) {
+        errors.maxInstallments = "Entre 1 y 12 cuotas.";
+      }
+      if (sender.postalCode && !POSTAL_RE.test(String(sender.postalCode).trim())) {
+        errors.postalCode = "Código postal no válido.";
+      }
+      if (sender.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(sender.email)) {
+        errors.email = "Email no válido.";
+      }
+      const threshold = body?.freeShippingThreshold;
+      const keys = Object.keys(errors);
+      if (keys.length) fail("VALIDATION_ERROR", errors[keys[0]], 422, { fields: errors });
+      db.settings = {
+        ...db.settings,
+        payments,
+        sender,
+        packagingWeightGrams: Math.max(0, Number(body?.packagingWeightGrams ?? db.settings.packagingWeightGrams) || 0),
+        freeShippingThreshold:
+          threshold === undefined ? db.settings.freeShippingThreshold : Number(threshold) > 0 ? Number(threshold) : null,
+        pickupEnabled: body?.pickupEnabled ?? db.settings.pickupEnabled,
+        pickupAddress: body?.pickupAddress ?? db.settings.pickupAddress,
+      };
+      return db.settings;
+    }),
 
   createCategory: (body) =>
     run((db) => {
@@ -720,15 +990,7 @@ export const adminOrdersService = {
       pushHistory(order, status, note);
       if (status === "cancelled" && wasPaid) {
         for (const item of order.items) {
-          if (item.fulfillment === "physical") {
-            addMovement(db, {
-              productId: item.productId,
-              variantId: item.variantId,
-              delta: item.quantity,
-              reason: "Cancelación",
-              orderNumber: order.number,
-            });
-          }
+          if (item.fulfillment === "physical") moveLineStock(db, item, 1, "Cancelación", order.number);
         }
       }
       return order;

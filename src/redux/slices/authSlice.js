@@ -41,6 +41,15 @@ const authSlice = createSlice({
       state.error = null;
       state.errorInfo = null;
     },
+    /**
+     * Sesión de admin que viene del ingreso único: una cuenta con role "ADMIN".
+     * Hoy pasa en la simulación; con el backend de roles, /auth/me ya lo va a devolver así.
+     */
+    setAdminDesdeUsuario(state, action) {
+      const u = action.payload;
+      state.admin = u ? { id: u.id, email: u.email, name: u.displayName, role: u.role, via: "usuario" } : null;
+      state.checked = true;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -74,9 +83,15 @@ const authSlice = createSlice({
         state.admin = null;
         state.status = "idle";
         state.checked = true;
+      })
+      /* Si no había sesión del panel en el servidor (entró con su cuenta de usuario), igual se cierra. */
+      .addCase(logout.rejected, (state) => {
+        state.admin = null;
+        state.status = "idle";
+        state.checked = true;
       });
   },
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, setAdminDesdeUsuario } = authSlice.actions;
 export default authSlice.reducer;

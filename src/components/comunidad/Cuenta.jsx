@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logoutUser, resendVerification } from "../../redux/slices/userAuthSlice";
+import { setAdminDesdeUsuario } from "../../redux/slices/authSlice";
 import { PageLoader } from "../ui/SectionLoader";
 import { Avatar } from "./ComunidadUI";
 import { mensajeError } from "../../utils/comunidad";
@@ -14,7 +15,7 @@ export function RequiereUsuario() {
   if (!user) {
     return (
       <Navigate
-        to="/comunidad/ingresar"
+        to="/ingresar"
         replace
         state={{ from: { pathname: location.pathname, search: location.search, hash: location.hash } }}
       />
@@ -74,6 +75,7 @@ export function MenuUsuario() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user, checked } = useSelector((s) => s.userAuth);
+  const adminPanel = useSelector((s) => s.auth.admin);
   const [abierto, setAbierto] = useState(false);
   const ref = useRef(null);
 
@@ -100,10 +102,19 @@ export function MenuUsuario() {
 
   if (!checked) return <span className="inline-block h-8 w-8" aria-hidden />;
 
+  /* Sesión solo del panel (login de admin de siempre): un acceso directo al panel. */
+  if (!user && adminPanel) {
+    return (
+      <Link to="/admin" className="px-1 font-body text-sm font-medium text-azul-petroleo hover:text-celeste-cielo">
+        Panel
+      </Link>
+    );
+  }
+
   if (!user) {
     return (
       <Link
-        to="/comunidad/ingresar"
+        to="/ingresar"
         state={{ from: { pathname } }}
         className="px-1 font-body text-sm font-medium text-azul-petroleo hover:text-celeste-cielo"
       >
@@ -115,6 +126,8 @@ export function MenuUsuario() {
   async function salir() {
     setAbierto(false);
     await dispatch(logoutUser());
+    /* Si el panel estaba abierto con esta misma cuenta, también se cierra. */
+    if (adminPanel?.via === "usuario") dispatch(setAdminDesdeUsuario(null));
     navigate("/comunidad");
   }
 
@@ -136,6 +149,11 @@ export function MenuUsuario() {
           <p className="truncate px-4 pb-2 text-xs">
             Hola, <strong>{user.displayName}</strong>
           </p>
+          {user.role === "ADMIN" ? (
+            <Link to="/admin" className={`${item} border-b border-azul-logo/10 font-medium text-celeste-cielo`}>
+              Panel de administración
+            </Link>
+          ) : null}
           <Link to={`/comunidad/u/${user.username}`} className={item}>
             Mi perfil
           </Link>

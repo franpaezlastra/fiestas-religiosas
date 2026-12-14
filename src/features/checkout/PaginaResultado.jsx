@@ -1,21 +1,42 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { clearCart } from "../../redux/slices/cartSlice";
-import { ordersService } from "../../services";
+import { SHOP_CAPS, ordersService } from "../../services";
 import { Boton } from "../../components/ui/Boton";
 import { EncabezadoTienda, EstadoPedido, MensajeTienda } from "../../components/tienda/TiendaUI";
 import { ULTIMO_PEDIDO_KEY, formatPrecio } from "../../utils/tienda";
 
-const POLL_MS = 4000;
-const POLL_MAX_MS = 2 * 60 * 1000;
+/*
+ * Vuelta desde Mercado Pago: /compra/resultado (la que usa el backend) y /checkout/resultado
+ * (la de la simulación). La redirección y el aviso de pago (webhook) pueden llegar en distinto
+ * orden: lo que dice la URL es solo un indicio, el estado real lo da el backend.
+ */
 
-/** Mensaje inicial según lo que dice la URL (todavía sin confirmar). */
+const POLL_MS = 3000;
+const POLL_MAX_MS = 30000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Lo que dice la URL antes de confirmar con el backend. */
 const INICIAL = {
-  approved: { titulo: "¡Gracias por tu compra!", texto: "Estamos confirmando el pago…" },
-  pending: { titulo: "Tu pago está en proceso", texto: "Te avisamos apenas se acredite." },
+  approved: { titulo: "¡Gracias por tu compra!", texto: "Estamos confirmando tu pago…" },
+  pending: { titulo: "Estamos confirmando tu pago", texto: "Esto puede tardar unos segundos." },
   rejected: { titulo: "El pago no se pudo completar", texto: "Estamos revisando el estado…" },
 };
+
+const ESTADO_URL = {
+  aprobado: "approved",
+  approved: "approved",
+  pendiente: "pending",
+  pending: "pending",
+  in_process: "pending",
+  rechazado: "rejected",
+  rejected: "rejected",
+  failure: "rejected",
+};
+
+const PAGADOS = ["paid", "preparing", "shipped", "delivered"];
+const CERRADOS = ["cancelled", "expired"];
 
 function leerUltimoPedido() {
   try {
@@ -25,79 +46,107 @@ function leerUltimoPedido() {
   }
 }
 
+/** Nuestro id de pedido: de la URL (order o external_reference) o el guardado al iniciar el pago. */
+function idDelPedido(params) {
+  const candidato = params.get("order") || params.get("external_reference") || leerUltimoPedido();
+  if (!candidato) return null;
+  /* El backend real usa UUID: si no lo es, ni se consulta. */
+  if (!SHOP_CAPS.detallePedidoPublico && !UUID.test(candidato)) return null;
+  return candidato;
+}
+
 export function PaginaResultado() {
   const dispatch = useDispatch();
   const [params] = useSearchParams();
-  const estadoUrl = params.get("estado") || "pending";
-  const token = params.get("order") || leerUltimoPedido();
+  const estadoUrl = ESTADO_URL[params.get("estado") || params.get("status")] || "pending";
+  const token = idDelPedido(params);
 
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
   const [agotado, setAgotado] = useState(false);
+  const [consultando, setConsultando] = useState(false);
+  const ronda = useRef(0);
 
-  /* Consulta el estado real; si sigue pendiente, reintenta cada pocos segundos. */
-  useEffect(() => {
-    if (!token) return undefined;
-    let cancelado = false;
+  /* Consulta el estado; mientras siga esperando el pago, reintenta cada 3 s hasta 30 s. */
+  const consultarEstado = useCallback(() => {
+    if (!token) return () => {};
+    const miRonda = ++ronda.current;
     let timer = null;
     const inicio = Date.now();
+    setAgotado(false);
+    setConsultando(true);
 
     async function consultar() {
       try {
         const data = await ordersService.get(token);
-        if (cancelado) return;
+        if (miRonda !== ronda.current) return;
         setOrder(data);
         setError(null);
         if (data.status === "pending_payment") {
           if (Date.now() - inicio < POLL_MAX_MS) timer = window.setTimeout(consultar, POLL_MS);
-          else setAgotado(true);
-        }
+          else {
+            setAgotado(true);
+            setConsultando(false);
+          }
+        } else setConsultando(false);
       } catch (err) {
-        if (cancelado) return;
+        if (miRonda !== ronda.current) return;
         setError(err);
-        if (err.status !== 404 && Date.now() - inicio < POLL_MAX_MS) {
-          timer = window.setTimeout(consultar, POLL_MS);
-        }
+        if (err.status !== 404 && Date.now() - inicio < POLL_MAX_MS) timer = window.setTimeout(consultar, POLL_MS);
+        else setConsultando(false);
       }
     }
     consultar();
     return () => {
-      cancelado = true;
+      ronda.current += 1;
       window.clearTimeout(timer);
     };
   }, [token]);
 
-  const aprobado = order && !["pending_payment", "payment_rejected", "cancelled"].includes(order.status);
+  useEffect(() => consultarEstado(), [consultarEstado]);
+
+  const pagado = PAGADOS.includes(order?.status);
 
   useEffect(() => {
-    if (aprobado) dispatch(clearCart());
-  }, [aprobado, dispatch]);
+    if (pagado) dispatch(clearCart());
+  }, [pagado, dispatch]);
 
   if (!token) {
     return (
       <div className="mx-auto max-w-xl px-4 py-12">
         <MensajeTienda
           titulo="No encontramos tu pedido"
-          texto="Si ya pagaste, revisá el email de confirmación."
+          texto="Si ya pagaste, revisá el email de confirmación de Mercado Pago."
           accion={<Boton to="/tienda">Ir a la tienda</Boton>}
         />
       </div>
     );
   }
 
-  let titulo = INICIAL[estadoUrl]?.titulo || INICIAL.pending.titulo;
-  let texto = INICIAL[estadoUrl]?.texto || INICIAL.pending.texto;
+  let titulo = INICIAL[estadoUrl].titulo;
+  let texto = INICIAL[estadoUrl].texto;
   if (order?.status === "payment_rejected") {
     titulo = "El pago fue rechazado";
     texto = "No se hizo ningún cobro. Podés volver a intentarlo con otro medio de pago.";
-  } else if (aprobado) {
-    titulo = "¡Gracias por tu compra!";
-    texto = `Tu pago fue aprobado. Te mandamos la confirmación a ${order.buyer.email}.`;
+  } else if (pagado) {
+    titulo = "¡Pago confirmado!";
+    texto = order.buyer?.email
+      ? `Gracias por tu compra. Te mandamos la confirmación a ${order.buyer.email}.`
+      : "Gracias por tu compra. Te llega la confirmación por email.";
   } else if (order?.status === "pending_payment") {
-    titulo = "Tu pago está en proceso";
+    titulo = "Estamos confirmando tu pago";
     texto = agotado
-      ? "Todavía no se acreditó. Cuando se confirme te llega un email; también podés ver el estado en la página del pedido."
-      : "Estamos esperando la confirmación de Mercado Pago. Esta página se actualiza sola.";
+      ? "Mercado Pago todavía no nos confirmó el pago. Puede tardar unos minutos: volvé a consultar en un rato."
+      : "Esperando la confirmación de Mercado Pago. Esta página se actualiza sola.";
+  } else if (order?.status === "expired") {
+    titulo = "El pedido venció";
+    texto = "No se completó el pago a tiempo y el stock se liberó. Podés volver a comprar cuando quieras.";
+  } else if (order?.status === "cancelled") {
+    titulo = "El pedido se cerró";
+    texto = "Este pedido fue cancelado y no se hizo ningún cobro.";
+  } else if (order?.status === "refunded") {
+    titulo = "Devolución registrada";
+    texto = "El dinero de este pedido se devolvió por completo a través de Mercado Pago.";
   }
 
   return (
@@ -117,21 +166,25 @@ export function PaginaResultado() {
               <p className="font-medium text-azul-petroleo">Pedido {order.number}</p>
               <EstadoPedido status={order.status} />
             </div>
-            <ul className="mt-4 flex flex-col gap-2 text-sm">
-              {order.items.map((i) => (
-                <li key={i.variantId} className="flex justify-between gap-3">
-                  <span>
-                    {i.quantity} × {i.productName}
-                    {i.variantName ? ` (${i.variantName})` : ""}
-                  </span>
-                  <span>{formatPrecio(i.total)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 flex justify-between border-t border-azul-logo/15 pt-3 font-medium text-azul-petroleo">
-              <span>Total</span>
-              <span>{formatPrecio(order.total)}</span>
-            </p>
+            {order.items?.length ? (
+              <ul className="mt-4 flex flex-col gap-2 text-sm">
+                {order.items.map((i) => (
+                  <li key={i.variantId} className="flex justify-between gap-3">
+                    <span>
+                      {i.quantity} × {i.productName}
+                      {i.variantName ? ` (${i.variantName})` : ""}
+                    </span>
+                    <span>{formatPrecio(i.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {order.total != null ? (
+              <p className="mt-3 flex justify-between border-t border-azul-logo/15 pt-3 font-medium text-azul-petroleo">
+                <span>Total</span>
+                <span>{formatPrecio(order.total)}</span>
+              </p>
+            ) : null}
           </div>
         ) : (
           <p className="mt-6 text-sm" role="status">
@@ -140,10 +193,19 @@ export function PaginaResultado() {
         )}
 
         <div className="mt-6 flex flex-wrap gap-3">
-          {order ? <Boton to={`/pedido/${order.publicToken}`}>Ver mi pedido</Boton> : null}
+          {agotado || (error && !consultando) ? (
+            <Boton onClick={consultarEstado} disabled={consultando}>
+              {consultando ? "Consultando…" : "Consultar estado"}
+            </Boton>
+          ) : null}
+          {order && SHOP_CAPS.detallePedidoPublico ? <Boton to={`/pedido/${order.publicToken}`}>Ver mi pedido</Boton> : null}
           {order?.status === "payment_rejected" ? (
             <Boton to="/checkout" variante="secundario">
               Intentar de nuevo
+            </Boton>
+          ) : CERRADOS.includes(order?.status) ? (
+            <Boton to="/carrito" variante="secundario">
+              Volver al carrito
             </Boton>
           ) : (
             <Boton to="/tienda" variante="secundario">
