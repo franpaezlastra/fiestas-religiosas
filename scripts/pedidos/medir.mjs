@@ -248,7 +248,7 @@ async function panel() {
 
   async function clickSidebar(label) {
     const nav = page.locator("aside, nav").getByRole("link", { name: new RegExp(`^\\W*${label}$`) }).first();
-    await nav.click();
+    await nav.click({ timeout: 5000 });
   }
 
   const secciones = [

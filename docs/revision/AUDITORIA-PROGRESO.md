@@ -33,11 +33,12 @@ Extra: `docs/revision/VERIFICACION-AFIRMACIONES.md` (afirmaciones de los documen
 Fase 1/2: commits `335a666` y `cb05778`. Estado inicial de `contrato:verificar`: exit 1, 13 diferencias (6 PATH_INEXISTENTE conferencias, 4 PUT reorder con respaldo, 3 campos de respuesta del detalle público de novedades).
 Fase 3: commit `8115864`. Problemas P1-P10 en PEDIDOS-REPETIDOS.md. Media 3× y Redes→admin ya estaban arreglados (4f0f6d1).
 
-## Fase 4 — correcciones
-- [ ] Diferencias de contrato
-- [ ] Pedidos repetidos
-- [ ] `docs/revision/FALTA-EN-BACKEND.md`
-- [ ] `contrato:verificar` limpio y sin repeticiones
+## Fase 4 — correcciones (hecha 15/12/2026)
+- [x] Diferencias de contrato: conferencias detrás de `CONFERENCIAS_CAPS` (`fc8b3f0`), reorder por PATCH directo (`6705c3f`), detalle público de novedades sin `status`/`createdAt`/`updatedAt` ni `?locale` (`bfdf98e`). Avisos LECTURA_CON_RESPALDO de comunidad revisados: no muestran nada engañoso (perfil sin "desde" si falta `createdAt`; denunciar perfil apagado; publicación propia sin likes es correcto).
+- [x] Pedidos repetidos: P8 `04019fc`, P2 `614798b`, P1 `8e234ae`, P3 `3aef725`, P5 `34d4b47` (antes, `47726d1`: archivar marca ARCHIVED en vez de sacar del listado), P7 `979f152`, P9 `8b88545`, P10 `f441ae8` y `9276813`. P4 y P6 resueltos por los commits de contrato.
+- [x] Sección C (consecuencias): 429 sin JSON (`19d8056`), estados de pedido que nunca se asignan (`9276813`). Sin cambios: historial de stock (ya no muestra `(FR-…)` vacío; `RETURN` sí está en el enum, nunca se asigna) y subida de media (todas las subidas ya filtran o convierten a JPG/PNG/WebP).
+- [x] `docs/revision/FALTA-EN-BACKEND.md`
+- [x] `contrato:verificar` exit 0 (0 diferencias, 11 detrás de flag) y medición "después" en `docs/revision/pedidos/despues-*.json` (0 repeticiones dentro de un paso, 0 no-GET abortados).
 
 ## Fase 5 — revisión de commits anteriores (revisor independiente)
 - [ ] `docs/revision/REVISION-COMMITS.md`

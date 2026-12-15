@@ -18,8 +18,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:224",
-      "transporte": "src/services/index.js:224",
+      "ubicacion": "src/services/index.js:184",
+      "transporte": "src/services/index.js:184",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -308,11 +308,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:225",
-      "transporte": "src/services/index.js:225",
+      "ubicacion": "src/services/index.js:185",
+      "transporte": "src/services/index.js:185",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:39 ← src/admin/pages/AdminBooksPage.jsx:530"
+        "src/redux/slices/booksSlice.js:40 ← src/admin/pages/AdminBooksPage.jsx:530"
       ],
       "lecturas": []
     },
@@ -326,8 +326,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:228",
-      "transporte": "src/services/index.js:228",
+      "ubicacion": "src/services/index.js:188",
+      "transporte": "src/services/index.js:188",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -582,11 +582,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:227",
-      "transporte": "src/services/index.js:227",
+      "ubicacion": "src/services/index.js:187",
+      "transporte": "src/services/index.js:187",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:50 ← src/admin/pages/AdminBooksPage.jsx:529"
+        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:529"
       ],
       "lecturas": []
     },
@@ -617,11 +617,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:227",
-      "transporte": "src/services/index.js:227",
+      "ubicacion": "src/services/index.js:187",
+      "transporte": "src/services/index.js:187",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:50 ← src/admin/pages/AdminBooksPage.jsx:589 ← src/admin/pages/AdminBooksPage.jsx:639"
+        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:591 ← src/admin/pages/AdminBooksPage.jsx:641"
       ],
       "lecturas": []
     },
@@ -636,17 +636,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:136",
+      "ubicacion": "src/services/novedades/novedadesApi.js:154",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:136"
+        "src/services/novedades/novedadesApi.js:154"
       ],
       "lecturas": [
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:136"
+          "en": "src/services/novedades/novedadesApi.js:154"
         }
       ]
     },
@@ -709,46 +709,31 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:144",
+      "ubicacion": "src/services/novedades/novedadesApi.js:162",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:144 ← src/redux/slices/novedadesSlice.js:47 ← src/admin/pages/AdminNovedadesPage.jsx:205 ← src/admin/pages/AdminNovedadesPage.jsx:375"
+        "src/services/novedades/novedadesApi.js:162 ← src/redux/slices/novedadesSlice.js:49 ← src/admin/pages/AdminNovedadesPage.jsx:205 ← src/admin/pages/AdminNovedadesPage.jsx:375"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "title",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
+          "en": "src/services/novedades/novedadesApi.js:82"
         },
         {
           "campo": "title",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "publishedAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "updatedAt",
           "defensiva": true,
           "en": "src/services/novedades/novedadesApi.js:82"
         },
@@ -785,29 +770,44 @@
           "en": "src/services/novedades/novedadesApi.js:98"
         },
         {
-          "campo": "status",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:99"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:100"
-        },
-        {
-          "campo": "updatedAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:101"
-        },
-        {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
         },
         {
           "campo": "images",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:110"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "publishedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:112"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:113"
         }
       ]
     },
@@ -822,46 +822,31 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:140",
+      "ubicacion": "src/services/novedades/novedadesApi.js:158",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:140"
+        "src/services/novedades/novedadesApi.js:158"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "title",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
+          "en": "src/services/novedades/novedadesApi.js:82"
         },
         {
           "campo": "title",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "publishedAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "updatedAt",
           "defensiva": true,
           "en": "src/services/novedades/novedadesApi.js:82"
         },
@@ -898,29 +883,44 @@
           "en": "src/services/novedades/novedadesApi.js:98"
         },
         {
-          "campo": "status",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:99"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:100"
-        },
-        {
-          "campo": "updatedAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:101"
-        },
-        {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
         },
         {
           "campo": "images",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:110"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "publishedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:112"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:113"
         }
       ]
     },
@@ -983,46 +983,31 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:148",
+      "ubicacion": "src/services/novedades/novedadesApi.js:166",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:148 ← src/redux/slices/novedadesSlice.js:55 ← src/admin/pages/AdminNovedadesPage.jsx:206 ← src/admin/pages/AdminNovedadesPage.jsx:375"
+        "src/services/novedades/novedadesApi.js:166 ← src/redux/slices/novedadesSlice.js:57 ← src/admin/pages/AdminNovedadesPage.jsx:206 ← src/admin/pages/AdminNovedadesPage.jsx:375"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "title",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
+          "en": "src/services/novedades/novedadesApi.js:82"
         },
         {
           "campo": "title",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "publishedAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "updatedAt",
           "defensiva": true,
           "en": "src/services/novedades/novedadesApi.js:82"
         },
@@ -1059,29 +1044,44 @@
           "en": "src/services/novedades/novedadesApi.js:98"
         },
         {
-          "campo": "status",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:99"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:100"
-        },
-        {
-          "campo": "updatedAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:101"
-        },
-        {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
         },
         {
           "campo": "images",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:110"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "publishedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": true,
+          "en": "src/services/novedades/novedadesApi.js:111"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:112"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:113"
         }
       ]
     },
@@ -1103,11 +1103,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:153",
+      "ubicacion": "src/services/novedades/novedadesApi.js:171",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:153"
+        "src/services/novedades/novedadesApi.js:171"
       ],
       "lecturas": []
     },
@@ -1154,11 +1154,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:230",
-      "transporte": "src/services/index.js:230",
+      "ubicacion": "src/services/index.js:190",
+      "transporte": "src/services/index.js:190",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminPeoplePage.jsx:444 ← src/admin/pages/AdminPeoplePage.jsx:569"
+        "src/admin/pages/AdminPeoplePage.jsx:444 ← src/admin/pages/AdminPeoplePage.jsx:570"
       ],
       "lecturas": []
     },
@@ -1205,8 +1205,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:230",
-      "transporte": "src/services/index.js:230",
+      "ubicacion": "src/services/index.js:190",
+      "transporte": "src/services/index.js:190",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:482"
@@ -1223,8 +1223,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:232",
-      "transporte": "src/services/index.js:232",
+      "ubicacion": "src/services/index.js:192",
+      "transporte": "src/services/index.js:192",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1268,8 +1268,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:235",
-      "transporte": "src/services/index.js:235",
+      "ubicacion": "src/services/index.js:195",
+      "transporte": "src/services/index.js:195",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:481",
@@ -1294,8 +1294,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:235",
-      "transporte": "src/services/index.js:235",
+      "ubicacion": "src/services/index.js:195",
+      "transporte": "src/services/index.js:195",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:477"
@@ -1313,8 +1313,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:82",
-      "transporte": "src/services/index.js:82",
+      "ubicacion": "src/services/index.js:86",
+      "transporte": "src/services/index.js:86",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1658,11 +1658,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:84",
-      "transporte": "src/services/index.js:84",
+      "ubicacion": "src/services/index.js:88",
+      "transporte": "src/services/index.js:88",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:40 ← src/admin/pages/AdminCelebrationsPage.jsx:717"
+        "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:717"
       ],
       "lecturas": []
     },
@@ -1676,8 +1676,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:87",
-      "transporte": "src/services/index.js:87",
+      "ubicacion": "src/services/index.js:91",
+      "transporte": "src/services/index.js:91",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1693,8 +1693,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:83",
-      "transporte": "src/services/index.js:83",
+      "ubicacion": "src/services/index.js:87",
+      "transporte": "src/services/index.js:87",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -2094,11 +2094,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:86",
-      "transporte": "src/services/index.js:86",
+      "ubicacion": "src/services/index.js:90",
+      "transporte": "src/services/index.js:90",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:51 ← src/admin/pages/AdminCelebrationsPage.jsx:716"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:716"
       ],
       "lecturas": []
     },
@@ -2129,11 +2129,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:86",
-      "transporte": "src/services/index.js:86",
+      "ubicacion": "src/services/index.js:90",
+      "transporte": "src/services/index.js:90",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:51 ← src/admin/pages/AdminCelebrationsPage.jsx:760 ← src/admin/pages/AdminCelebrationsPage.jsx:846"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:760 ← src/admin/pages/AdminCelebrationsPage.jsx:846"
       ],
       "lecturas": []
     },
@@ -2155,9 +2155,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:98",
-      "transporte": "src/services/index.js:98",
-      "respaldo404": true,
+      "ubicacion": "src/services/index.js:95",
+      "transporte": "src/services/index.js:95",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2189,8 +2188,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:132",
-      "transporte": "src/services/index.js:132",
+      "ubicacion": "src/services/index.js:120",
+      "transporte": "src/services/index.js:120",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:566"
@@ -2207,8 +2206,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:137",
-      "transporte": "src/services/index.js:137",
+      "ubicacion": "src/services/index.js:125",
+      "transporte": "src/services/index.js:125",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2263,8 +2262,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:107",
-      "transporte": "src/services/index.js:107",
+      "ubicacion": "src/services/index.js:103",
+      "transporte": "src/services/index.js:103",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:481 ← src/admin/pages/AdminCelebrationsPage.jsx:1326"
@@ -2281,8 +2280,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:130",
-      "transporte": "src/services/index.js:130",
+      "ubicacion": "src/services/index.js:118",
+      "transporte": "src/services/index.js:118",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2305,8 +2304,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:109",
-      "transporte": "src/services/index.js:109",
+      "ubicacion": "src/services/index.js:105",
+      "transporte": "src/services/index.js:105",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:504"
@@ -2331,65 +2330,10 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:122",
-      "transporte": "src/services/index.js:122",
-      "respaldo404": true,
+      "ubicacion": "src/services/index.js:112",
+      "transporte": "src/services/index.js:112",
       "flag": null,
       "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "PUT",
-      "path": "/admin/celebrations/{}/images/reorder",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "ids": {
-            "tipo": "desconocido",
-            "motivo": "parámetro ids sin llamadas"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:115",
-      "transporte": "src/services/index.js:115",
-      "respaldo404": true,
-      "flag": null,
-      "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:535"
-      ],
-      "lecturas": []
-    },
-    {
-      "metodo": "PUT",
-      "path": "/admin/celebrations/reorder",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "ids": {
-            "tipo": "desconocido",
-            "motivo": "parámetro ids sin llamadas"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:91",
-      "transporte": "src/services/index.js:91",
-      "respaldo404": true,
-      "flag": null,
-      "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:257"
-      ],
       "lecturas": []
     },
     {
@@ -2406,11 +2350,11 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:714",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:730",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:714"
+        "src/services/community/communityApi.js:730"
       ],
       "lecturas": [
         {
@@ -2418,7 +2362,7 @@
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:720"
+          "en": "src/services/community/communityApi.js:736"
         }
       ]
     },
@@ -2436,69 +2380,69 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:732",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:748",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:732"
+        "src/services/community/communityApi.js:748"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "items",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
+          "en": "src/services/community/communityApi.js:166"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
+          "en": "src/services/community/communityApi.js:737"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
+          "en": "src/services/community/communityApi.js:738"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
+          "en": "src/services/community/communityApi.js:749"
         },
         {
           "campo": "pagination",
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:734"
+          "en": "src/services/community/communityApi.js:750"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
+          "en": "src/services/community/communityApi.js:794"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
+          "en": "src/services/community/communityApi.js:814"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
+          "en": "src/services/community/communityApi.js:842"
         }
       ]
     },
@@ -2513,46 +2457,30 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:738",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:754",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:738"
+        "src/services/community/communityApi.js:754"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:246"
+          "en": "src/services/community/communityApi.js:248"
         },
         {
           "campo": "coverImage",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:247"
+          "en": "src/services/community/communityApi.js:249"
         },
         {
           "campo": "author",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:248"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
+          "en": "src/services/community/communityApi.js:250"
         },
         {
           "campo": "id",
@@ -2562,124 +2490,140 @@
         {
           "campo": "slug",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:252"
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:253"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:254"
         },
         {
           "campo": "title",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:253"
+          "en": "src/services/community/communityApi.js:255"
         },
         {
           "campo": "body",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:254"
-        },
-        {
-          "campo": "images",
-          "defensiva": false,
-          "conRespaldo": true,
           "en": "src/services/community/communityApi.js:256"
         },
         {
-          "campo": "yearAttended",
+          "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:258"
         },
         {
-          "campo": "likesCount",
+          "campo": "yearAttended",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:260"
         },
         {
+          "campo": "likesCount",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:262"
+        },
+        {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:264"
+          "en": "src/services/community/communityApi.js:266"
         },
         {
           "campo": "publishedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:265"
+          "en": "src/services/community/communityApi.js:267"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:270"
+          "en": "src/services/community/communityApi.js:272"
         },
         {
           "campo": "body",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:273"
+          "en": "src/services/community/communityApi.js:275"
         },
         {
           "campo": "createdAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "updatedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "moderationNote",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:278"
+          "en": "src/services/community/communityApi.js:280"
         },
         {
           "campo": "author",
           "sub": "id",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:739"
+          "en": "src/services/community/communityApi.js:755"
         },
         {
           "campo": "author",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:739"
+          "en": "src/services/community/communityApi.js:755"
         },
         {
           "campo": "moderationActions",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:740"
+          "en": "src/services/community/communityApi.js:756"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:743"
+          "en": "src/services/community/communityApi.js:759"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:744"
+          "en": "src/services/community/communityApi.js:760"
         },
         {
           "campo": "moderationActions",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:749"
+          "en": "src/services/community/communityApi.js:765"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:750"
+          "en": "src/services/community/communityApi.js:766"
         }
       ]
     },
@@ -2693,11 +2637,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:756",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:772",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:756"
+        "src/services/community/communityApi.js:772"
       ],
       "lecturas": []
     },
@@ -2718,11 +2662,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:761",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:777",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:761"
+        "src/services/community/communityApi.js:777"
       ],
       "lecturas": []
     },
@@ -2740,143 +2684,13 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:715",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:719",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:715"
+        "src/services/community/communityApi.js:719"
       ],
-      "lecturas": [
-        {
-          "campo": "Array.isArray",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "data",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "items",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
-        },
-        {
-          "campo": "length",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
-        },
-        {
-          "campo": "filter",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
-        },
-        {
-          "campo": "filter",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
-        }
-      ]
-    },
-    {
-      "metodo": "GET",
-      "metodoImplicito": true,
-      "path": "/admin/community/reports",
-      "query": {
-        "claves": [
-          "page",
-          "pageSize"
-        ]
-      },
-      "body": null,
-      "multipart": null,
-      "headers": [],
-      "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:777",
-      "transporte": "src/services/community/communityApi.js:131",
-      "flag": null,
-      "origenes": [
-        "src/services/community/communityApi.js:777"
-      ],
-      "lecturas": [
-        {
-          "campo": "Array.isArray",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "data",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "items",
-          "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
-        },
-        {
-          "campo": "length",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
-        },
-        {
-          "campo": "filter",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
-        },
-        {
-          "campo": "filter",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
-        },
-        {
-          "campo": "pagination",
-          "sub": "hasMore",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:791"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
-        },
-        {
-          "campo": "map",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
-        }
-      ]
+      "lecturas": []
     },
     {
       "metodo": "GET",
@@ -2892,62 +2706,62 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:797",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:813",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:797"
+        "src/services/community/communityApi.js:813"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "items",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
+          "en": "src/services/community/communityApi.js:166"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
+          "en": "src/services/community/communityApi.js:737"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
+          "en": "src/services/community/communityApi.js:738"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
+          "en": "src/services/community/communityApi.js:749"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
+          "en": "src/services/community/communityApi.js:794"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
+          "en": "src/services/community/communityApi.js:814"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
+          "en": "src/services/community/communityApi.js:842"
         }
       ]
     },
@@ -2963,11 +2777,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:817",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:833",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:817"
+        "src/services/community/communityApi.js:833"
       ],
       "lecturas": []
     },
@@ -2983,11 +2797,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:818",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:834",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:818"
+        "src/services/community/communityApi.js:834"
       ],
       "lecturas": []
     },
@@ -3005,62 +2819,62 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:716",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:732",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:716"
+        "src/services/community/communityApi.js:732"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "items",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
+          "en": "src/services/community/communityApi.js:166"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
+          "en": "src/services/community/communityApi.js:737"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
+          "en": "src/services/community/communityApi.js:738"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
+          "en": "src/services/community/communityApi.js:749"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
+          "en": "src/services/community/communityApi.js:794"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
+          "en": "src/services/community/communityApi.js:814"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
+          "en": "src/services/community/communityApi.js:842"
         }
       ]
     },
@@ -3079,69 +2893,69 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/community/communityApi.js:825",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:841",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:825"
+        "src/services/community/communityApi.js:841"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "items",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:151"
+          "en": "src/services/community/communityApi.js:152"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:164"
+          "en": "src/services/community/communityApi.js:166"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:721"
+          "en": "src/services/community/communityApi.js:737"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:722"
+          "en": "src/services/community/communityApi.js:738"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:733"
+          "en": "src/services/community/communityApi.js:749"
         },
         {
           "campo": "filter",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:778"
+          "en": "src/services/community/communityApi.js:794"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:798"
+          "en": "src/services/community/communityApi.js:814"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:826"
+          "en": "src/services/community/communityApi.js:842"
         },
         {
           "campo": "pagination",
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:827"
+          "en": "src/services/community/communityApi.js:843"
         }
       ]
     },
@@ -3162,58 +2976,58 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:851",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:867",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:851"
+        "src/services/community/communityApi.js:867"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:687"
+          "en": "src/services/community/communityApi.js:689"
         },
         {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:688"
+          "en": "src/services/community/communityApi.js:690"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:689"
+          "en": "src/services/community/communityApi.js:691"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:693"
+          "en": "src/services/community/communityApi.js:695"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:695"
+          "en": "src/services/community/communityApi.js:697"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:696"
+          "en": "src/services/community/communityApi.js:698"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:697"
+          "en": "src/services/community/communityApi.js:699"
         },
         {
           "campo": "suspendedUntil",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:698"
+          "en": "src/services/community/communityApi.js:700"
         },
         {
           "campo": "canPublishDirectly",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:700"
+          "en": "src/services/community/communityApi.js:702"
         }
       ]
     },
@@ -3227,58 +3041,58 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:848",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:864",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:848"
+        "src/services/community/communityApi.js:864"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:687"
+          "en": "src/services/community/communityApi.js:689"
         },
         {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:688"
+          "en": "src/services/community/communityApi.js:690"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:689"
+          "en": "src/services/community/communityApi.js:691"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:693"
+          "en": "src/services/community/communityApi.js:695"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:695"
+          "en": "src/services/community/communityApi.js:697"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:696"
+          "en": "src/services/community/communityApi.js:698"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:697"
+          "en": "src/services/community/communityApi.js:699"
         },
         {
           "campo": "suspendedUntil",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:698"
+          "en": "src/services/community/communityApi.js:700"
         },
         {
           "campo": "canPublishDirectly",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:700"
+          "en": "src/services/community/communityApi.js:702"
         }
       ]
     },
@@ -3307,510 +3121,60 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:845",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:861",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:845"
+        "src/services/community/communityApi.js:861"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:687"
+          "en": "src/services/community/communityApi.js:689"
         },
         {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:688"
+          "en": "src/services/community/communityApi.js:690"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:689"
+          "en": "src/services/community/communityApi.js:691"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:693"
+          "en": "src/services/community/communityApi.js:695"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:695"
+          "en": "src/services/community/communityApi.js:697"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:696"
+          "en": "src/services/community/communityApi.js:698"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:697"
+          "en": "src/services/community/communityApi.js:699"
         },
         {
           "campo": "suspendedUntil",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:698"
+          "en": "src/services/community/communityApi.js:700"
         },
         {
           "campo": "canPublishDirectly",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:700"
+          "en": "src/services/community/communityApi.js:702"
         }
       ]
-    },
-    {
-      "metodo": "GET",
-      "metodoImplicito": true,
-      "path": "/admin/conferences",
-      "query": {
-        "claves": []
-      },
-      "body": null,
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:14",
-      "transporte": "src/services/conferencias/conferenciasApi.js:14",
-      "flag": null,
-      "origenes": [],
-      "lecturas": [
-        {
-          "campo": "Array.isArray",
-          "defensiva": true,
-          "en": "src/redux/slices/conferenciasSlice.js:39"
-        },
-        {
-          "campo": "items",
-          "defensiva": true,
-          "en": "src/redux/slices/conferenciasSlice.js:39"
-        }
-      ]
-    },
-    {
-      "metodo": "POST",
-      "path": "/admin/conferences",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "audience": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "number"
-              }
-            ]
-          },
-          "body": {
-            "tipo": "string"
-          },
-          "city": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "coverImageId": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad uploadId"
-              },
-              {
-                "tipo": "null"
-              }
-            ],
-            "opcional": true
-          },
-          "date": {
-            "tipo": "desconocido",
-            "motivo": "propiedad date"
-          },
-          "endDate": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad endDate"
-              },
-              {
-                "tipo": "null"
-              }
-            ]
-          },
-          "featured": {
-            "tipo": "desconocido",
-            "motivo": "propiedad featured"
-          },
-          "fiestaSlugs": {
-            "tipo": "desconocido",
-            "motivo": "propiedad fiestaSlugs"
-          },
-          "images": {
-            "tipo": "lista",
-            "elemento": {
-              "tipo": "objeto",
-              "campos": {
-                "alt": {
-                  "tipo": "string"
-                },
-                "imageId": {
-                  "tipo": "desconocido",
-                  "motivo": "propiedad uploadId"
-                }
-              }
-            }
-          },
-          "links": {
-            "tipo": "lista",
-            "elemento": {
-              "tipo": "objeto",
-              "campos": {
-                "label": {
-                  "tipo": "string"
-                },
-                "url": {
-                  "tipo": "string"
-                }
-              }
-            }
-          },
-          "organizer": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "photoCredit": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "place": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "provinceSlug": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad provinceSlug"
-              },
-              {
-                "tipo": "null"
-              }
-            ]
-          },
-          "quote": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "status": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad status"
-              },
-              {
-                "tipo": "string",
-                "valor": "PUBLISHED"
-              }
-            ]
-          },
-          "summary": {
-            "tipo": "string"
-          },
-          "title": {
-            "tipo": "string"
-          },
-          "type": {
-            "tipo": "desconocido",
-            "motivo": "propiedad type"
-          },
-          "videoUrl": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:15",
-      "transporte": "src/services/conferencias/conferenciasApi.js:15",
-      "flag": null,
-      "origenes": [
-        "src/redux/slices/conferenciasSlice.js:47 ← src/admin/pages/AdminConferenciasPage.jsx:327 ← src/admin/pages/AdminConferenciasPage.jsx:484"
-      ],
-      "lecturas": []
-    },
-    {
-      "metodo": "DELETE",
-      "path": "/admin/conferences/{}",
-      "query": {
-        "claves": []
-      },
-      "body": null,
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:17",
-      "transporte": "src/services/conferencias/conferenciasApi.js:17",
-      "flag": null,
-      "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "PATCH",
-      "path": "/admin/conferences/{}",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "audience": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "number"
-              }
-            ]
-          },
-          "body": {
-            "tipo": "string"
-          },
-          "city": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "coverImageId": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad uploadId"
-              },
-              {
-                "tipo": "null"
-              }
-            ],
-            "opcional": true
-          },
-          "date": {
-            "tipo": "desconocido",
-            "motivo": "propiedad date"
-          },
-          "endDate": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad endDate"
-              },
-              {
-                "tipo": "null"
-              }
-            ]
-          },
-          "featured": {
-            "tipo": "desconocido",
-            "motivo": "propiedad featured"
-          },
-          "fiestaSlugs": {
-            "tipo": "desconocido",
-            "motivo": "propiedad fiestaSlugs"
-          },
-          "images": {
-            "tipo": "lista",
-            "elemento": {
-              "tipo": "objeto",
-              "campos": {
-                "alt": {
-                  "tipo": "string"
-                },
-                "imageId": {
-                  "tipo": "desconocido",
-                  "motivo": "propiedad uploadId"
-                }
-              }
-            }
-          },
-          "links": {
-            "tipo": "lista",
-            "elemento": {
-              "tipo": "objeto",
-              "campos": {
-                "label": {
-                  "tipo": "string"
-                },
-                "url": {
-                  "tipo": "string"
-                }
-              }
-            }
-          },
-          "organizer": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "photoCredit": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "place": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "provinceSlug": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad provinceSlug"
-              },
-              {
-                "tipo": "null"
-              }
-            ]
-          },
-          "quote": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          },
-          "status": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "desconocido",
-                "motivo": "propiedad status"
-              },
-              {
-                "tipo": "string",
-                "valor": "PUBLISHED"
-              }
-            ]
-          },
-          "summary": {
-            "tipo": "string"
-          },
-          "title": {
-            "tipo": "string"
-          },
-          "type": {
-            "tipo": "desconocido",
-            "motivo": "propiedad type"
-          },
-          "videoUrl": {
-            "tipo": "union",
-            "opciones": [
-              {
-                "tipo": "null"
-              },
-              {
-                "tipo": "string"
-              }
-            ]
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:16",
-      "transporte": "src/services/conferencias/conferenciasApi.js:16",
-      "flag": null,
-      "origenes": [
-        "src/redux/slices/conferenciasSlice.js:55 ← src/admin/pages/AdminConferenciasPage.jsx:328 ← src/admin/pages/AdminConferenciasPage.jsx:484"
-      ],
-      "lecturas": []
     },
     {
       "metodo": "GET",
@@ -3823,8 +3187,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:283",
-      "transporte": "src/services/index.js:283",
+      "ubicacion": "src/services/index.js:243",
+      "transporte": "src/services/index.js:243",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3869,8 +3233,8 @@
       },
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/apiClient.js:137",
-      "transporte": "src/services/apiClient.js:137",
+      "ubicacion": "src/services/apiClient.js:160",
+      "transporte": "src/services/apiClient.js:160",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3889,101 +3253,45 @@
       },
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:22",
-      "transporte": "src/services/conferencias/conferenciasApi.js:22",
+      "ubicacion": "src/services/novedades/novedadesApi.js:178",
+      "transporte": "src/services/novedades/novedadesApi.js:178",
       "flag": null,
       "origenes": [],
       "lecturas": [
         {
           "campo": "[i]",
           "defensiva": true,
-          "en": "src/services/conferencias/conferenciasApi.js:23"
+          "en": "src/services/novedades/novedadesApi.js:179"
         },
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/conferencias/conferenciasApi.js:23"
+          "en": "src/services/novedades/novedadesApi.js:179"
         },
         {
           "campo": "storageKey",
           "defensiva": true,
-          "en": "src/services/conferencias/conferenciasApi.js:24"
+          "en": "src/services/novedades/novedadesApi.js:180"
         },
         {
           "campo": "url",
           "defensiva": true,
-          "en": "src/services/conferencias/conferenciasApi.js:24"
+          "en": "src/services/novedades/novedadesApi.js:180"
         },
         {
           "campo": "height",
           "defensiva": false,
-          "en": "src/services/conferencias/conferenciasApi.js:25"
+          "en": "src/services/novedades/novedadesApi.js:181"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/conferencias/conferenciasApi.js:25"
+          "en": "src/services/novedades/novedadesApi.js:181"
         },
         {
           "campo": "width",
           "defensiva": false,
-          "en": "src/services/conferencias/conferenciasApi.js:25"
-        }
-      ]
-    },
-    {
-      "metodo": "POST",
-      "path": "/admin/media",
-      "query": {
-        "claves": []
-      },
-      "body": null,
-      "multipart": {
-        "campos": [
-          "images"
-        ]
-      },
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:160",
-      "transporte": "src/services/novedades/novedadesApi.js:160",
-      "flag": null,
-      "origenes": [],
-      "lecturas": [
-        {
-          "campo": "[i]",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:161"
-        },
-        {
-          "campo": "Array.isArray",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:161"
-        },
-        {
-          "campo": "storageKey",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:162"
-        },
-        {
-          "campo": "url",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:162"
-        },
-        {
-          "campo": "height",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:163"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:163"
-        },
-        {
-          "campo": "width",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:163"
+          "en": "src/services/novedades/novedadesApi.js:181"
         }
       ]
     },
@@ -3997,8 +3305,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:287",
-      "transporte": "src/services/index.js:287",
+      "ubicacion": "src/services/index.js:247",
+      "transporte": "src/services/index.js:247",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4021,11 +3329,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:286",
-      "transporte": "src/services/index.js:286",
+      "ubicacion": "src/services/index.js:246",
+      "transporte": "src/services/index.js:246",
       "flag": null,
       "origenes": [
-        "src/redux/slices/mediaSlice.js:34 ← src/admin/pages/AdminMediaPage.jsx:195"
+        "src/redux/slices/mediaSlice.js:36 ← src/admin/pages/AdminMediaPage.jsx:195"
       ],
       "lecturas": []
     },
@@ -4457,7 +3765,7 @@
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:424 ← src/admin/pages/AdminOrdersPage.jsx:222"
+        "src/services/shop/shopApi.js:424 ← src/admin/pages/AdminOrdersPage.jsx:243"
       ],
       "lecturas": []
     },
@@ -4472,8 +3780,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:157",
-      "transporte": "src/services/index.js:157",
+      "ubicacion": "src/services/index.js:145",
+      "transporte": "src/services/index.js:145",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4761,11 +4069,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:159",
-      "transporte": "src/services/index.js:159",
+      "ubicacion": "src/services/index.js:147",
+      "transporte": "src/services/index.js:147",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:76 ← src/admin/pages/AdminPeoplePage.jsx:556"
+        "src/redux/slices/peopleSlice.js:77 ← src/admin/pages/AdminPeoplePage.jsx:556"
       ],
       "lecturas": []
     },
@@ -4779,8 +4087,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:162",
-      "transporte": "src/services/index.js:162",
+      "ubicacion": "src/services/index.js:150",
+      "transporte": "src/services/index.js:150",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4796,8 +4104,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:158",
-      "transporte": "src/services/index.js:158",
+      "ubicacion": "src/services/index.js:146",
+      "transporte": "src/services/index.js:146",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -5139,11 +4447,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:161",
-      "transporte": "src/services/index.js:161",
+      "ubicacion": "src/services/index.js:149",
+      "transporte": "src/services/index.js:149",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:87 ← src/admin/pages/AdminPeoplePage.jsx:555"
+        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:555"
       ],
       "lecturas": []
     },
@@ -5174,11 +4482,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:161",
-      "transporte": "src/services/index.js:161",
+      "ubicacion": "src/services/index.js:149",
+      "transporte": "src/services/index.js:149",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:87 ← src/admin/pages/AdminPeoplePage.jsx:608 ← src/admin/pages/AdminPeoplePage.jsx:665"
+        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:610 ← src/admin/pages/AdminPeoplePage.jsx:667"
       ],
       "lecturas": []
     },
@@ -5294,7 +4602,7 @@
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:345 ← src/redux/slices/shopSlice.js:79 ← src/admin/pages/AdminShopProductsPage.jsx:344"
+        "src/services/shop/shopApi.js:345 ← src/redux/slices/shopSlice.js:99 ← src/admin/pages/AdminShopProductsPage.jsx:346"
       ],
       "lecturas": [
         {
@@ -5496,7 +4804,7 @@
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:348 ← src/redux/slices/shopSlice.js:90 ← src/admin/pages/AdminShopProductsPage.jsx:345"
+        "src/services/shop/shopApi.js:348 ← src/redux/slices/shopSlice.js:110 ← src/admin/pages/AdminShopProductsPage.jsx:347"
       ],
       "lecturas": [
         {
@@ -5868,11 +5176,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:246",
-      "transporte": "src/services/index.js:246",
+      "ubicacion": "src/services/index.js:206",
+      "transporte": "src/services/index.js:206",
       "flag": null,
       "origenes": [
-        "src/redux/slices/socialSlice.js:42 ← src/admin/pages/AdminSocialPage.jsx:150"
+        "src/redux/slices/socialSlice.js:43 ← src/admin/pages/AdminSocialPage.jsx:150"
       ],
       "lecturas": []
     },
@@ -5902,8 +5210,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:255",
-      "transporte": "src/services/index.js:255",
+      "ubicacion": "src/services/index.js:215",
+      "transporte": "src/services/index.js:215",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5934,8 +5242,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:265",
-      "transporte": "src/services/index.js:265",
+      "ubicacion": "src/services/index.js:225",
+      "transporte": "src/services/index.js:225",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5950,8 +5258,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:247",
-      "transporte": "src/services/index.js:247",
+      "ubicacion": "src/services/index.js:207",
+      "transporte": "src/services/index.js:207",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5967,8 +5275,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:167",
-      "transporte": "src/services/index.js:167",
+      "ubicacion": "src/services/index.js:155",
+      "transporte": "src/services/index.js:155",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6196,11 +5504,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:169",
-      "transporte": "src/services/index.js:169",
+      "ubicacion": "src/services/index.js:157",
+      "transporte": "src/services/index.js:157",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:39 ← src/admin/pages/AdminTimelinesPage.jsx:518"
+        "src/redux/slices/timelinesSlice.js:40 ← src/admin/pages/AdminTimelinesPage.jsx:518"
       ],
       "lecturas": []
     },
@@ -6214,8 +5522,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:172",
-      "transporte": "src/services/index.js:172",
+      "ubicacion": "src/services/index.js:160",
+      "transporte": "src/services/index.js:160",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6231,8 +5539,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:168",
-      "transporte": "src/services/index.js:168",
+      "ubicacion": "src/services/index.js:156",
+      "transporte": "src/services/index.js:156",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -6503,11 +5811,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:171",
-      "transporte": "src/services/index.js:171",
+      "ubicacion": "src/services/index.js:159",
+      "transporte": "src/services/index.js:159",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:50 ← src/admin/pages/AdminTimelinesPage.jsx:517"
+        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:517"
       ],
       "lecturas": []
     },
@@ -6538,11 +5846,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:171",
-      "transporte": "src/services/index.js:171",
+      "ubicacion": "src/services/index.js:159",
+      "transporte": "src/services/index.js:159",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:50 ← src/admin/pages/AdminTimelinesPage.jsx:266 ← src/admin/pages/AdminTimelinesPage.jsx:563"
+        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:266 ← src/admin/pages/AdminTimelinesPage.jsx:563"
       ],
       "lecturas": []
     },
@@ -6564,38 +5872,10 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:182",
-      "transporte": "src/services/index.js:182",
-      "respaldo404": true,
+      "ubicacion": "src/services/index.js:164",
+      "transporte": "src/services/index.js:164",
       "flag": null,
       "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "PUT",
-      "path": "/admin/timelines/reorder",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "ids": {
-            "tipo": "desconocido",
-            "motivo": "parámetro ids sin llamadas"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:175",
-      "transporte": "src/services/index.js:175",
-      "respaldo404": true,
-      "flag": null,
-      "origenes": [
-        "src/admin/pages/AdminTimelinesPage.jsx:202"
-      ],
       "lecturas": []
     },
     {
@@ -6609,8 +5889,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:190",
-      "transporte": "src/services/index.js:190",
+      "ubicacion": "src/services/index.js:170",
+      "transporte": "src/services/index.js:170",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6725,11 +6005,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:191",
-      "transporte": "src/services/index.js:191",
+      "ubicacion": "src/services/index.js:171",
+      "transporte": "src/services/index.js:171",
       "flag": null,
       "origenes": [
-        "src/redux/slices/videosSlice.js:38 ← src/admin/pages/AdminVideosPage.jsx:269"
+        "src/redux/slices/videosSlice.js:39 ← src/admin/pages/AdminVideosPage.jsx:269"
       ],
       "lecturas": []
     },
@@ -6743,8 +6023,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:194",
-      "transporte": "src/services/index.js:194",
+      "ubicacion": "src/services/index.js:174",
+      "transporte": "src/services/index.js:174",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6856,11 +6136,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:193",
-      "transporte": "src/services/index.js:193",
+      "ubicacion": "src/services/index.js:173",
+      "transporte": "src/services/index.js:173",
       "flag": null,
       "origenes": [
-        "src/redux/slices/videosSlice.js:49 ← src/admin/pages/AdminVideosPage.jsx:268"
+        "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:268"
       ],
       "lecturas": []
     },
@@ -6882,11 +6162,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:193",
-      "transporte": "src/services/index.js:193",
+      "ubicacion": "src/services/index.js:173",
+      "transporte": "src/services/index.js:173",
       "flag": null,
       "origenes": [
-        "src/redux/slices/videosSlice.js:49 ← src/admin/pages/AdminVideosPage.jsx:123"
+        "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:123"
       ],
       "lecturas": []
     },
@@ -6901,70 +6181,17 @@
         "campos": {
           "displayOrder": {
             "tipo": "desconocido",
-            "motivo": "suma"
+            "motivo": "parámetro displayOrder sin llamadas"
           }
         }
       },
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:206",
-      "transporte": "src/services/index.js:206",
-      "respaldo404": true,
+      "ubicacion": "src/services/index.js:178",
+      "transporte": "src/services/index.js:178",
       "flag": null,
       "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "PATCH",
-      "path": "/admin/videos/{}",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "displayOrder": {
-            "tipo": "desconocido",
-            "motivo": "global i"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:212",
-      "transporte": "src/services/index.js:212",
-      "respaldo404": true,
-      "flag": null,
-      "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "PUT",
-      "path": "/admin/videos/reorder",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "ids": {
-            "tipo": "desconocido",
-            "motivo": "parámetro ids sin llamadas"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:198",
-      "transporte": "src/services/index.js:198",
-      "respaldo404": true,
-      "flag": null,
-      "origenes": [
-        "src/admin/pages/AdminVideosPage.jsx:128"
-      ],
       "lecturas": []
     },
     {
@@ -6988,11 +6215,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:58",
-      "transporte": "src/services/index.js:58",
+      "ubicacion": "src/services/index.js:61",
+      "transporte": "src/services/index.js:61",
       "flag": null,
       "origenes": [
-        "src/redux/slices/authSlice.js:6 ← src/features/comunidad/cuenta/PaginasAcceso.jsx:216"
+        "src/redux/slices/authSlice.js:6 ← src/features/comunidad/cuenta/PaginasAcceso.jsx:215"
       ],
       "lecturas": []
     },
@@ -7006,8 +6233,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:60",
-      "transporte": "src/services/index.js:60",
+      "ubicacion": "src/services/index.js:63",
+      "transporte": "src/services/index.js:63",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -7023,8 +6250,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:59",
-      "transporte": "src/services/index.js:59",
+      "ubicacion": "src/services/index.js:62",
+      "transporte": "src/services/index.js:62",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -7042,17 +6269,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:468",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:470",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:468"
+        "src/services/community/communityApi.js:470"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:468"
+          "en": "src/services/community/communityApi.js:470"
         }
       ]
     },
@@ -7066,11 +6293,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:613",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:615",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:613"
+        "src/services/community/communityApi.js:615"
       ],
       "lecturas": []
     },
@@ -7085,18 +6312,18 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:496",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:498",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:496"
+        "src/services/community/communityApi.js:498"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:498"
+          "en": "src/services/community/communityApi.js:500"
         }
       ]
     },
@@ -7111,46 +6338,30 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:517",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:519",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:517"
+        "src/services/community/communityApi.js:519"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:246"
+          "en": "src/services/community/communityApi.js:248"
         },
         {
           "campo": "coverImage",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:247"
+          "en": "src/services/community/communityApi.js:249"
         },
         {
           "campo": "author",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:248"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
+          "en": "src/services/community/communityApi.js:250"
         },
         {
           "campo": "id",
@@ -7160,91 +6371,107 @@
         {
           "campo": "slug",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:252"
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:253"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:254"
         },
         {
           "campo": "title",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:253"
+          "en": "src/services/community/communityApi.js:255"
         },
         {
           "campo": "body",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:254"
-        },
-        {
-          "campo": "images",
-          "defensiva": false,
-          "conRespaldo": true,
           "en": "src/services/community/communityApi.js:256"
         },
         {
-          "campo": "yearAttended",
+          "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:258"
         },
         {
-          "campo": "likesCount",
+          "campo": "yearAttended",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:260"
         },
         {
+          "campo": "likesCount",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:262"
+        },
+        {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:264"
+          "en": "src/services/community/communityApi.js:266"
         },
         {
           "campo": "publishedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:265"
+          "en": "src/services/community/communityApi.js:267"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:270"
+          "en": "src/services/community/communityApi.js:272"
         },
         {
           "campo": "body",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:273"
+          "en": "src/services/community/communityApi.js:275"
         },
         {
           "campo": "createdAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "updatedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "moderationNote",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:278"
+          "en": "src/services/community/communityApi.js:280"
         },
         {
           "campo": "slug",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:518"
+          "en": "src/services/community/communityApi.js:520"
         }
       ]
     },
@@ -7259,47 +6486,31 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:571",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:573",
+      "transporte": "src/services/community/communityApi.js:132",
       "respaldo404": true,
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:571"
+        "src/services/community/communityApi.js:573"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:246"
+          "en": "src/services/community/communityApi.js:248"
         },
         {
           "campo": "coverImage",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:247"
+          "en": "src/services/community/communityApi.js:249"
         },
         {
           "campo": "author",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:248"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
+          "en": "src/services/community/communityApi.js:250"
         },
         {
           "campo": "id",
@@ -7309,86 +6520,102 @@
         {
           "campo": "slug",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:252"
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:253"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:254"
         },
         {
           "campo": "title",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:253"
+          "en": "src/services/community/communityApi.js:255"
         },
         {
           "campo": "body",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:254"
-        },
-        {
-          "campo": "images",
-          "defensiva": false,
-          "conRespaldo": true,
           "en": "src/services/community/communityApi.js:256"
         },
         {
-          "campo": "yearAttended",
+          "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:258"
         },
         {
-          "campo": "likesCount",
+          "campo": "yearAttended",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:260"
         },
         {
+          "campo": "likesCount",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:262"
+        },
+        {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:264"
+          "en": "src/services/community/communityApi.js:266"
         },
         {
           "campo": "publishedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:265"
+          "en": "src/services/community/communityApi.js:267"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:270"
+          "en": "src/services/community/communityApi.js:272"
         },
         {
           "campo": "body",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:273"
+          "en": "src/services/community/communityApi.js:275"
         },
         {
           "campo": "createdAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "updatedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "moderationNote",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:278"
+          "en": "src/services/community/communityApi.js:280"
         }
       ]
     },
@@ -7460,12 +6687,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:491",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:493",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:491 ← src/services/community/communityApi.js:514 ← src/services/community/communityApi.js:604 ← src/redux/slices/communitySlice.js:106 ← src/features/comunidad/PaginaPublicar.jsx:263",
-        "src/services/community/communityApi.js:491 ← src/services/community/communityApi.js:514 ← src/services/community/communityApi.js:610 ← src/redux/slices/communitySlice.js:114 ← src/features/comunidad/PaginaPublicar.jsx:262"
+        "src/services/community/communityApi.js:493 ← src/services/community/communityApi.js:516 ← src/services/community/communityApi.js:606 ← src/redux/slices/communitySlice.js:106 ← src/features/comunidad/PaginaPublicar.jsx:263",
+        "src/services/community/communityApi.js:493 ← src/services/community/communityApi.js:516 ← src/services/community/communityApi.js:612 ← src/redux/slices/communitySlice.js:114 ← src/features/comunidad/PaginaPublicar.jsx:262"
       ],
       "lecturas": []
     },
@@ -7491,18 +6718,18 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:650",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:652",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:650 ← src/redux/slices/communitySlice.js:156 ← src/components/comunidad/Interaccion.jsx:212"
+        "src/services/community/communityApi.js:652 ← src/redux/slices/communitySlice.js:156 ← src/components/comunidad/Interaccion.jsx:212"
       ],
       "lecturas": [
         {
           "campo": "postId",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:651"
+          "en": "src/services/community/communityApi.js:653"
         }
       ]
     },
@@ -7523,18 +6750,18 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:657",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:659",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:657"
+        "src/services/community/communityApi.js:659"
       ],
       "lecturas": [
         {
           "campo": "postId",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:658"
+          "en": "src/services/community/communityApi.js:660"
         }
       ]
     },
@@ -7555,11 +6782,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:673",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:675",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:673"
+        "src/services/community/communityApi.js:675"
       ],
       "lecturas": []
     },
@@ -7604,12 +6831,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:504",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:506",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:503 ← src/services/community/communityApi.js:515 ← src/services/community/communityApi.js:604 ← src/redux/slices/communitySlice.js:106 ← src/features/comunidad/PaginaPublicar.jsx:263",
-        "src/services/community/communityApi.js:503 ← src/services/community/communityApi.js:515 ← src/services/community/communityApi.js:610 ← src/redux/slices/communitySlice.js:114 ← src/features/comunidad/PaginaPublicar.jsx:262"
+        "src/services/community/communityApi.js:505 ← src/services/community/communityApi.js:517 ← src/services/community/communityApi.js:606 ← src/redux/slices/communitySlice.js:106 ← src/features/comunidad/PaginaPublicar.jsx:263",
+        "src/services/community/communityApi.js:505 ← src/services/community/communityApi.js:517 ← src/services/community/communityApi.js:612 ← src/redux/slices/communitySlice.js:114 ← src/features/comunidad/PaginaPublicar.jsx:262"
       ],
       "lecturas": []
     },
@@ -7627,22 +6854,22 @@
       },
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:598",
-      "transporte": "src/services/community/communityApi.js:139",
+      "ubicacion": "src/services/community/communityApi.js:600",
+      "transporte": "src/services/community/communityApi.js:140",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:598"
+        "src/services/community/communityApi.js:600"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:599"
+          "en": "src/services/community/communityApi.js:601"
         },
         {
           "campo": "url",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:599"
+          "en": "src/services/community/communityApi.js:601"
         }
       ]
     },
@@ -7656,11 +6883,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:499",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:501",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:499"
+        "src/services/community/communityApi.js:501"
       ],
       "lecturas": []
     },
@@ -7674,24 +6901,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:623",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:625",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:623"
+        "src/services/community/communityApi.js:625"
       ],
       "lecturas": [
         {
           "campo": "likedByMe",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:624"
+          "en": "src/services/community/communityApi.js:626"
         },
         {
           "campo": "likesCount",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:624"
+          "en": "src/services/community/communityApi.js:626"
         }
       ]
     },
@@ -7706,8 +6933,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:563",
-      "transporte": "src/services/community/communityApi.js:563",
+      "ubicacion": "src/services/community/communityApi.js:565",
+      "transporte": "src/services/community/communityApi.js:565",
       "respaldo404": true,
       "flag": null,
       "origenes": [],
@@ -7715,13 +6942,13 @@
         {
           "campo": "likedByMe",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:564"
+          "en": "src/services/community/communityApi.js:566"
         },
         {
           "campo": "likesCount",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:564"
+          "en": "src/services/community/communityApi.js:566"
         }
       ]
     },
@@ -7735,24 +6962,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:618",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:620",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:618"
+        "src/services/community/communityApi.js:620"
       ],
       "lecturas": [
         {
           "campo": "likedByMe",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:619"
+          "en": "src/services/community/communityApi.js:621"
         },
         {
           "campo": "likesCount",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:619"
+          "en": "src/services/community/communityApi.js:621"
         }
       ]
     },
@@ -7773,11 +7000,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:669",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:671",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:669"
+        "src/services/community/communityApi.js:671"
       ],
       "lecturas": []
     },
@@ -7791,11 +7018,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:516",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:518",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:516"
+        "src/services/community/communityApi.js:518"
       ],
       "lecturas": []
     },
@@ -7842,22 +7069,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:414",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:416",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:414 ← src/redux/slices/userAuthSlice.js:44"
+        "src/services/community/communityApi.js:416 ← src/redux/slices/userAuthSlice.js:44"
       ],
       "lecturas": [
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:206"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:207"
+          "en": "src/services/community/communityApi.js:208"
         },
         {
           "campo": "id",
@@ -7865,59 +7087,64 @@
           "en": "src/services/community/communityApi.js:209"
         },
         {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:211"
+        },
+        {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:210"
+          "en": "src/services/community/communityApi.js:212"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:211"
+          "en": "src/services/community/communityApi.js:213"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:212"
+          "en": "src/services/community/communityApi.js:214"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:214"
+          "en": "src/services/community/communityApi.js:216"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:217"
+          "en": "src/services/community/communityApi.js:219"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:218"
+          "en": "src/services/community/communityApi.js:220"
         },
         {
           "campo": "hasPassword",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:223"
+          "en": "src/services/community/communityApi.js:225"
         }
       ]
     },
@@ -7931,22 +7158,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:423",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:425",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:423"
+        "src/services/community/communityApi.js:425"
       ],
       "lecturas": [
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:206"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:207"
+          "en": "src/services/community/communityApi.js:208"
         },
         {
           "campo": "id",
@@ -7954,64 +7176,69 @@
           "en": "src/services/community/communityApi.js:209"
         },
         {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:211"
+        },
+        {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:210"
+          "en": "src/services/community/communityApi.js:212"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:211"
+          "en": "src/services/community/communityApi.js:213"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:212"
+          "en": "src/services/community/communityApi.js:214"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:214"
+          "en": "src/services/community/communityApi.js:216"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:217"
+          "en": "src/services/community/communityApi.js:219"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:218"
+          "en": "src/services/community/communityApi.js:220"
         },
         {
           "campo": "hasPassword",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:223"
+          "en": "src/services/community/communityApi.js:225"
         },
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:424"
+          "en": "src/services/community/communityApi.js:426"
         }
       ]
     },
@@ -8029,22 +7256,17 @@
       },
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:418",
-      "transporte": "src/services/community/communityApi.js:139",
+      "ubicacion": "src/services/community/communityApi.js:420",
+      "transporte": "src/services/community/communityApi.js:140",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:418 ← src/redux/slices/userAuthSlice.js:45"
+        "src/services/community/communityApi.js:420 ← src/redux/slices/userAuthSlice.js:45"
       ],
       "lecturas": [
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:206"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:207"
+          "en": "src/services/community/communityApi.js:208"
         },
         {
           "campo": "id",
@@ -8052,64 +7274,69 @@
           "en": "src/services/community/communityApi.js:209"
         },
         {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:211"
+        },
+        {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:210"
+          "en": "src/services/community/communityApi.js:212"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:211"
+          "en": "src/services/community/communityApi.js:213"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:212"
+          "en": "src/services/community/communityApi.js:214"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:214"
+          "en": "src/services/community/communityApi.js:216"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:217"
+          "en": "src/services/community/communityApi.js:219"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:218"
+          "en": "src/services/community/communityApi.js:220"
         },
         {
           "campo": "hasPassword",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:223"
+          "en": "src/services/community/communityApi.js:225"
         },
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:419"
+          "en": "src/services/community/communityApi.js:421"
         }
       ]
     },
@@ -8132,11 +7359,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:449",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:451",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:449"
+        "src/services/community/communityApi.js:451"
       ],
       "lecturas": []
     },
@@ -8171,11 +7398,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:428",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:430",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:428 ← src/redux/slices/userAuthSlice.js:47"
+        "src/services/community/communityApi.js:430 ← src/redux/slices/userAuthSlice.js:47"
       ],
       "lecturas": []
     },
@@ -8194,24 +7421,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:434",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:436",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:434"
+        "src/services/community/communityApi.js:436"
       ],
       "lecturas": [
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:436"
+          "en": "src/services/community/communityApi.js:438"
         },
         {
           "campo": "nextCursor",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:442"
+          "en": "src/services/community/communityApi.js:444"
         }
       ]
     },
@@ -8229,18 +7456,18 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:467",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:469",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:467"
+        "src/services/community/communityApi.js:469"
       ],
       "lecturas": [
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:468"
+          "en": "src/services/community/communityApi.js:470"
         }
       ]
     },
@@ -8257,8 +7484,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:223",
-      "transporte": "src/services/index.js:223",
+      "ubicacion": "src/services/index.js:183",
+      "transporte": "src/services/index.js:183",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8315,25 +7542,23 @@
       "metodoImplicito": true,
       "path": "/public/books/{}/news",
       "query": {
-        "claves": [
-          "locale"
-        ]
+        "claves": []
       },
       "body": null,
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:125",
+      "ubicacion": "src/services/novedades/novedadesApi.js:143",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:125"
+        "src/services/novedades/novedadesApi.js:143"
       ],
       "lecturas": [
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:125"
+          "en": "src/services/novedades/novedadesApi.js:143"
         }
       ]
     },
@@ -8342,54 +7567,37 @@
       "metodoImplicito": true,
       "path": "/public/books/{}/news/{}",
       "query": {
-        "claves": [
-          "locale"
-        ]
+        "claves": []
       },
       "body": null,
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/novedades/novedadesApi.js:129",
+      "ubicacion": "src/services/novedades/novedadesApi.js:147",
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:129"
+        "src/services/novedades/novedadesApi.js:147"
       ],
       "lecturas": [
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "title",
           "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:80"
+          "en": "src/services/novedades/novedadesApi.js:81"
         },
         {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
+          "en": "src/services/novedades/novedadesApi.js:82"
         },
         {
           "campo": "title",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:81"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "publishedAt",
-          "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:82"
-        },
-        {
-          "campo": "updatedAt",
           "defensiva": true,
           "en": "src/services/novedades/novedadesApi.js:82"
         },
@@ -8426,29 +7634,19 @@
           "en": "src/services/novedades/novedadesApi.js:98"
         },
         {
-          "campo": "status",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:99"
-        },
-        {
-          "campo": "createdAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:100"
-        },
-        {
-          "campo": "updatedAt",
-          "defensiva": false,
-          "en": "src/services/novedades/novedadesApi.js:101"
-        },
-        {
           "campo": "coverImage",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
         },
         {
           "campo": "images",
           "defensiva": true,
-          "en": "src/services/novedades/novedadesApi.js:103"
+          "en": "src/services/novedades/novedadesApi.js:102"
+        },
+        {
+          "campo": "publishedAt",
+          "defensiva": false,
+          "en": "src/services/novedades/novedadesApi.js:122"
         }
       ]
     },
@@ -8465,10 +7663,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:159",
-      "transporte": "src/services/community/communityApi.js:159",
+      "ubicacion": "src/services/community/communityApi.js:161",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/community/communityApi.js:161"
+      ],
       "lecturas": []
     },
     {
@@ -8484,10 +7684,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:78",
-      "transporte": "src/services/index.js:78",
+      "ubicacion": "src/services/index.js:82",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/index.js:82"
+      ],
       "lecturas": [
         {
           "campo": "Array.isArray",
@@ -8509,8 +7711,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:81",
-      "transporte": "src/services/index.js:81",
+      "ubicacion": "src/services/index.js:85",
+      "transporte": "src/services/index.js:85",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8624,24 +7826,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:553",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:555",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:553"
+        "src/services/community/communityApi.js:555"
       ],
       "lecturas": [
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:554"
+          "en": "src/services/community/communityApi.js:556"
         },
         {
           "campo": "nextCursor",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:554"
+          "en": "src/services/community/communityApi.js:556"
         }
       ]
     },
@@ -8656,8 +7858,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:560",
-      "transporte": "src/services/community/communityApi.js:560",
+      "ubicacion": "src/services/community/communityApi.js:562",
+      "transporte": "src/services/community/communityApi.js:562",
       "respaldo404": true,
       "flag": null,
       "origenes": [],
@@ -8666,35 +7868,19 @@
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:246"
+          "en": "src/services/community/communityApi.js:248"
         },
         {
           "campo": "coverImage",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:247"
+          "en": "src/services/community/communityApi.js:249"
         },
         {
           "campo": "author",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:248"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:249"
-        },
-        {
-          "campo": "slug",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:249"
+          "en": "src/services/community/communityApi.js:250"
         },
         {
           "campo": "id",
@@ -8704,91 +7890,107 @@
         {
           "campo": "slug",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:252"
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:251"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:253"
+        },
+        {
+          "campo": "slug",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:254"
         },
         {
           "campo": "title",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:253"
+          "en": "src/services/community/communityApi.js:255"
         },
         {
           "campo": "body",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:254"
-        },
-        {
-          "campo": "images",
-          "defensiva": false,
-          "conRespaldo": true,
           "en": "src/services/community/communityApi.js:256"
         },
         {
-          "campo": "yearAttended",
+          "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:258"
         },
         {
-          "campo": "likesCount",
+          "campo": "yearAttended",
           "defensiva": false,
           "conRespaldo": true,
           "en": "src/services/community/communityApi.js:260"
         },
         {
+          "campo": "likesCount",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/community/communityApi.js:262"
+        },
+        {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:264"
+          "en": "src/services/community/communityApi.js:266"
         },
         {
           "campo": "publishedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:265"
+          "en": "src/services/community/communityApi.js:267"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:270"
+          "en": "src/services/community/communityApi.js:272"
         },
         {
           "campo": "body",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:273"
+          "en": "src/services/community/communityApi.js:275"
         },
         {
           "campo": "createdAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:276"
+          "en": "src/services/community/communityApi.js:278"
         },
         {
           "campo": "publishedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "updatedAt",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:277"
+          "en": "src/services/community/communityApi.js:279"
         },
         {
           "campo": "moderationNote",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:278"
+          "en": "src/services/community/communityApi.js:280"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:563"
+          "en": "src/services/community/communityApi.js:565"
         }
       ]
     },
@@ -8806,24 +8008,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:631",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:633",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:631"
+        "src/services/community/communityApi.js:633"
       ],
       "lecturas": [
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:633"
+          "en": "src/services/community/communityApi.js:635"
         },
         {
           "campo": "nextCursor",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:639"
+          "en": "src/services/community/communityApi.js:641"
         }
       ]
     },
@@ -8841,8 +8043,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:635",
-      "transporte": "src/services/community/communityApi.js:635",
+      "ubicacion": "src/services/community/communityApi.js:637",
+      "transporte": "src/services/community/communityApi.js:637",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8850,7 +8052,7 @@
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:636"
+          "en": "src/services/community/communityApi.js:638"
         }
       ]
     },
@@ -8869,24 +8071,24 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:645",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:647",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:645"
+        "src/services/community/communityApi.js:647"
       ],
       "lecturas": [
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:646"
+          "en": "src/services/community/communityApi.js:648"
         },
         {
           "campo": "nextCursor",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:646"
+          "en": "src/services/community/communityApi.js:648"
         }
       ]
     },
@@ -8901,8 +8103,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:320",
-      "transporte": "src/services/community/communityApi.js:320",
+      "ubicacion": "src/services/community/communityApi.js:322",
+      "transporte": "src/services/community/communityApi.js:322",
       "respaldo404": true,
       "flag": null,
       "origenes": [],
@@ -8919,114 +8121,65 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:578",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:580",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:578"
+        "src/services/community/communityApi.js:580"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:580"
+          "en": "src/services/community/communityApi.js:582"
         },
         {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:581"
+          "en": "src/services/community/communityApi.js:583"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:582"
+          "en": "src/services/community/communityApi.js:584"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:583"
+          "en": "src/services/community/communityApi.js:585"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:584"
+          "en": "src/services/community/communityApi.js:586"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:584"
+          "en": "src/services/community/communityApi.js:586"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:584"
+          "en": "src/services/community/communityApi.js:586"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:585"
+          "en": "src/services/community/communityApi.js:587"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:586"
+          "en": "src/services/community/communityApi.js:588"
         }
       ]
-    },
-    {
-      "metodo": "GET",
-      "metodoImplicito": true,
-      "path": "/public/conferences",
-      "query": {
-        "claves": [
-          "locale"
-        ]
-      },
-      "body": null,
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:9",
-      "transporte": "src/services/conferencias/conferenciasApi.js:9",
-      "flag": null,
-      "origenes": [],
-      "lecturas": [
-        {
-          "campo": "Array.isArray",
-          "defensiva": true,
-          "en": "src/redux/slices/conferenciasSlice.js:15"
-        },
-        {
-          "campo": "items",
-          "defensiva": true,
-          "en": "src/redux/slices/conferenciasSlice.js:15"
-        }
-      ]
-    },
-    {
-      "metodo": "GET",
-      "metodoImplicito": true,
-      "path": "/public/conferences/{}",
-      "query": {
-        "claves": [
-          "locale"
-        ]
-      },
-      "body": null,
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/conferencias/conferenciasApi.js:10",
-      "transporte": "src/services/conferencias/conferenciasApi.js:10",
-      "flag": null,
-      "origenes": [],
-      "lecturas": []
     },
     {
       "metodo": "GET",
@@ -9117,8 +8270,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:145",
-      "transporte": "src/services/index.js:145",
+      "ubicacion": "src/services/index.js:133",
+      "transporte": "src/services/index.js:133",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -9147,8 +8300,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:155",
-      "transporte": "src/services/index.js:155",
+      "ubicacion": "src/services/index.js:143",
+      "transporte": "src/services/index.js:143",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -9177,10 +8330,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:161",
-      "transporte": "src/services/community/communityApi.js:161",
+      "ubicacion": "src/services/community/communityApi.js:163",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/community/communityApi.js:163"
+      ],
       "lecturas": []
     },
     {
@@ -9196,10 +8351,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:150",
-      "transporte": "src/services/index.js:150",
+      "ubicacion": "src/services/index.js:138",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/index.js:138"
+      ],
       "lecturas": [
         {
           "campo": "Array.isArray",
@@ -9251,10 +8408,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:160",
-      "transporte": "src/services/community/communityApi.js:160",
+      "ubicacion": "src/services/community/communityApi.js:162",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/community/communityApi.js:162"
+      ],
       "lecturas": []
     },
     {
@@ -9268,10 +8427,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:279",
-      "transporte": "src/services/index.js:279",
+      "ubicacion": "src/services/index.js:239",
+      "transporte": "src/services/compartidos.js:14",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/index.js:239"
+      ],
       "lecturas": []
     },
     {
@@ -9285,8 +8446,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:239",
-      "transporte": "src/services/index.js:239",
+      "ubicacion": "src/services/index.js:199",
+      "transporte": "src/services/index.js:199",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -9308,8 +8469,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:242",
-      "transporte": "src/services/index.js:242",
+      "ubicacion": "src/services/index.js:202",
+      "transporte": "src/services/index.js:202",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -9321,7 +8482,7 @@
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/index.js:243"
+          "en": "src/services/index.js:203"
         }
       ]
     },
@@ -9336,8 +8497,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:166",
-      "transporte": "src/services/index.js:166",
+      "ubicacion": "src/services/index.js:154",
+      "transporte": "src/services/index.js:154",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -9361,8 +8522,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:189",
-      "transporte": "src/services/index.js:189",
+      "ubicacion": "src/services/index.js:169",
+      "transporte": "src/services/index.js:169",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -9397,11 +8558,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:386",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:388",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:386 ← src/redux/slices/userAuthSlice.js:42"
+        "src/services/community/communityApi.js:388 ← src/redux/slices/userAuthSlice.js:42"
       ],
       "lecturas": []
     },
@@ -9426,22 +8587,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:351",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:353",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:351 ← src/redux/slices/userAuthSlice.js:38"
+        "src/services/community/communityApi.js:353 ← src/redux/slices/userAuthSlice.js:38"
       ],
       "lecturas": [
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:206"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:207"
+          "en": "src/services/community/communityApi.js:208"
         },
         {
           "campo": "id",
@@ -9449,64 +8605,69 @@
           "en": "src/services/community/communityApi.js:209"
         },
         {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:211"
+        },
+        {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:210"
+          "en": "src/services/community/communityApi.js:212"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:211"
+          "en": "src/services/community/communityApi.js:213"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:212"
+          "en": "src/services/community/communityApi.js:214"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:214"
+          "en": "src/services/community/communityApi.js:216"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:217"
+          "en": "src/services/community/communityApi.js:219"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:218"
+          "en": "src/services/community/communityApi.js:220"
         },
         {
           "campo": "hasPassword",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:223"
+          "en": "src/services/community/communityApi.js:225"
         },
         {
           "campo": "user",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:352"
+          "en": "src/services/community/communityApi.js:354"
         }
       ]
     },
@@ -9520,11 +8681,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:358",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:360",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:358"
+        "src/services/community/communityApi.js:360"
       ],
       "lecturas": []
     },
@@ -9539,22 +8700,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:308",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:310",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:308"
+        "src/services/community/communityApi.js:310"
       ],
       "lecturas": [
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:206"
-        },
-        {
-          "campo": "id",
-          "defensiva": false,
-          "en": "src/services/community/communityApi.js:207"
+          "en": "src/services/community/communityApi.js:208"
         },
         {
           "campo": "id",
@@ -9562,69 +8718,74 @@
           "en": "src/services/community/communityApi.js:209"
         },
         {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/community/communityApi.js:211"
+        },
+        {
           "campo": "username",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:210"
+          "en": "src/services/community/communityApi.js:212"
         },
         {
           "campo": "displayName",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:211"
+          "en": "src/services/community/communityApi.js:213"
         },
         {
           "campo": "avatarUrl",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:212"
+          "en": "src/services/community/communityApi.js:214"
         },
         {
           "campo": "province",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "slug",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "province",
           "sub": "name",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:213"
+          "en": "src/services/community/communityApi.js:215"
         },
         {
           "campo": "bio",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:214"
+          "en": "src/services/community/communityApi.js:216"
         },
         {
           "campo": "email",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:217"
+          "en": "src/services/community/communityApi.js:219"
         },
         {
           "campo": "emailVerifiedAt",
           "defensiva": false,
-          "en": "src/services/community/communityApi.js:218"
+          "en": "src/services/community/communityApi.js:220"
         },
         {
           "campo": "hasPassword",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/community/communityApi.js:223"
+          "en": "src/services/community/communityApi.js:225"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:309"
+          "en": "src/services/community/communityApi.js:311"
         },
         {
           "campo": "username",
           "defensiva": true,
-          "en": "src/services/community/communityApi.js:309"
+          "en": "src/services/community/communityApi.js:311"
         }
       ]
     },
@@ -9684,11 +8845,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:331",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:333",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:330 ← src/redux/slices/userAuthSlice.js:37"
+        "src/services/community/communityApi.js:332 ← src/redux/slices/userAuthSlice.js:37"
       ],
       "lecturas": []
     },
@@ -9715,11 +8876,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:381",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:383",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:381"
+        "src/services/community/communityApi.js:383"
       ],
       "lecturas": []
     },
@@ -9745,11 +8906,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:391",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:393",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:391 ← src/redux/slices/userAuthSlice.js:43"
+        "src/services/community/communityApi.js:393 ← src/redux/slices/userAuthSlice.js:43"
       ],
       "lecturas": []
     },
@@ -9771,16 +8932,572 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/community/communityApi.js:366",
-      "transporte": "src/services/community/communityApi.js:131",
+      "ubicacion": "src/services/community/communityApi.js:368",
+      "transporte": "src/services/community/communityApi.js:132",
       "flag": null,
       "origenes": [
-        "src/services/community/communityApi.js:366 ← src/redux/slices/userAuthSlice.js:40"
+        "src/services/community/communityApi.js:368 ← src/redux/slices/userAuthSlice.js:40"
       ],
       "lecturas": []
     }
   ],
-  "detrasDeFlag": [],
+  "detrasDeFlag": [
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/admin/conferences",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:27",
+      "transporte": "src/services/conferencias/conferenciasApi.js:27",
+      "flag": "capacidades.disponible",
+      "origenes": [],
+      "lecturas": [
+        {
+          "campo": "Array.isArray",
+          "defensiva": true,
+          "en": "src/redux/slices/conferenciasSlice.js:39"
+        },
+        {
+          "campo": "items",
+          "defensiva": true,
+          "en": "src/redux/slices/conferenciasSlice.js:39"
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "path": "/admin/conferences",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {
+          "audience": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "number"
+              }
+            ]
+          },
+          "body": {
+            "tipo": "string"
+          },
+          "city": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "coverImageId": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad uploadId"
+              },
+              {
+                "tipo": "null"
+              }
+            ],
+            "opcional": true
+          },
+          "date": {
+            "tipo": "desconocido",
+            "motivo": "propiedad date"
+          },
+          "endDate": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad endDate"
+              },
+              {
+                "tipo": "null"
+              }
+            ]
+          },
+          "featured": {
+            "tipo": "desconocido",
+            "motivo": "propiedad featured"
+          },
+          "fiestaSlugs": {
+            "tipo": "desconocido",
+            "motivo": "propiedad fiestaSlugs"
+          },
+          "images": {
+            "tipo": "lista",
+            "elemento": {
+              "tipo": "objeto",
+              "campos": {
+                "alt": {
+                  "tipo": "string"
+                },
+                "imageId": {
+                  "tipo": "desconocido",
+                  "motivo": "propiedad uploadId"
+                }
+              }
+            }
+          },
+          "links": {
+            "tipo": "lista",
+            "elemento": {
+              "tipo": "objeto",
+              "campos": {
+                "label": {
+                  "tipo": "string"
+                },
+                "url": {
+                  "tipo": "string"
+                }
+              }
+            }
+          },
+          "organizer": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "photoCredit": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "place": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "provinceSlug": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad provinceSlug"
+              },
+              {
+                "tipo": "null"
+              }
+            ]
+          },
+          "quote": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "status": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad status"
+              },
+              {
+                "tipo": "string",
+                "valor": "PUBLISHED"
+              }
+            ]
+          },
+          "summary": {
+            "tipo": "string"
+          },
+          "title": {
+            "tipo": "string"
+          },
+          "type": {
+            "tipo": "desconocido",
+            "motivo": "propiedad type"
+          },
+          "videoUrl": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          }
+        }
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:28",
+      "transporte": "src/services/conferencias/conferenciasApi.js:28",
+      "flag": "capacidades.disponible",
+      "origenes": [
+        "src/redux/slices/conferenciasSlice.js:49 ← src/admin/pages/AdminConferenciasPage.jsx:327 ← src/admin/pages/AdminConferenciasPage.jsx:484"
+      ],
+      "lecturas": []
+    },
+    {
+      "metodo": "DELETE",
+      "path": "/admin/conferences/{}",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:30",
+      "transporte": "src/services/conferencias/conferenciasApi.js:30",
+      "flag": "capacidades.disponible",
+      "origenes": [],
+      "lecturas": []
+    },
+    {
+      "metodo": "PATCH",
+      "path": "/admin/conferences/{}",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {
+          "audience": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "number"
+              }
+            ]
+          },
+          "body": {
+            "tipo": "string"
+          },
+          "city": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "coverImageId": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad uploadId"
+              },
+              {
+                "tipo": "null"
+              }
+            ],
+            "opcional": true
+          },
+          "date": {
+            "tipo": "desconocido",
+            "motivo": "propiedad date"
+          },
+          "endDate": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad endDate"
+              },
+              {
+                "tipo": "null"
+              }
+            ]
+          },
+          "featured": {
+            "tipo": "desconocido",
+            "motivo": "propiedad featured"
+          },
+          "fiestaSlugs": {
+            "tipo": "desconocido",
+            "motivo": "propiedad fiestaSlugs"
+          },
+          "images": {
+            "tipo": "lista",
+            "elemento": {
+              "tipo": "objeto",
+              "campos": {
+                "alt": {
+                  "tipo": "string"
+                },
+                "imageId": {
+                  "tipo": "desconocido",
+                  "motivo": "propiedad uploadId"
+                }
+              }
+            }
+          },
+          "links": {
+            "tipo": "lista",
+            "elemento": {
+              "tipo": "objeto",
+              "campos": {
+                "label": {
+                  "tipo": "string"
+                },
+                "url": {
+                  "tipo": "string"
+                }
+              }
+            }
+          },
+          "organizer": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "photoCredit": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "place": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "provinceSlug": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad provinceSlug"
+              },
+              {
+                "tipo": "null"
+              }
+            ]
+          },
+          "quote": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          },
+          "status": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "desconocido",
+                "motivo": "propiedad status"
+              },
+              {
+                "tipo": "string",
+                "valor": "PUBLISHED"
+              }
+            ]
+          },
+          "summary": {
+            "tipo": "string"
+          },
+          "title": {
+            "tipo": "string"
+          },
+          "type": {
+            "tipo": "desconocido",
+            "motivo": "propiedad type"
+          },
+          "videoUrl": {
+            "tipo": "union",
+            "opciones": [
+              {
+                "tipo": "null"
+              },
+              {
+                "tipo": "string"
+              }
+            ]
+          }
+        }
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:29",
+      "transporte": "src/services/conferencias/conferenciasApi.js:29",
+      "flag": "capacidades.disponible",
+      "origenes": [
+        "src/redux/slices/conferenciasSlice.js:57 ← src/admin/pages/AdminConferenciasPage.jsx:328 ← src/admin/pages/AdminConferenciasPage.jsx:484"
+      ],
+      "lecturas": []
+    },
+    {
+      "metodo": "POST",
+      "path": "/admin/media",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": {
+        "campos": [
+          "images"
+        ]
+      },
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:36",
+      "transporte": "src/services/conferencias/conferenciasApi.js:36",
+      "flag": "return si !capacidades.disponible",
+      "origenes": [],
+      "lecturas": [
+        {
+          "campo": "[i]",
+          "defensiva": true,
+          "en": "src/services/conferencias/conferenciasApi.js:37"
+        },
+        {
+          "campo": "Array.isArray",
+          "defensiva": true,
+          "en": "src/services/conferencias/conferenciasApi.js:37"
+        },
+        {
+          "campo": "storageKey",
+          "defensiva": true,
+          "en": "src/services/conferencias/conferenciasApi.js:38"
+        },
+        {
+          "campo": "url",
+          "defensiva": true,
+          "en": "src/services/conferencias/conferenciasApi.js:38"
+        },
+        {
+          "campo": "height",
+          "defensiva": false,
+          "en": "src/services/conferencias/conferenciasApi.js:39"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/conferencias/conferenciasApi.js:39"
+        },
+        {
+          "campo": "width",
+          "defensiva": false,
+          "en": "src/services/conferencias/conferenciasApi.js:39"
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/public/conferences",
+      "query": {
+        "claves": [
+          "locale"
+        ]
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:21",
+      "transporte": "src/services/conferencias/conferenciasApi.js:21",
+      "flag": "capacidades.disponible",
+      "origenes": [],
+      "lecturas": [
+        {
+          "campo": "Array.isArray",
+          "defensiva": true,
+          "en": "src/redux/slices/conferenciasSlice.js:15"
+        },
+        {
+          "campo": "items",
+          "defensiva": true,
+          "en": "src/redux/slices/conferenciasSlice.js:15"
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/public/conferences/{}",
+      "query": {
+        "claves": [
+          "locale"
+        ]
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/conferencias/conferenciasApi.js:23",
+      "transporte": "src/services/conferencias/conferenciasApi.js:23",
+      "flag": "capacidades.disponible",
+      "origenes": [],
+      "lecturas": []
+    }
+  ],
   "externas": [
     {
       "en": "src/admin/pages/AdminVideosPage.jsx:65",

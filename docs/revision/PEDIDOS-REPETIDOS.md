@@ -91,26 +91,28 @@ JSON crudos del "antes", en `docs/revision/pedidos/`:
 
 | Pantalla | Endpoint | Veces antes | Veces después |
 |---|---|---|---|
-| Público `/comunidad` (carga completa) | `GET /public/celebrations?locale=es` | 2 | — |
-| Público `/comunidad` (carga completa) | `GET /public/people/holiness?locale=es` | 2 | — |
-| Público `/comunidad` (carga completa) | `GET /public/provinces` | 2 | — |
-| Público `/comunidad` (SPA, viniendo de /mapa y /santos) | `GET /public/provinces` | 2 | — |
-| Público `/comunidad` (SPA, viniendo de /mapa y /santos) | `GET /public/celebrations` + `/public/people/holiness` (ya estaban en Redux) | 1 + 1 | — |
-| Público `/tienda` → `/tienda/{id}` → `/tienda` (SPA) | `GET /public/products?locale=es` | 3 (1 por paso) | — |
-| Público `/conferencias` → detalle → `/conferencias` (SPA) | `GET /public/conferences?locale=es` (404: no existe en el backend) | 3 | — |
-| Público `/conferencias/{slug}` | `GET /public/conferences/{slug}` (404: no existe) | 1 | — |
-| Público `/novedades/{slug}` (carga completa) | `GET /public/books/{id}/news` (listado para un detalle) | 1 | — |
-| Panel Comunidad, pestaña Denuncias (sin mocks) | `GET /admin/community/reports?page=1&pageSize=100` | 2 | — |
-| Panel Comunidad, cada cambio de pestaña | estadísticas: `posts?pageSize=1` + `reports?pageSize=100` + `users?pageSize=100` | 3 por clic | — |
-| Panel Inicio (cada visita) | 7 listados completos (`/admin/celebrations`, `people`, `timelines`, `videos`, `books`, `media`, `/public/social-links`) + 3 de estadísticas de comunidad + 1 conteo de pedidos | 11 | — |
-| Panel, cualquier sección → Inicio → sección (SPA) | el listado de la sección (`/admin/celebrations`, `people`, …, `media`, `/public/social-links`, `/admin/books/{id}/news`, `/admin/conferences`, `/admin/products`) | 1 por visita, sin cambios | — |
-| Panel Pedidos (cada visita) | `GET /admin/orders?…&status=X` ×4 (conteos) + `GET /admin/orders?page=1&pageSize=20` | 5 | — |
-| Panel Tienda (cada visita) | `GET /admin/books` (solo para el selector del formulario) | 1 | — |
-| Panel Fiestas, guardar edición | `GET /admin/celebrations` + `GET /admin/media` después del PATCH | 2 | — |
-| Panel Personas, guardar edición | `GET /admin/people` + `GET /admin/media` después del PATCH | 2 | — |
-| Panel Imágenes / Cronologías / Videos, guardar edición | `GET /admin/media` / `timelines` / `videos` después del PATCH | 1 | — |
-| Panel Fiestas / Cronologías / Videos / fotos de una fiesta, reordenar (por código) | `PUT /admin/…/reorder` → 404 → PATCH uno por uno | 1 (404) | — |
-| Panel, carga completa (sin mocks) | `GET /users/auth/me` además de `/auth/me` (200) | 1 | — |
+| Público `/comunidad` (carga completa) | `GET /public/celebrations?locale=es` | 2 | 1 |
+| Público `/comunidad` (carga completa) | `GET /public/people/holiness?locale=es` | 2 | 1 |
+| Público `/comunidad` (carga completa) | `GET /public/provinces` | 2 | 1 |
+| Público `/comunidad` (SPA, viniendo de /mapa y /santos) | `GET /public/provinces` | 2 | 1 (la primera vez que hacen falta) |
+| Público `/comunidad` (SPA, viniendo de /mapa y /santos) | `GET /public/celebrations` + `/public/people/holiness` (ya estaban en Redux) | 1 + 1 | 0 + 0 |
+| Público `/tienda` → `/tienda/{id}` → `/tienda` (SPA) | `GET /public/products?locale=es` | 3 (1 por paso) | 1 |
+| Público `/conferencias` → detalle → `/conferencias` (SPA) | `GET /public/conferences?locale=es` (404: no existe en el backend) | 3 | 0 (la ruta lleva a `/novedades`) |
+| Público `/conferencias/{slug}` | `GET /public/conferences/{slug}` (404: no existe) | 1 | 0 |
+| Público `/novedades/{slug}` (carga completa) | `GET /public/books/{id}/news` (listado para un detalle) | 1 | 1 (sin cambios: se usa para «relacionadas»; ya sin `?locale`) |
+| Panel Comunidad, pestaña Denuncias (sin mocks) | `GET /admin/community/reports?page=1&pageSize=100` | 2 | 1 |
+| Panel Comunidad, cada cambio de pestaña | estadísticas: `posts?pageSize=1` + `reports?pageSize=100` + `users?pageSize=100` | 3 por clic | 0 (queda 1: el listado de la pestaña) |
+| Panel Inicio (cada visita) | 7 listados completos (`/admin/celebrations`, `people`, `timelines`, `videos`, `books`, `media`, `/public/social-links`) + 3 de estadísticas de comunidad + 1 conteo de pedidos | 11 | solo lo que no está en Redux (medido: 7 a 10 viniendo de una sección cargada de cero); en una segunda visita dentro del minuto y sin escrituras, 1 (el conteo de pedidos), por código |
+| Panel, cualquier sección → Inicio → sección (SPA) | el listado de la sección (`/admin/celebrations`, `people`, …, `media`, `/public/social-links`, `/admin/books/{id}/news`, `/admin/conferences`, `/admin/products`) | 1 por visita, sin cambios | 0 (Novedades sigue en 1 contra el backend falso: da 404 y lo fallido no se guarda) |
+| Panel Pedidos (cada visita) | `GET /admin/orders?…&status=X` ×4 (conteos) + `GET /admin/orders?page=1&pageSize=20` | 5 | 3 (2 conteos + listado); paginar o filtrar: 1 |
+| Panel Tienda (cada visita) | `GET /admin/books` (solo para el selector del formulario) | 1 | 0 (se pide al abrir el formulario) |
+| Panel Fiestas, guardar edición | `GET /admin/celebrations` + `GET /admin/media` después del PATCH | 2 | 0 |
+| Panel Personas, guardar edición | `GET /admin/people` + `GET /admin/media` después del PATCH | 2 | 0 (1 si cambió el vínculo con el libro) |
+| Panel Imágenes / Cronologías / Videos, guardar edición | `GET /admin/media` / `timelines` / `videos` después del PATCH | 1 | 0 |
+| Panel Fiestas / Cronologías / Videos / fotos de una fiesta, reordenar (por código) | `PUT /admin/…/reorder` → 404 → PATCH uno por uno | 1 (404) | 0 (PATCH directo, por código) |
+| Panel, carga completa (sin mocks) | `GET /users/auth/me` además de `/auth/me` (200) | 1 | 0 |
+
+**Medición "después"** (fase 4, 15/12/2026, mismos comandos de §1 sobre `revision-claude` con las correcciones; JSON en `docs/revision/pedidos/despues-*.json`): 0 repeticiones dentro de un paso y 0 pedidos no-GET abortados contra preview. En el recorrido SPA del panel, volver a cualquier sección de contenido pide 0 (antes 1); Comunidad 4 → 1, Pedidos 5 → 3, Tienda 2 → 1. Guardar una edición (backend falso): solo el PATCH en Imágenes, Fiestas, Personas, Cronologías y Videos (antes 1 o 2 GET extra). La carga completa de `/admin` pasa de 13 a 12 pedidos (sin `/users/auth/me`). `/conferencias` ya no pide `/public/conferences`: redirige a `/novedades`.
 
 Lo que está bien:
 
