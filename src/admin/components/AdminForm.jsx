@@ -109,8 +109,10 @@ export function AdminField({
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
   /* Un solo hijo (el input): le pasamos los aria. Fragments o varios hijos quedan como están. */
   const conAria = isValidElement(children) && children.type !== Fragment ? children : null;
+  const inputId = conAria?.props.id || `${id}-input`;
   const hijo = conAria
     ? cloneElement(conAria, {
+        id: inputId,
         "aria-invalid": error ? "true" : conAria.props["aria-invalid"],
         "aria-describedby": describedBy || conAria.props["aria-describedby"],
         "aria-required": required ? "true" : conAria.props["aria-required"],
@@ -118,12 +120,20 @@ export function AdminField({
     : children;
   const mostrarContador = max != null && largo != null;
 
-  return (
-    <label
-      className={`${span === 2 ? "sm:col-span-2" : ""} ${className}`}
-      data-campo={campo || undefined}
-    >
-      <span className="flex items-baseline justify-between gap-2 text-xs font-medium text-[var(--admin-text)]">
+  const titulo = (
+    <span className="flex items-baseline justify-between gap-2 text-xs font-medium text-[var(--admin-text)]">
+      {/* La etiqueta tiene solo el nombre del campo: el contador, el error y la ayuda van aparte */}
+      {conAria ? (
+        <label htmlFor={inputId}>
+          {label}
+          {required ? (
+            <span className="text-[var(--admin-danger)]" aria-hidden="true">
+              {" "}
+              *
+            </span>
+          ) : null}
+        </label>
+      ) : (
         <span>
           {label}
           {required ? (
@@ -133,17 +143,21 @@ export function AdminField({
             </span>
           ) : null}
         </span>
-        {mostrarContador ? (
-          <span
-            className={`text-[11px] font-normal ${
-              largo > max ? "text-[var(--admin-danger)]" : "text-[var(--admin-text-muted)]"
-            }`}
-          >
-            {largo}/{max}
-          </span>
-        ) : null}
-      </span>
-      {hijo}
+      )}
+      {mostrarContador ? (
+        <span
+          aria-hidden="true"
+          className={`text-[11px] font-normal ${
+            largo > max ? "text-[var(--admin-danger)]" : "text-[var(--admin-text-muted)]"
+          }`}
+        >
+          {largo}/{max}
+        </span>
+      ) : null}
+    </span>
+  );
+  const pie = (
+    <>
       {error ? (
         <span
           id={errorId}
@@ -160,7 +174,26 @@ export function AdminField({
           {hint}
         </span>
       ) : null}
-    </label>
+    </>
+  );
+  const clases = `block ${span === 2 ? "sm:col-span-2" : ""} ${className}`;
+
+  /* Sin un único input adentro (varios hijos), se mantiene el <label> que envuelve todo */
+  if (!conAria) {
+    return (
+      <label className={clases} data-campo={campo || undefined}>
+        {titulo}
+        {hijo}
+        {pie}
+      </label>
+    );
+  }
+  return (
+    <div className={clases} data-campo={campo || undefined}>
+      {titulo}
+      {hijo}
+      {pie}
+    </div>
   );
 }
 
