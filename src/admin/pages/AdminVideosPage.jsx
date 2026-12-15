@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   archiveVideo,
@@ -10,12 +10,12 @@ import { videosService } from "../../services";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { AdminActualizado, AdminVerEnSitio } from "../components/AdminListado";
-import { useAdminConfirm } from "../components/AdminConfirm";
-import { useAdminToast } from "../components/AdminToast";
+import { useAdminCrud } from "../hooks/useAdminCrud";
+import { ModoOrdenarBoton, ModoOrdenarLista, useModoOrdenar } from "../components/ModoOrdenar";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
-import { AdminSortableList, nextDisplayOrder } from "../components/AdminSortableList";
+import { nextDisplayOrder } from "../components/AdminSortableList";
 import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
-import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { erroresDeApi } from "../hooks/useAdminFormulario";
 import { conOtrosIdiomas } from "../utils/traducciones";
 import {
   AdminAlert,
@@ -116,23 +116,25 @@ function toIsoDateTime(dateOnly) {
 export function AdminVideosPage() {
   const dispatch = useDispatch();
   const items = useSelector((state) => state.videos.adminItems);
-  const toast = useAdminToast();
-  const confirm = useAdminConfirm();
+  const crud = useAdminCrud({
+    nombreDe: titleOf,
+    singular: "video",
+    archivar: (id) => dispatch(archiveVideo(id)),
+    restaurar: (row, estado) => dispatch(updateVideo({ id: row.id, body: { status: estado } })),
+    recargar: () => dispatch(fetchAdminVideos()),
+  });
+  const { toast, modalOpen, editingId, dirty, errores, mostrarErrores, error, setError, saving, setSaving, formRef } = crud;
+  const orden = useModoOrdenar({
+    guardar: (ids) => videosService.reorder(ids),
+    recargar: () => dispatch(fetchAdminVideos()),
+    mensaje: "Orden de videos actualizado.",
+  });
 
   const [form, setForm] = useState(empty);
-  const [editingId, setEditingId] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
-  const [modoOrdenar, setModoOrdenar] = useState(false);
-  const [reorderBusy, setReorderBusy] = useState(false);
-  const [errores, setErrores] = useState({});
   /* El título se trae de YouTube mientras nadie lo escriba a mano */
   const [tituloManual, setTituloManual] = useState(false);
   const [buscandoTitulo, setBuscandoTitulo] = useState(false);
-  const formRef = useRef(null);
   const videoId = parseYoutubeId(form.externalId);
   const idValido = /^[\w-]{11}$/.test(videoId);
 
@@ -178,25 +180,19 @@ export function AdminVideosPage() {
   );
 
   function setField(key, value) {
-    setDirty(true);
+    crud.marcarCambio(key);
     if (key === "title") setTituloManual(true);
-    setErrores((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
     setForm((f) => ({ ...f, [key]: value }));
   }
 
   function openCreate() {
-    setEditingId(null);
-    setErrores({});
     setTituloManual(false);
     setForm(empty);
-    setDirty(false);
-    setError("");
-    setModalOpen(true);
+    crud.abrirNuevo();
   }
 
   function openEdit(item) {
     const tr = item.translations?.find((t) => t.locale === "es") || item.translations?.[0];
-    setEditingId(item.id);
     setForm({
       externalId: item.externalId || "",
       title: tr?.title || "",
@@ -207,35 +203,14 @@ export function AdminVideosPage() {
         ? String(item.sourcePublishedAt).slice(0, 10)
         : "",
     });
-    setDirty(false);
-    setError("");
-    setErrores({});
     /* Al editar, el título ya está: no se reemplaza con el de YouTube */
     setTituloManual(true);
-    setModalOpen(true);
+    crud.abrirEditar(item);
   }
 
   function closeModal() {
-    setModalOpen(false);
-    setEditingId(null);
+    crud.cerrar();
     setForm(empty);
-    setDirty(false);
-  }
-
-  async function onReorder(ids) {
-    setReorderBusy(true);
-    try {
-      await videosService.reorder(ids);
-      toast.push({ type: "success", message: "Orden de videos actualizado." });
-      dispatch(fetchAdminVideos());
-    } catch (err) {
-      toast.push({
-        type: "error",
-        message: err.message || "No se pudo reordenar",
-      });
-    } finally {
-      setReorderBusy(false);
-    }
   }
 
   function validar() {
@@ -249,11 +224,6 @@ export function AdminVideosPage() {
     return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
   }
 
-  function mostrarErrores(nuevos) {
-    setErrores(nuevos);
-    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
-  }
-
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
@@ -262,7 +232,7 @@ export function AdminVideosPage() {
       mostrarErrores(encontrados);
       return;
     }
-    setErrores({});
+    crud.setErrores({});
     setSaving(true);
 
     const body = {
@@ -317,33 +287,6 @@ export function AdminVideosPage() {
     closeModal();
   }
 
-  async function onArchive(row) {
-    const ok = await confirm.ask({
-      title: "Archivar video",
-      message: `¿Archivar «${titleOf(row)}»? Deja de verse en el sitio. No se borra: lo encontrás eligiendo «Archivados» en el filtro y lo recuperás cambiando su estado.`,
-      confirmLabel: "Archivar",
-    });
-    if (!ok) return;
-    const previousStatus = row.status || "DRAFT";
-    const action = await dispatch(archiveVideo(row.id));
-    if (action.meta.requestStatus === "rejected") {
-      toast.push({
-        type: "error",
-        message: action.payload?.message || "No se pudo archivar",
-      });
-      return;
-    }
-    if (editingId === row.id) closeModal();
-    toast.push({
-      type: "success",
-      message: "Video archivado.",
-      undo: async () => {
-        await dispatch(updateVideo({ id: row.id, body: { status: previousStatus } }));
-        dispatch(fetchAdminVideos());
-      },
-    });
-  }
-
   const columns = [
     {
       key: "title",
@@ -375,7 +318,7 @@ export function AdminVideosPage() {
           <AdminIconButton label={`Editar ${titleOf(row)}`} onClick={() => openEdit(row)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label={`Archivar ${titleOf(row)}`} danger onClick={() => onArchive(row)}>
+          <AdminIconButton label={`Archivar ${titleOf(row)}`} danger onClick={() => crud.archivarFila(row)}>
             ⌫
           </AdminIconButton>
         </div>
@@ -390,21 +333,14 @@ export function AdminVideosPage() {
 
   return (
     <div>
-      {confirm.dialog}
+      {crud.confirmDialog}
       <AdminPageHeader
         title="Videos"
         subtitle="Los videos de YouTube que se ven en el sitio. El orden se cambia con «Reordenar»."
         actions={
           <div className="flex flex-wrap gap-2">
-            <AdminButton
-              tamano="sm"
-              variante="secondary"
-              onClick={() => setModoOrdenar((v) => !v)}
-              disabled={!sortableItems.length}
-            >
-              {modoOrdenar ? "Salir" : "Reordenar"}
-            </AdminButton>
-            {!modoOrdenar ? (
+            <ModoOrdenarBoton orden={orden} disabled={!sortableItems.length} />
+            {!orden.activo ? (
               <AdminButton tamano="sm" onClick={openCreate}>
                 + Nuevo video
               </AdminButton>
@@ -417,26 +353,20 @@ export function AdminVideosPage() {
         <AdminStatCard label="Total videos" value={items.length} />
       </div>
 
-      {modoOrdenar ? (
-        <div className="mb-6">
-          <p className="mb-3 text-sm text-[var(--admin-text-muted)]">
-            Arrastrá para cambiar el orden. Se guarda al soltar.
-          </p>
-          <AdminSortableList
-            items={sortableItems}
-            busy={reorderBusy}
-            empty="No hay videos para ordenar."
-            onReorder={onReorder}
-            renderItem={(item) => (
-              <div>
-                <p className="font-medium text-[var(--admin-text)]">{titleOf(item)}</p>
-                <p className="text-xs text-[var(--admin-text-muted)]">
-                  {item.externalId} · orden {item.displayOrder ?? "—"}
-                </p>
-              </div>
-            )}
-          />
-        </div>
+      {orden.activo ? (
+        <ModoOrdenarLista
+          orden={orden}
+          items={sortableItems}
+          vacio="No hay videos para ordenar."
+          renderItem={(item) => (
+            <div>
+              <p className="font-medium text-[var(--admin-text)]">{titleOf(item)}</p>
+              <p className="text-xs text-[var(--admin-text-muted)]">
+                {item.externalId} · orden {item.displayOrder ?? "—"}
+              </p>
+            </div>
+          )}
+        />
       ) : (
         <>
           <AdminToolbar
