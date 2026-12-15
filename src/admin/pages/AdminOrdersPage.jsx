@@ -240,8 +240,18 @@ export function AdminOrdersPage() {
     if (!ok) return;
     setBusy("reintegro");
     try {
-      await adminOrdersService.refund(selected.id, { reason: "Reintegro desde el panel" });
-      toast.push({ type: "success", message: "Reintegro pedido a Mercado Pago." });
+      const r = await adminOrdersService.refund(selected.id, { reason: "Reintegro desde el panel" });
+      /* Con la misma Idempotency-Key, el backend devuelve el reintegro ya guardado con 201, aunque
+         haya quedado FAILED (commerce.service.ts:366-368 y recordUnconfirmedRefund): mirar su estado. */
+      const estado = String(r?.status || "").toUpperCase();
+      toast.push(
+        estado === "FAILED"
+          ? { type: "error", message: "Mercado Pago no hizo el reintegro. Probá de nuevo en unos minutos." }
+          : {
+              type: "success",
+              message: estado === "PROCESSED" ? "Reintegro hecho." : "Reintegro pedido a Mercado Pago: queda en proceso.",
+            },
+      );
       cargar();
     } catch (err) {
       toast.push({ type: "error", message: err.message });
