@@ -199,7 +199,7 @@ export function AdminTimelinesPage() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const orden = useModoOrdenar({
-    guardar: (ids) => timelinesService.reorder(ids),
+    guardar: (ids) => timelinesService.reorder(ids, items),
     recargar: () => dispatch(fetchAdminTimelines({ force: true })),
     mensaje: "Orden de cronologías actualizado.",
     mensajeError: "No se pudo reordenar",

@@ -17,14 +17,16 @@ export function useModoOrdenar({ guardar, recargar, mensaje = "Orden guardado.",
   const [busy, setBusy] = useState(false);
 
   const onReorder = useCallback(
-    async (ids) => {
+    async (ids, lista) => {
       setBusy(true);
       try {
-        await guardar(ids);
+        await guardar(ids, lista);
         toast.push({ type: "success", message: mensaje });
         recargar?.();
       } catch (err) {
         toast.push({ type: "error", message: err.message || mensajeError });
+        /* Si se cortó a mitad, algunos ya cambiaron de número: se vuelve a pedir el listado. */
+        recargar?.();
       } finally {
         setBusy(false);
       }

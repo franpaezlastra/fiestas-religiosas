@@ -66,11 +66,18 @@ export const authService = {
 /**
  * El backend no tiene ningún `PUT …/reorder` (backend-preview: ningún .put salvo los likes):
  * se reordena con PATCH de displayOrder uno por uno.
- * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta), poner 0, 1, 2…
- * directo choca con el que ya tiene ese número: primero se mueven todos a 10000+i y después a i.
+ * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta, redes), poner 0, 1, 2…
+ * directo choca con el que ya tiene ese número: primero se mueven todos a base+i y después a i.
+ * La base queda por encima del mayor orden actual: si un reordenamiento anterior se cortó a mitad
+ * y dejó filas en 10000+i, el próximo no choca con ellas.
  */
-async function reordenarConPatch(ids, patch) {
-  const base = 10000;
+function baseProvisoria(actuales = []) {
+  const ordenes = (actuales || []).map((x) => Number(x?.displayOrder)).filter(Number.isFinite);
+  return Math.max(10000, ...ordenes.map((o) => o + 1));
+}
+
+async function reordenarConPatch(ids, patch, actuales = []) {
+  const base = baseProvisoria(actuales);
   for (let i = 0; i < ids.length; i += 1) await patch(ids[i], base + i);
   for (let i = 0; i < ids.length; i += 1) await patch(ids[i], i);
   return { ids };
@@ -106,13 +113,16 @@ export const celebrationsService = {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
-  /** El orden de las fotos es único por fiesta: dos pasadas. */
-  reorderImages: (celebrationId, ids) =>
-    reordenarConPatch(ids, (id, displayOrder) =>
-      api(`/admin/celebrations/${celebrationId}/images/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ displayOrder }),
-      }),
+  /** El orden de las fotos es único por fiesta: dos pasadas. `actuales`: las fotos con su displayOrder. */
+  reorderImages: (celebrationId, ids, actuales) =>
+    reordenarConPatch(
+      ids,
+      (id, displayOrder) =>
+        api(`/admin/celebrations/${celebrationId}/images/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ displayOrder }),
+        }),
+      actuales,
     ),
   removeImage: (celebrationId, imageId) =>
     api(`/admin/celebrations/${celebrationId}/images/${imageId}`, { method: "DELETE" }),
@@ -158,10 +168,13 @@ export const timelinesService = {
   update: (id, body) =>
     api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/timelines/${id}`, { method: "DELETE" }),
-  /** Timeline.displayOrder es único global: dos pasadas. */
-  reorder: (ids) =>
-    reordenarConPatch(ids, (id, displayOrder) =>
-      api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+  /** Timeline.displayOrder es único global: dos pasadas. `actuales`: todas, con su displayOrder. */
+  reorder: (ids, actuales) =>
+    reordenarConPatch(
+      ids,
+      (id, displayOrder) =>
+        api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+      actuales,
     ),
 };
 
@@ -172,10 +185,13 @@ export const videosService = {
   update: (id, body) =>
     api(`/admin/videos/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/videos/${id}`, { method: "DELETE" }),
-  /** Video.displayOrder es único global: dos pasadas. */
-  reorder: (ids) =>
-    reordenarConPatch(ids, (id, displayOrder) =>
-      api(`/admin/videos/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+  /** Video.displayOrder es único global: dos pasadas. `actuales`: todos, con su displayOrder. */
+  reorder: (ids, actuales) =>
+    reordenarConPatch(
+      ids,
+      (id, displayOrder) =>
+        api(`/admin/videos/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+      actuales,
     ),
 };
 
@@ -210,7 +226,7 @@ export const socialService = {
     const byId = new Map((items || []).map((item) => [item.id, item]));
     const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
     if (ordered.length !== ids.length) throw new Error("Faltan redes para reordenar.");
-    const base = 10000;
+    const base = baseProvisoria(items);
     for (let i = 0; i < ordered.length; i += 1) {
       await api("/admin/social-links", {
         method: "POST",

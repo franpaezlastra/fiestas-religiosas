@@ -169,6 +169,8 @@ export function AdminSocialPage() {
         type: "error",
         message: err.message || "No se pudo reordenar",
       });
+      /* Si se cortó a mitad, algunas redes ya cambiaron de número: se vuelve a pedir. */
+      dispatch(fetchAdminSocial({ force: true }));
     } finally {
       setReorderBusy(false);
     }

@@ -536,7 +536,7 @@ export function AdminCelebrationsPage() {
     setGalleryBusy(true);
     setError("");
     try {
-      await celebrationsService.reorderImages(editingId, ids);
+      await celebrationsService.reorderImages(editingId, ids, reordered);
       toast.push({ type: "success", message: "Orden de las fotos guardado." });
       await refreshGallery(editingId);
     } catch (err) {

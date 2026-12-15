@@ -125,7 +125,7 @@ export function AdminVideosPage() {
   });
   const { toast, modalOpen, editingId, dirty, errores, mostrarErrores, error, setError, saving, setSaving, formRef } = crud;
   const orden = useModoOrdenar({
-    guardar: (ids) => videosService.reorder(ids),
+    guardar: (ids) => videosService.reorder(ids, items),
     recargar: () => dispatch(fetchAdminVideos({ force: true })),
     mensaje: "Orden de videos actualizado.",
   });
