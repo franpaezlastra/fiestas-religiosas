@@ -12,6 +12,7 @@ import { fetchAdminBooks } from "../../redux/slices/booksSlice";
 import { fetchProvinces } from "../../redux/slices/provincesSlice";
 import { slugify } from "../../utils/slugify";
 import { validarSlug } from "../utils/slug";
+import { conOtrosIdiomas } from "../utils/traducciones";
 import { MESES as NOMBRES_MESES, TIPOS_DE_FECHA, diasDelMes, textoDeFecha } from "../utils/fechasFiesta";
 import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
@@ -254,6 +255,8 @@ export function AdminCelebrationsPage() {
   const [dirty, setDirty] = useState(false);
   /* El texto de la fecha se arma solo hasta que la persona lo escribe a mano */
   const [fechaManual, setFechaManual] = useState(false);
+  /* Lo que vino del backend al abrir: para no borrar las traducciones en otros idiomas */
+  const [detalle, setDetalle] = useState(null);
   const formRef = useRef(null);
 
   useEffect(() => {
@@ -387,6 +390,7 @@ export function AdminCelebrationsPage() {
 
   function openCreate() {
     setEditingId(null);
+    setDetalle(null);
     setErrores({});
     setDirty(false);
     setFechaManual(false);
@@ -409,6 +413,7 @@ export function AdminCelebrationsPage() {
     setDirty(false);
     try {
       const detail = await celebrationsService.adminGet(item.id);
+      setDetalle(detail);
       const inicial = formFromDetail(detail);
       /* Si el texto de la fecha no es el automático (ej. "Primer domingo de octubre"), se respeta */
       setFechaManual(Boolean(inicial.dateDescription) && inicial.dateDescription !== textoDeFecha(inicial));
@@ -592,12 +597,11 @@ export function AdminCelebrationsPage() {
     const base = {
       scheduleType: form.scheduleType,
       displayOrder: 0,
-      translations: [
-        {
-          locale: "es",
-          dateDescription: form.dateDescription.trim() || "Todo el año",
-        },
-      ],
+      translations: conOtrosIdiomas(
+        [{ locale: "es", dateDescription: form.dateDescription.trim() || "Todo el año" }],
+        editingId ? detalle?.schedules?.[0]?.translations : null,
+        ["dateDescription"],
+      ),
     };
 
     if (form.scheduleType === "YEAR_ROUND") return [base];
@@ -642,15 +646,19 @@ export function AdminCelebrationsPage() {
           ? Number(form.displayOrder)
           : null
         : nextDisplayOrder(items),
-      translations: [
-        {
-          locale: "es",
-          name: form.name.trim(),
-          slug: (form.slug || slugify(form.name)).trim(),
-          /* "description" no existe en el backend (se descartaba en silencio): no se manda */
-          shortDescription: cleanLegacyTag(form.shortDescription) || null,
-        },
-      ],
+      translations: conOtrosIdiomas(
+        [
+          {
+            locale: "es",
+            name: form.name.trim(),
+            slug: (form.slug || slugify(form.name)).trim(),
+            /* "description" no existe en el backend (se descartaba en silencio): no se manda */
+            shortDescription: cleanLegacyTag(form.shortDescription) || null,
+          },
+        ],
+        editingId ? detalle?.translations : null,
+        ["name", "slug", "shortDescription"],
+      ),
     };
 
     // Create: schedules + images + bookAssociations (Swagger CelebrationInput).

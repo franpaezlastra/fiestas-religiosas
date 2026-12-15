@@ -12,6 +12,7 @@ import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { slugify } from "../../utils/slugify";
 import { cleanLegacyTag } from "../../utils/celebrationsAdapter";
 import { validarSlug } from "../utils/slug";
+import { conOtrosIdiomas } from "../utils/traducciones";
 import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
 import { AdminSelectorMedia } from "../components/AdminSelectorMedia";
@@ -269,6 +270,8 @@ export function AdminPeoplePage() {
   const [errores, setErrores] = useState({});
   /* Vínculo con el libro tal como estaba al abrir (para saber si hay que cambiarlo) */
   const [asociacionOriginal, setAsociacionOriginal] = useState(null);
+  /* Traducciones en otros idiomas tal como vinieron (el backend reemplaza todas) */
+  const [traduccionesOriginales, setTraduccionesOriginales] = useState(null);
   const formRef = useRef(null);
 
   useEffect(() => {
@@ -316,6 +319,7 @@ export function AdminPeoplePage() {
     setEditingId(null);
     setErrores({});
     setAsociacionOriginal(null);
+    setTraduccionesOriginales(null);
     setForm(emptyForm);
     setPersonImages([]);
     setImagesDirty(false);
@@ -338,6 +342,7 @@ export function AdminPeoplePage() {
     try {
       const detail = await peopleService.adminGet(item.id);
       const inicial = formFromDetail(detail);
+      setTraduccionesOriginales(detail.translations || null);
       setForm(inicial);
       setAsociacionOriginal(asociacionDe(inicial));
       setPersonImages(detail.images || []);
@@ -385,7 +390,13 @@ export function AdminPeoplePage() {
       deathDate: form.deathDate || null,
       nationalityCode: nationality.length === 2 ? nationality : null,
       status: form.status,
-      translations: buildTranslations(form),
+      translations: conOtrosIdiomas(buildTranslations(form), editingId ? traduccionesOriginales : null, [
+        "displayName",
+        "slug",
+        "shortBio",
+        "biography",
+        "birthPlace",
+      ]),
       isFeatured: Boolean(form.isFeatured),
       featuredDisplayOrder: form.isFeatured ? featuredOrder : null,
       canonizationStage: form.canonizationStage || null,

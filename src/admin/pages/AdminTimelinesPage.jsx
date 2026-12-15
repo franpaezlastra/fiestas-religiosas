@@ -10,6 +10,7 @@ import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { timelinesService } from "../../services";
 import { slugify } from "../../utils/slugify";
 import { validarSlug } from "../utils/slug";
+import { conOtrosIdiomas } from "../utils/traducciones";
 import { textoDeFecha } from "../utils/fechasFiesta";
 import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
@@ -121,6 +122,8 @@ function mapApiEvent(ev, index) {
     dateDescription: tr?.dateDescription || "",
     description: tr?.description || "",
     images: Array.isArray(ev.images) ? ev.images : [],
+    /* Traducciones en otros idiomas, para no borrarlas al guardar */
+    otrasTraducciones: (ev.translations || []).filter((t) => t.locale !== "es"),
     pickMediaId: "",
     open: false,
     /* Si el texto no es el que sale de las fechas (ej. "Marzo de 2013"), se respeta */
@@ -161,14 +164,18 @@ function eventsToPayload(events) {
     endDate: ev.endDate || null,
     displayOrder: index,
     status: ev.status || "PUBLISHED",
-    translations: [
-      {
-        locale: "es",
-        title: ev.title.trim(),
-        description: ev.description.trim() || null,
-        dateDescription: (ev.dateDescription.trim() || textoFechaHito(ev) || String(index + 1)).slice(0, 100),
-      },
-    ],
+    translations: conOtrosIdiomas(
+      [
+        {
+          locale: "es",
+          title: ev.title.trim(),
+          description: ev.description.trim() || null,
+          dateDescription: (ev.dateDescription.trim() || textoFechaHito(ev) || String(index + 1)).slice(0, 100),
+        },
+      ],
+      ev.otrasTraducciones,
+      ["title", "description", "dateDescription"],
+    ),
     images: serializeEventImages(ev.images),
   }));
 }
@@ -192,6 +199,7 @@ export function AdminTimelinesPage() {
   const [reorderBusy, setReorderBusy] = useState(false);
   const [errores, setErrores] = useState({});
   const [formDirty, setFormDirty] = useState(false);
+  const [traduccionesOriginales, setTraduccionesOriginales] = useState(null);
   const formRef = useRef(null);
 
   function setField(key, value) {
@@ -293,6 +301,7 @@ export function AdminTimelinesPage() {
     setEditingId(item.id);
     try {
       const detail = await timelinesService.adminGet(item.id);
+      setTraduccionesOriginales(detail.translations || null);
       const tr =
         detail.translations?.find((t) => t.locale === "es") || detail.translations?.[0];
       setForm({
@@ -498,14 +507,11 @@ export function AdminTimelinesPage() {
       code: editingId ? normalizeCode(form.code) || codigoDesdeSlug(slug) : codigoDesdeSlug(slug),
       displayOrder: Number(form.displayOrder) || 0,
       status: form.status,
-      translations: [
-        {
-          locale: "es",
-          title: form.title.trim(),
-          slug,
-          description: form.description.trim() || null,
-        },
-      ],
+      translations: conOtrosIdiomas(
+        [{ locale: "es", title: form.title.trim(), slug, description: form.description.trim() || null }],
+        editingId ? traduccionesOriginales : null,
+        ["title", "slug", "description"],
+      ),
     };
 
     // Create: incluir events (puede ser []). Update: solo si el editor de hitos cambió.
