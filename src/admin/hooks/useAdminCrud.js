@@ -83,7 +83,11 @@ export function useAdminCrud({ nombreDe, singular = "elemento", archivar, restau
         message: `${Singular} archivado.`,
         undo: restaurar
           ? async () => {
-              await restaurar(row, estadoAnterior);
+              const r = await restaurar(row, estadoAnterior);
+              /* restaurar devuelve la acción de Redux: un PATCH rechazado no tira, hay que mirarlo. */
+              if (r?.meta?.requestStatus === "rejected") {
+                toast.push({ type: "error", message: r.payload?.message || "No se pudo deshacer." });
+              }
               recargar?.();
             }
           : undefined,
