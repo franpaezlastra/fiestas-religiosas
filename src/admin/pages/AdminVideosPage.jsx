@@ -121,12 +121,12 @@ export function AdminVideosPage() {
     singular: "video",
     archivar: (id) => dispatch(archiveVideo(id)),
     restaurar: (row, estado) => dispatch(updateVideo({ id: row.id, body: { status: estado } })),
-    recargar: () => dispatch(fetchAdminVideos()),
+    recargar: () => dispatch(fetchAdminVideos({ force: true })),
   });
   const { toast, modalOpen, editingId, dirty, errores, mostrarErrores, error, setError, saving, setSaving, formRef } = crud;
   const orden = useModoOrdenar({
     guardar: (ids) => videosService.reorder(ids),
-    recargar: () => dispatch(fetchAdminVideos()),
+    recargar: () => dispatch(fetchAdminVideos({ force: true })),
     mensaje: "Orden de videos actualizado.",
   });
 
@@ -283,7 +283,7 @@ export function AdminVideosPage() {
       message: editingId ? "Video guardado." : "Video creado.",
       link: form.status === "PUBLISHED" ? { href: "/video", label: "Ver en el sitio" } : null,
     });
-    dispatch(fetchAdminVideos());
+    dispatch(fetchAdminVideos({ force: true }));
     closeModal();
   }
 

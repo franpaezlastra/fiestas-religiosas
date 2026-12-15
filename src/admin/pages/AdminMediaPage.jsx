@@ -150,7 +150,7 @@ export function AdminMediaPage() {
   function onSubidas(medias) {
     const lista = Array.isArray(medias) ? medias : [];
     setUploadOpen(false);
-    dispatch(fetchAdminMedia());
+    dispatch(fetchAdminMedia({ force: true }));
     toast.push({
       type: "success",
       message:
@@ -206,7 +206,7 @@ export function AdminMediaPage() {
     }
     toast.push({ type: "success", message: "Datos de la foto guardados." });
     closeEdit();
-    dispatch(fetchAdminMedia());
+    dispatch(fetchAdminMedia({ force: true }));
   }
 
   async function onDelete(item) {

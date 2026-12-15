@@ -235,7 +235,7 @@ export function AdminNovedadesPage() {
     try {
       await dispatch(archiveNovedad(n.id)).unwrap();
       toast.push({ type: "success", message: CAPS.archivar ? "Novedad quitada." : "Novedad pasada a borrador." });
-      if (!CAPS.archivar) dispatch(fetchAdminNovedades());
+      if (!CAPS.archivar) dispatch(fetchAdminNovedades({ force: true }));
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     }
@@ -249,7 +249,7 @@ export function AdminNovedadesPage() {
     });
     if (!ok) return;
     novedadesMockControls.reset();
-    dispatch(fetchAdminNovedades());
+    dispatch(fetchAdminNovedades({ force: true }));
   }
 
   const columns = [

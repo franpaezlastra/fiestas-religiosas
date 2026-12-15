@@ -571,8 +571,8 @@ export function AdminPeoplePage() {
     setSaving(false);
     setImagesDirty(false);
     setFormDirty(false);
-    dispatch(fetchAdminPeople());
-    dispatch(fetchAdminMedia());
+    dispatch(fetchAdminPeople({ force: true }));
+    dispatch(fetchAdminMedia({ force: true }));
     if (problemaLibro) {
       setError(problemaLibro);
       toast.push({ type: "error", message: problemaLibro });
@@ -606,7 +606,7 @@ export function AdminPeoplePage() {
       message: "Persona archivada.",
       undo: async () => {
         await dispatch(updatePerson({ id: item.id, body: { status: previousStatus } }));
-        dispatch(fetchAdminPeople());
+        dispatch(fetchAdminPeople({ force: true }));
       },
     });
   }

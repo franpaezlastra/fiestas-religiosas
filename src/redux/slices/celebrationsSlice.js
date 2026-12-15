@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
 import { celebrationsService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 import { selectFiestasForUi } from "../../utils/celebrationsAdapter";
 
 export const fetchPublicCelebrations = createAsyncThunk(
@@ -31,6 +31,7 @@ export const fetchAdminCelebrations = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.celebrations) },
 );
 
 export const createCelebration = createAsyncThunk(
@@ -119,6 +120,7 @@ const celebrationsSlice = createSlice({
         /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
         state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
+    registrarCacheAdmin(builder, fetchAdminCelebrations);
   },
 });
 

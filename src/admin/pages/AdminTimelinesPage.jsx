@@ -200,7 +200,7 @@ export function AdminTimelinesPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const orden = useModoOrdenar({
     guardar: (ids) => timelinesService.reorder(ids),
-    recargar: () => dispatch(fetchAdminTimelines()),
+    recargar: () => dispatch(fetchAdminTimelines({ force: true })),
     mensaje: "Orden de cronologías actualizado.",
     mensajeError: "No se pudo reordenar",
   });
@@ -265,7 +265,7 @@ export function AdminTimelinesPage() {
         await dispatch(
           updateTimeline({ id: row.id, body: { status: previousStatus } }),
         );
-        dispatch(fetchAdminTimelines());
+        dispatch(fetchAdminTimelines({ force: true }));
       },
     });
   }
@@ -529,7 +529,7 @@ export function AdminTimelinesPage() {
       type: "success",
       message: editingId ? "Cronología guardada." : "Cronología creada.",
     });
-    dispatch(fetchAdminTimelines());
+    dispatch(fetchAdminTimelines({ force: true }));
     closeModal();
   }
 

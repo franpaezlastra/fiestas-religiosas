@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { mediaService } from "../../services";
 import { payloadDeError } from "../../services/errores";
+import { condicionAdmin, registrarCacheAdmin } from "../stale";
 
 export const fetchAdminMedia = createAsyncThunk(
   "media/fetchAdmin",
@@ -11,6 +12,7 @@ export const fetchAdminMedia = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.media) },
 );
 
 export const uploadMedia = createAsyncThunk(
@@ -72,6 +74,7 @@ const mediaSlice = createSlice({
       .addCase(removeMedia.fulfilled, (state, action) => {
         state.items = state.items.filter((m) => m.id !== action.payload);
       });
+    registrarCacheAdmin(builder, fetchAdminMedia);
   },
 });
 

@@ -550,7 +550,7 @@ export function AdminBooksPage() {
         await sincronizarPersonas(editingId, editando?.people);
       } catch (err) {
         setSaving(false);
-        dispatch(fetchAdminBooks());
+        dispatch(fetchAdminBooks({ force: true }));
         setError(
           `El libro se guardó, pero no se pudieron guardar las personas del libro: ${err?.message || "probá de nuevo."}`,
         );
@@ -563,7 +563,7 @@ export function AdminBooksPage() {
       type: "success",
       message: editingId ? "Libro guardado." : "Libro creado.",
     });
-    dispatch(fetchAdminBooks());
+    dispatch(fetchAdminBooks({ force: true }));
     closeModal();
   }
 
@@ -587,7 +587,7 @@ export function AdminBooksPage() {
       message: "Libro archivado.",
       undo: async () => {
         await dispatch(updateBook({ id: item.id, body: { status: previousStatus } }));
-        dispatch(fetchAdminBooks());
+        dispatch(fetchAdminBooks({ force: true }));
       },
     });
   }

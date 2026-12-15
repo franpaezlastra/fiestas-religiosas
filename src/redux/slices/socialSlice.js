@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { socialService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 function asList(payload) {
   return Array.isArray(payload) ? payload : [];
@@ -33,6 +33,7 @@ export const fetchAdminSocial = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.social) },
 );
 
 export const upsertSocial = createAsyncThunk(
@@ -104,6 +105,7 @@ const socialSlice = createSlice({
       .addCase(removeSocial.fulfilled, (state, action) => {
         state.adminItems = state.adminItems.filter((s) => s.id !== action.payload);
       });
+    registrarCacheAdmin(builder, fetchAdminSocial);
   },
 });
 

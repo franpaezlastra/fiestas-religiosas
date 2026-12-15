@@ -326,7 +326,7 @@ export function AdminConferenciasPage() {
     try {
       if (esNueva) await dispatch(createConferencia(body)).unwrap();
       else await dispatch(updateConferencia({ id: editando.id, body })).unwrap();
-      if (body.featured) dispatch(fetchAdminConferencias());
+      if (body.featured) dispatch(fetchAdminConferencias({ force: true }));
       toast.push({
         type: "success",
         message: body.status === "PUBLISHED" ? "Publicada: ya se ve en el sitio." : "Guardada como borrador.",
@@ -365,7 +365,7 @@ export function AdminConferenciasPage() {
     });
     if (!ok) return;
     conferenciasMockControls.reset();
-    dispatch(fetchAdminConferencias());
+    dispatch(fetchAdminConferencias({ force: true }));
   }
 
   const columns = [

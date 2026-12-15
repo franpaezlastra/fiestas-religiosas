@@ -385,7 +385,7 @@ export function AdminShopProductsPage() {
     try {
       await dispatch(archiveShopProduct(product.id)).unwrap();
       toast.push({ type: "success", message: DE_LIBRO ? "Producto sacado de la venta." : "Producto archivado." });
-      if (DE_LIBRO) dispatch(fetchAdminShopProducts());
+      if (DE_LIBRO) dispatch(fetchAdminShopProducts({ force: true }));
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     }

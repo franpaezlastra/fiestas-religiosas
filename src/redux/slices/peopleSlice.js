@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { peopleService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 /**
  * GET /public/people/holiness — único endpoint para /santos.
@@ -67,6 +67,7 @@ export const fetchAdminPeople = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.people) },
 );
 
 export const createPerson = createAsyncThunk(
@@ -166,6 +167,7 @@ const peopleSlice = createSlice({
         /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
         state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
+    registrarCacheAdmin(builder, fetchAdminPeople);
   },
 });
 

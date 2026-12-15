@@ -255,7 +255,7 @@ export function AdminCelebrationsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const orden = useModoOrdenar({
     guardar: (ids) => celebrationsService.reorder(ids),
-    recargar: () => dispatch(fetchAdminCelebrations()),
+    recargar: () => dispatch(fetchAdminCelebrations({ force: true })),
     mensaje: "Orden de fiestas actualizado.",
     mensajeError: "No se pudo reordenar las fiestas",
   });
@@ -468,7 +468,7 @@ export function AdminCelebrationsPage() {
     const detail = await celebrationsService.adminGet(celebrationId);
     setGalleryImages(detail.images || []);
     setBookAssociations(normalizeBookAssociations(detail));
-    dispatch(fetchAdminCelebrations());
+    dispatch(fetchAdminCelebrations({ force: true }));
     return detail;
   }
 
@@ -730,8 +730,8 @@ export function AdminCelebrationsPage() {
     const successMsg = editingId ? "Fiesta guardada." : "Fiesta creada.";
     setMessage(successMsg);
     toast.push({ type: "success", message: successMsg });
-    dispatch(fetchAdminCelebrations());
-    dispatch(fetchAdminMedia());
+    dispatch(fetchAdminCelebrations({ force: true }));
+    dispatch(fetchAdminMedia({ force: true }));
     setTimeout(() => closeModal(), 450);
   }
 
@@ -758,7 +758,7 @@ export function AdminCelebrationsPage() {
       message: "Fiesta archivada.",
       undo: async () => {
         await dispatch(updateCelebration({ id: item.id, body: { status: previousStatus } }));
-        dispatch(fetchAdminCelebrations());
+        dispatch(fetchAdminCelebrations({ force: true }));
       },
     });
   }

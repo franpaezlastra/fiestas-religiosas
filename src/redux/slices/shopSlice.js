@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminShopService, shopService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { isFresh, shouldFetchPublic } from "../stale";
+import { condicionAdmin, isFresh, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 const reject = payloadDeError;
 
@@ -78,6 +78,7 @@ export const fetchAdminShopProducts = createAsyncThunk(
       return rejectWithValue(reject(error));
     }
   },
+  { condition: condicionAdmin((state) => state.shop) },
 );
 
 export const fetchAdminShopCategories = createAsyncThunk(
@@ -243,6 +244,7 @@ const shopSlice = createSlice({
         state.adminCategories = [...state.adminCategories, action.payload];
         state.categoriesFetchedAt = null;
       });
+    registrarCacheAdmin(builder, fetchAdminShopProducts);
   },
 });
 

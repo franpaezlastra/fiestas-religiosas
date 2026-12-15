@@ -158,7 +158,7 @@ export function AdminSelectorMedia({
             compacto
             metadata={altSugerido ? { altText: altSugerido.slice(0, 300) } : {}}
             onSubidas={(nuevas) => {
-              dispatch(fetchAdminMedia());
+              dispatch(fetchAdminMedia({ force: true }));
               if (nuevas[0]?.id) elegir(nuevas[0].id);
             }}
           />

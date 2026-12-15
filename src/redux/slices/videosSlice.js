@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { videosService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 export const fetchPublicVideos = createAsyncThunk(
   "videos/fetchPublic",
@@ -29,6 +29,7 @@ export const fetchAdminVideos = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.videos) },
 );
 
 export const createVideo = createAsyncThunk(
@@ -104,6 +105,7 @@ const videosSlice = createSlice({
         /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
         state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
+    registrarCacheAdmin(builder, fetchAdminVideos);
   },
 });
 

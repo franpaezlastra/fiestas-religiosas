@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminConferenciasService, conferenciasService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 /** Conferencias y recorridos: charlas, visitas, muestras, entrevistas… con fotos. */
 
@@ -40,6 +40,8 @@ export const fetchAdminConferencias = createAsyncThunk("conferencias/fetchAdmin"
   } catch (error) {
     return rejectWithValue(reject(error));
   }
+}, {
+  condition: condicionAdmin((state) => state.conferencias),
 });
 
 export const createConferencia = createAsyncThunk("conferencias/create", async (body, { rejectWithValue }) => {
@@ -135,6 +137,7 @@ const conferenciasSlice = createSlice({
         state.adminItems = state.adminItems.filter((n) => n.id !== action.payload);
         invalidarPublico(state);
       });
+    registrarCacheAdmin(builder, fetchAdminConferencias);
   },
 });
 

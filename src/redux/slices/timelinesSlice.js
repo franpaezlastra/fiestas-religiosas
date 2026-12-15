@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { timelinesService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 export const fetchPublicTimelines = createAsyncThunk(
   "timelines/fetchPublic",
@@ -30,6 +30,7 @@ export const fetchAdminTimelines = createAsyncThunk(
       return rejectWithValue(payloadDeError(error));
     }
   },
+  { condition: condicionAdmin((state) => state.timelines) },
 );
 
 export const createTimeline = createAsyncThunk(
@@ -106,6 +107,7 @@ const timelinesSlice = createSlice({
         /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
         state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
+    registrarCacheAdmin(builder, fetchAdminTimelines);
   },
 });
 

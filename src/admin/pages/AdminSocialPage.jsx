@@ -155,7 +155,7 @@ export function AdminSocialPage() {
     }
     toast.push({ type: "success", message: "Enlace guardado.", link: { href: "/", label: "Ver en el sitio" } });
     closeModal();
-    dispatch(fetchAdminSocial());
+    dispatch(fetchAdminSocial({ force: true }));
   }
 
   async function onReorder(ids, reordered) {
@@ -163,7 +163,7 @@ export function AdminSocialPage() {
     try {
       await socialService.reorder(ids, reordered);
       toast.push({ type: "success", message: "Orden de redes actualizado." });
-      dispatch(fetchAdminSocial());
+      dispatch(fetchAdminSocial({ force: true }));
     } catch (err) {
       toast.push({
         type: "error",
@@ -273,7 +273,7 @@ export function AdminSocialPage() {
             <button
               type="button"
               className="underline"
-              onClick={() => dispatch(fetchAdminSocial())}
+              onClick={() => dispatch(fetchAdminSocial({ force: true }))}
             >
               Reintentar
             </button>

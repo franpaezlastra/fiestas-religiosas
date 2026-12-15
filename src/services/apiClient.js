@@ -56,6 +56,17 @@ function avisarSiSesionAdminVencio(path, status) {
   window.dispatchEvent(new CustomEvent(EVENTO_SESION_ADMIN_VENCIDA));
 }
 
+/**
+ * Momento de la última escritura (POST/PATCH/PUT/DELETE) que terminó bien contra /admin.
+ * La caché de listados del panel (redux/stale.js) descarta lo que se pidió antes: así un cambio
+ * en una sección (por ejemplo, los vínculos de un libro) se ve al volver a otra.
+ */
+let ultimaEscrituraAdmin = 0;
+export const getUltimaEscrituraAdmin = () => ultimaEscrituraAdmin;
+function registrarEscritura(path, method) {
+  if (String(path).startsWith("/admin") && method && method.toUpperCase() !== "GET") ultimaEscrituraAdmin = Date.now();
+}
+
 /** `raw: true` devuelve el body entero (por ejemplo `{ data, pagination }`). */
 export async function api(path, { raw = false, ...options } = {}) {
   const headers = { ...options.headers };
@@ -77,6 +88,7 @@ export async function api(path, { raw = false, ...options } = {}) {
     throw new ApiError({ code: "NETWORK_ERROR", message: mensajeDeError("NETWORK_ERROR", 0) }, 0);
   }
 
+  if (response.ok) registrarEscritura(path, options.method);
   if (response.status === 204) return null;
 
   let body = null;
@@ -116,7 +128,10 @@ export function uploadWithProgress(path, formData, onProgress) {
       } catch {
         body = { error: { message: xhr.responseText } };
       }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(body?.data ?? body);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        registrarEscritura(path, "POST");
+        resolve(body?.data ?? body);
+      }
       else {
         avisarSiSesionAdminVencio(path, xhr.status);
         reject(errorDeRespuesta(body?.error, xhr.status, xhr.statusText));

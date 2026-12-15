@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminNovedadesService, novedadesService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { condicionAdmin, registrarCacheAdmin, shouldFetchPublic } from "../stale";
 
 /** Novedades del libro: presentaciones, muestras y prensa. */
 
@@ -40,6 +40,8 @@ export const fetchAdminNovedades = createAsyncThunk("novedades/fetchAdmin", asyn
   } catch (error) {
     return rejectWithValue(reject(error));
   }
+}, {
+  condition: condicionAdmin((state) => state.novedades),
 });
 
 export const createNovedad = createAsyncThunk("novedades/create", async (body, { rejectWithValue }) => {
@@ -135,6 +137,7 @@ const novedadesSlice = createSlice({
         state.adminItems = state.adminItems.filter((n) => n.id !== action.payload);
         invalidarPublico(state);
       });
+    registrarCacheAdmin(builder, fetchAdminNovedades);
   },
 });
 
