@@ -518,9 +518,9 @@ export function AdminPeoplePage() {
     if (f.bookId) {
       const n = String(f.displayNumber).trim();
       if (!n) e.displayNumber = MSJ_FALTA;
-      else if (!/^\d+$/.test(n) || Number(n) < 1) e.displayNumber = "Tiene que ser un número entero, 1 o más.";
+      else if (!/^\d+$/.test(n) || Number(n) < 1 || Number(n) > 32767) e.displayNumber = "Tiene que ser un número entero, de 1 a 32767.";
       const c = String(f.chapterNumber).trim();
-      if (c && (!/^\d+$/.test(c) || Number(c) < 1)) e.chapterNumber = "Tiene que ser un número entero, 1 o más.";
+      if (c && (!/^\d+$/.test(c) || Number(c) < 1 || Number(c) > 32767)) e.chapterNumber = "Tiene que ser un número entero, de 1 a 32767.";
       if (String(f.pageReference).trim().length > 100) e.pageReference = "Puede tener hasta 100 caracteres.";
     }
     return Object.fromEntries(Object.entries(e).filter(([, v]) => v));

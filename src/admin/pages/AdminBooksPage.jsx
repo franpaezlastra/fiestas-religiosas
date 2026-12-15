@@ -115,6 +115,10 @@ function celebrationLabel(item) {
 
 const entero = (v) => (String(v ?? "").trim() ? Number(v) : null);
 const esEnteroPositivo = (v) => /^\d+$/.test(String(v).trim()) && Number(v) > 0;
+/* Páginas, edición, número de la persona, del mapa y capítulo son SmallInt en la base
+   (backend-preview prisma/schema.prisma:514-515, 786-787, 804-805): más de 32767 falla al guardar. */
+const MAX_SMALLINT = 32767;
+const esEnteroChico = (v) => esEnteroPositivo(v) && Number(v) <= MAX_SMALLINT;
 const textoONull = (v) => String(v || "").trim() || null;
 
 /** Siguiente número libre (1, 2, 3…) entre los ya usados. */
@@ -399,8 +403,8 @@ export function AdminBooksPage() {
     if (!isbn) e.isbn = MSJ_FALTA;
     else if (isbn.length < 10 || isbn.length > 20)
       e.isbn = "El ISBN tiene 10 o 13 números (con guiones, hasta 20 caracteres).";
-    if (form.paginas && !esEnteroPositivo(form.paginas)) e.paginas = "Tiene que ser un número entero.";
-    if (form.edicion && !esEnteroPositivo(form.edicion)) e.edicion = "Tiene que ser un número entero (1, 2, 3…).";
+    if (form.paginas && !esEnteroChico(form.paginas)) e.paginas = "Tiene que ser un número entero (hasta 32767).";
+    if (form.edicion && !esEnteroChico(form.edicion)) e.edicion = "Tiene que ser un número entero (1, 2, 3…).";
     if (form.editorial.trim().length > 200) e.editorial = "Puede tener hasta 200 caracteres.";
     if (form.status === "PUBLISHED") {
       if (!tapa) e.tapa = "Para publicar el libro hace falta la foto de la tapa.";
@@ -421,9 +425,9 @@ export function AdminBooksPage() {
     for (const l of personas) {
       if (!l.personId) e.personas = "Elegí la persona en cada fila, o quitá la fila vacía.";
       else if (vistasPersonas.has(l.personId)) e.personas = `${personLabel(people.find((p) => p.id === l.personId))} está dos veces.`;
-      else if (!esEnteroPositivo(l.displayNumber)) e.personas = "Cada persona necesita su número en el libro (1, 2, 3…).";
+      else if (!esEnteroChico(l.displayNumber)) e.personas = "Cada persona necesita su número en el libro (1, 2, 3…, hasta 32767).";
       else if (numeros.has(Number(l.displayNumber))) e.personas = `El número ${l.displayNumber} está repetido.`;
-      else if (l.chapterNumber && !esEnteroPositivo(l.chapterNumber)) e.personas = "El capítulo tiene que ser un número.";
+      else if (l.chapterNumber && !esEnteroChico(l.chapterNumber)) e.personas = "El capítulo tiene que ser un número (hasta 32767).";
       else if (l.pageReference.length > 100) e.personas = "Las páginas pueden tener hasta 100 caracteres.";
       vistasPersonas.add(l.personId);
       numeros.add(Number(l.displayNumber));
@@ -434,9 +438,9 @@ export function AdminBooksPage() {
     for (const l of fiestas) {
       if (!l.celebrationId) e.fiestas = "Elegí la fiesta en cada fila, o quitá la fila vacía.";
       else if (vistasFiestas.has(l.celebrationId)) e.fiestas = `${celebrationLabel(celebrations.find((c) => c.id === l.celebrationId))} está dos veces.`;
-      else if (l.mapNumber && !esEnteroPositivo(l.mapNumber)) e.fiestas = "El número en el mapa tiene que ser un número entero.";
+      else if (l.mapNumber && !esEnteroChico(l.mapNumber)) e.fiestas = "El número en el mapa tiene que ser un número entero (hasta 32767).";
       else if (l.mapNumber && mapas.has(Number(l.mapNumber))) e.fiestas = `El número ${l.mapNumber} del mapa está repetido.`;
-      else if (l.chapterNumber && !esEnteroPositivo(l.chapterNumber)) e.fiestas = "El capítulo tiene que ser un número.";
+      else if (l.chapterNumber && !esEnteroChico(l.chapterNumber)) e.fiestas = "El capítulo tiene que ser un número (hasta 32767).";
       else if (l.pageReference.length > 100) e.fiestas = "Las páginas pueden tener hasta 100 caracteres.";
       vistasFiestas.add(l.celebrationId);
       if (l.mapNumber) mapas.add(Number(l.mapNumber));
@@ -472,10 +476,17 @@ export function AdminBooksPage() {
     for (const personId of quitar) await booksService.removePerson(bookId, personId);
     const cambiaNumero = cambiar.filter((l) => Number(l.displayNumber) !== antes.get(l.personId).displayNumber);
     if (cambiaNumero.length > 1) {
-      let i = 0;
+      /* displayNumber es SmallInt (máx. 32767): los provisorios se toman desde arriba, salteando
+         los números que ya usa alguna persona del libro (antes o después del cambio). */
+      const usados = new Set([
+        ...personas.map((l) => Number(l.displayNumber)),
+        ...(originales || []).map((o) => Number(o.displayNumber)),
+      ]);
+      let provisorio = MAX_SMALLINT;
       for (const l of cambiaNumero) {
-        await booksService.updatePerson(bookId, l.personId, { displayNumber: 100000 + i });
-        i += 1;
+        while (usados.has(provisorio)) provisorio -= 1;
+        await booksService.updatePerson(bookId, l.personId, { displayNumber: provisorio });
+        usados.add(provisorio);
       }
     }
     for (const l of cambiar) await booksService.updatePerson(bookId, l.personId, personaParaEnviar(l));
