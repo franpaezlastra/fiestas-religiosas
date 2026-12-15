@@ -406,6 +406,22 @@ await paso("Novedades: publicar sin texto marca el campo; con texto publica", as
   return `foco en ${enfocado}`;
 });
 
+/* ---------- Conferencias (simulación) ---------- */
+await paso("Conferencias: sin título marca el campo; asistentes con texto da error en el campo", async () => {
+  await abrir("conferencias", "+ Nueva publicación");
+  const d = dialog();
+  await d.getByLabel(/^Asistentes/).fill("muchos");
+  await guardar();
+  assert(await d.getByText("Faltan").or(d.getByText("Revisá")).first().isVisible(), "sin resumen de errores");
+  assert(await d.getByText("Un número entero, aproximado").isVisible(), "no marca asistentes");
+  const foco = await page.evaluate(() => document.activeElement?.getAttribute("aria-invalid"));
+  assert(foco === "true", "el foco no fue al primer error");
+  await d.getByLabel(/^Título( \*)?$/).fill("[PRUEBA] Charla en Salta");
+  await d.getByLabel(/^Asistentes/).fill("120");
+  await guardar();
+  await page.getByText("Guardada como borrador.").waitFor({ timeout: 5000 });
+});
+
 /* ---------- Redes ---------- */
 await paso("Redes: editar una red (antes fallaba siempre)", async () => {
   await limpiarLog();

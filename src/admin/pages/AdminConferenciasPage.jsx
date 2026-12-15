@@ -12,6 +12,8 @@ import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
+import { enfocarPrimerError } from "../hooks/useAdminFormulario";
 import {
   AdminAlert,
   AdminBadge,
@@ -28,6 +30,8 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  AdminResumenErrores,
+  MSJ_FALTA,
 } from "../components/AdminForm";
 import { CargadorImagenes } from "../../components/comunidad/Formulario";
 import { FIESTAS_REF, PROVINCIAS_REF, erroresDeCampos, plural } from "../../utils/comunidad";
@@ -113,7 +117,7 @@ function SelectorFiestas({ value, onChange, error }) {
     : [];
   return (
     <div className="sm:col-span-2">
-      <AdminField label="Fiestas relacionadas" hint={error || "Opcional. Aparecen como enlaces a la galería de cada fiesta."}>
+      <AdminField label="Fiestas relacionadas" campo="fiestaSlugs" error={error} hint="Opcional. Aparecen como enlaces a la galería de cada fiesta.">
         <AdminInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscá por nombre o provincia…" disabled={value.length >= L.fiestas} />
       </AdminField>
       {sugerencias.length ? (
@@ -153,7 +157,7 @@ function SelectorFiestas({ value, onChange, error }) {
 function EditorLinks({ links, onChange, error }) {
   const setLink = (i, key, v) => onChange(links.map((l, idx) => (idx === i ? { ...l, [key]: v } : l)));
   return (
-    <div className="flex flex-col gap-3 sm:col-span-2">
+    <div className="flex flex-col gap-3 sm:col-span-2" data-campo="links">
       {links.map((l, i) => (
         <div key={i} className="grid gap-3 sm:grid-cols-[1fr_1.4fr_auto]">
           <AdminField label={`Texto del link ${i + 1}`}>
@@ -184,6 +188,19 @@ function EditorLinks({ links, onChange, error }) {
   );
 }
 
+const ETIQUETAS = {
+  title: "Título",
+  date: "Fecha",
+  endDate: "Hasta",
+  audience: "Asistentes",
+  summary: "Resumen",
+  quote: "Frase destacada",
+  videoUrl: "Video de YouTube",
+  links: "Links",
+  fiestaSlugs: "Fiestas relacionadas",
+  imagenes: "Fotos",
+};
+
 export function AdminConferenciasPage() {
   const dispatch = useDispatch();
   const items = useSelector((s) => s.conferencias.adminItems);
@@ -201,6 +218,7 @@ export function AdminConferenciasPage() {
   const [errorForm, setErrorForm] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const alertaRef = useRef(null);
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminConferencias());
@@ -230,6 +248,12 @@ export function AdminConferenciasPage() {
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
     setDirty(true);
+    setErrores((prev) => (prev[campo] ? { ...prev, [campo]: null } : prev));
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
   }
 
   function setImagenesDirty(updater) {
@@ -241,12 +265,13 @@ export function AdminConferenciasPage() {
     e?.preventDefault();
     const errs = {};
     const title = form.title.trim();
-    if (title.length < L.titleMin || title.length > L.titleMax) errs.title = `Entre ${L.titleMin} y ${L.titleMax} caracteres.`;
-    if (!form.date) errs.date = "Elegí la fecha.";
+    if (!title) errs.title = MSJ_FALTA;
+    else if (title.length < L.titleMin || title.length > L.titleMax) errs.title = `Tiene que tener entre ${L.titleMin} y ${L.titleMax} caracteres.`;
+    if (!form.date) errs.date = MSJ_FALTA;
     if (form.endDate && form.endDate < form.date) errs.endDate = "Tiene que ser el mismo día o después del inicio.";
-    if (form.summary.length > L.summaryMax) errs.summary = `Máximo ${L.summaryMax} caracteres.`;
-    if (form.quote.length > L.quoteMax) errs.quote = `Máximo ${L.quoteMax} caracteres.`;
-    if (form.audience && !(Number.isInteger(Number(form.audience)) && Number(form.audience) > 0)) errs.audience = "Un número mayor a 0.";
+    if (form.summary.length > L.summaryMax) errs.summary = `Puede tener hasta ${L.summaryMax} caracteres.`;
+    if (form.quote.length > L.quoteMax) errs.quote = `Puede tener hasta ${L.quoteMax} caracteres.`;
+    if (form.audience && !/^\d+$/.test(String(form.audience).trim())) errs.audience = "Un número entero, aproximado. Ej.: 120";
     if (form.videoUrl.trim() && !youtubeId(form.videoUrl)) errs.videoUrl = "Pegá el link de YouTube (youtube.com o youtu.be).";
     const links = form.links.filter((l) => l.label.trim() || l.url.trim());
     if (links.some((l) => !l.label.trim() || !URL_RE.test(l.url.trim()))) {
@@ -259,11 +284,12 @@ export function AdminConferenciasPage() {
       if (i.estado === "listo" && !i.alt.trim()) imgErr[i.key] = "Describí la foto en pocas palabras.";
     });
     if (Object.keys(imgErr).length) errs.imagenes = imgErr;
-    setErrores(errs);
+    setErrorForm(null);
     if (Object.keys(errs).length) {
-      setErrorForm("Revisá los campos marcados.");
+      mostrarErrores(errs);
       return;
     }
+    setErrores({});
 
     const listas = imagenes.filter((i) => i.estado === "listo");
     const cover = listas.find((i) => i.key === portada) || listas[0];
@@ -299,11 +325,13 @@ export function AdminConferenciasPage() {
       toast.push({
         type: "success",
         message: body.status === "PUBLISHED" ? "Publicada: ya se ve en el sitio." : "Guardada como borrador.",
+        link: body.status === "PUBLISHED" ? { href: "/conferencias", label: "Ver en el sitio" } : null,
       });
       setEditando(null);
     } catch (err) {
-      if (err.code === "INVALID_REQUEST") setErrores(erroresDeCampos(err));
-      setErrorForm(err.code === "INVALID_REQUEST" || err.code === "VALIDATION_ERROR" ? "Revisá los campos marcados." : err.message);
+      const delServidor = err.code === "INVALID_REQUEST" || err.code === "VALIDATION_ERROR" ? erroresDeCampos(err) : {};
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      else setErrorForm(err.message);
     } finally {
       setGuardando(false);
     }
@@ -449,12 +477,16 @@ export function AdminConferenciasPage() {
           </div>
         }
       >
-        <form id={FORM_ID} onSubmit={guardar} noValidate>
+        <form id={FORM_ID} ref={formRef} onSubmit={guardar} noValidate>
           {errorForm ? (
             <div ref={alertaRef}>
               <AdminAlert type="error">{errorForm}</AdminAlert>
             </div>
           ) : null}
+          <AdminResumenErrores
+            errores={{ ...errores, imagenes: errores.imagenes ? "Revisá las fotos." : null }}
+            etiquetas={ETIQUETAS}
+          />
 
           <AdminSection title="1. Qué hiciste y cuándo">
             <AdminField label="Tipo de actividad">
@@ -466,20 +498,14 @@ export function AdminConferenciasPage() {
                 ))}
               </AdminSelect>
             </AdminField>
-            <AdminField label="Estado">
-              <AdminSelect value={form.status} onChange={(e) => set("status", e.target.value)}>
-                <option value="DRAFT">Borrador (no se ve)</option>
-                <option value="PUBLISHED">Publicada</option>
-              </AdminSelect>
+            <AdminField label="Título" required span={2} campo="title" error={errores.title} max={L.titleMax} largo={form.title.length}>
+              <AdminInput value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Ej.: Charla en la Universidad Nacional de Tucumán" />
             </AdminField>
-            <AdminField label="Título" required span={2} hint={errores.title}>
-              <AdminInput value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={L.titleMax + 10} aria-invalid={errores.title ? "true" : undefined} placeholder="Ej.: Charla en la Universidad Nacional de Tucumán" />
+            <AdminField label="Fecha" required campo="date" error={errores.date} hint="Ordena la lista: la más reciente aparece primero.">
+              <AdminInput type="date" value={form.date} max={hoyISO()} onChange={(e) => set("date", e.target.value)} />
             </AdminField>
-            <AdminField label="Fecha" required hint={errores.date || "Ordena la lista: la más reciente aparece primero."}>
-              <AdminInput type="date" value={form.date} max={hoyISO()} onChange={(e) => set("date", e.target.value)} aria-invalid={errores.date ? "true" : undefined} />
-            </AdminField>
-            <AdminField label="Hasta (opcional)" hint={errores.endDate || "Si duró varios días."}>
-              <AdminInput type="date" value={form.endDate} min={form.date} onChange={(e) => set("endDate", e.target.value)} aria-invalid={errores.endDate ? "true" : undefined} />
+            <AdminField label="Hasta" campo="endDate" error={errores.endDate} hint="Opcional. Si duró varios días.">
+              <AdminInput type="date" value={form.endDate} min={form.date} onChange={(e) => set("endDate", e.target.value)} />
             </AdminField>
             <div className="sm:col-span-2">
               <AdminCheckbox
@@ -489,6 +515,11 @@ export function AdminConferenciasPage() {
                 onChange={(e) => set("featured", e.target.checked)}
               />
             </div>
+            <AdminEstadoPublicacion
+              valor={form.status}
+              onChange={(v) => set("status", v)}
+              textos={{ PUBLISHED: "Se ve en el sitio, en Conferencias." }}
+            />
           </AdminSection>
 
           <AdminSection title="2. Dónde y con quién" description="Con la provincia se arma el contador de “provincias recorridas”.">
@@ -511,16 +542,16 @@ export function AdminConferenciasPage() {
             <AdminField label="Organizó / invitó" hint="Institución, escuela, municipio, medio…">
               <AdminInput value={form.organizer} onChange={(e) => set("organizer", e.target.value)} />
             </AdminField>
-            <AdminField label="Asistentes (opcional)" hint={errores.audience || "Aproximado. Suma en las cifras de la sección."}>
-              <AdminInput type="number" min="1" value={form.audience} onChange={(e) => set("audience", e.target.value)} aria-invalid={errores.audience ? "true" : undefined} />
+            <AdminField label="Asistentes" campo="audience" error={errores.audience} hint="Opcional y aproximado. Suma en las cifras de la sección.">
+              <AdminInput inputMode="numeric" value={form.audience} onChange={(e) => set("audience", e.target.value)} />
             </AdminField>
           </AdminSection>
 
           <AdminSection title="3. Contalo">
-            <AdminField label={`Resumen (${form.summary.length}/${L.summaryMax})`} span={2} hint={errores.summary || "Una o dos líneas. Se ve en la tarjeta del listado."}>
+            <AdminField label="Resumen" span={2} campo="summary" error={errores.summary} max={L.summaryMax} largo={form.summary.length} hint="Una o dos líneas. Se ve en la tarjeta del listado.">
               <AdminTextarea rows={2} value={form.summary} onChange={(e) => set("summary", e.target.value)} />
             </AdminField>
-            <AdminField label={`Frase destacada (${form.quote.length}/${L.quoteMax})`} span={2} hint={errores.quote || "Opcional. Una frase tuya o de alguien que estuvo; se muestra grande."}>
+            <AdminField label="Frase destacada" span={2} campo="quote" error={errores.quote} max={L.quoteMax} largo={form.quote.length} hint="Opcional. Una frase tuya o de alguien que estuvo; se muestra grande.">
               <AdminInput value={form.quote} onChange={(e) => set("quote", e.target.value)} />
             </AdminField>
             <AdminField label="Texto completo" span={2} hint="Separá los párrafos con una línea en blanco.">
@@ -529,7 +560,7 @@ export function AdminConferenciasPage() {
           </AdminSection>
 
           <AdminSection title="4. Fotos">
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2" data-campo="imagenes">
               <CargadorImagenes
                 imagenes={imagenes}
                 setImagenes={setImagenesDirty}
@@ -544,14 +575,14 @@ export function AdminConferenciasPage() {
                 ayuda={`Hasta ${L.imagenes}. Las achicamos antes de subirlas. La portada es la foto de la tarjeta. Describí cada foto en pocas palabras.`}
               />
             </div>
-            <AdminField label="Crédito de las fotos (opcional)" span={2} hint="Ej.: Prensa UNT, o el nombre de quien sacó las fotos.">
+            <AdminField label="Crédito de las fotos" span={2} hint="Opcional. Ej.: Prensa UNT, o el nombre de quien sacó las fotos.">
               <AdminInput value={form.photoCredit} onChange={(e) => set("photoCredit", e.target.value)} />
             </AdminField>
           </AdminSection>
 
           <AdminSection title="5. Video, links y fiestas">
-            <AdminField label="Video de YouTube (opcional)" span={2} hint={errores.videoUrl || "Pegá el link: se ve dentro de la publicación."}>
-              <AdminInput type="url" value={form.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=…" aria-invalid={errores.videoUrl ? "true" : undefined} />
+            <AdminField label="Video de YouTube" span={2} campo="videoUrl" error={errores.videoUrl} hint="Opcional. Pegá el link: se ve dentro de la publicación.">
+              <AdminInput type="url" value={form.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
             </AdminField>
             <EditorLinks links={form.links} onChange={(v) => set("links", v)} error={errores.links} />
             <SelectorFiestas value={form.fiestaSlugs} onChange={(v) => set("fiestaSlugs", v)} error={errores.fiestaSlugs} />
