@@ -101,7 +101,8 @@ const videosSlice = createSlice({
         );
       })
       .addCase(archiveVideo.fulfilled, (state, action) => {
-        state.adminItems = state.adminItems.filter((v) => v.id !== action.payload);
+        /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
+        state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
   },
 });

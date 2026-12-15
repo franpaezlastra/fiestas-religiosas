@@ -116,7 +116,8 @@ const celebrationsSlice = createSlice({
         );
       })
       .addCase(archiveCelebration.fulfilled, (state, action) => {
-        state.adminItems = state.adminItems.filter((item) => item.id !== action.payload);
+        /* DELETE archiva (status ARCHIVED), no borra: el listado del panel lo sigue trayendo. */
+        state.adminItems = state.adminItems.map((x) => (x.id === action.payload ? { ...x, status: "ARCHIVED" } : x));
       });
   },
 });
