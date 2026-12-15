@@ -141,6 +141,8 @@ function StockModal({ product, onClose }) {
   }
 
   const nombreVariante = (id) => product.variants.find((v) => v.id === id)?.name || "—";
+  /* Con una sola variante (un libro) la columna no dice nada: se oculta. */
+  const variasVariantes = product.variants.length > 1;
 
   return (
     <AdminModal
@@ -220,7 +222,7 @@ function StockModal({ product, onClose }) {
                   <thead>
                     <tr>
                       <th>Fecha</th>
-                      <th>Variante</th>
+                      {variasVariantes ? <th>Variante</th> : null}
                       <th>Cambio</th>
                       <th>Motivo</th>
                       <th>Queda</th>
@@ -230,7 +232,7 @@ function StockModal({ product, onClose }) {
                     {movimientos.map((m) => (
                       <tr key={m.id}>
                         <td className="whitespace-nowrap">{formatFecha(m.at)}</td>
-                        <td>{nombreVariante(m.variantId)}</td>
+                        {variasVariantes ? <td>{nombreVariante(m.variantId)}</td> : null}
                         <td className={m.delta > 0 ? "text-[var(--admin-success)]" : "text-[var(--admin-danger)]"}>
                           {m.delta > 0 ? `+${m.delta}` : m.delta}
                         </td>

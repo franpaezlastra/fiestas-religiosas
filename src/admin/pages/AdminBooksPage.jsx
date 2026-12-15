@@ -41,6 +41,7 @@ import {
   AdminToolbar,
   MSJ_FALTA,
 } from "../components/AdminForm";
+import { useCargarAlAbrir } from "../hooks/useCargarAlAbrir";
 
 /* Fotos que no son tapa ni contratapa */
 const ROLES_FOTO = [
@@ -281,10 +282,13 @@ export function AdminBooksPage() {
 
   useEffect(() => {
     dispatch(fetchAdminBooks());
+  }, [dispatch]);
+
+  useCargarAlAbrir(modalOpen, () => {
     dispatch(fetchAdminMedia());
     dispatch(fetchAdminPeople());
     dispatch(fetchAdminCelebrations());
-  }, [dispatch]);
+  });
 
   const editando = useMemo(() => items.find((b) => b.id === editingId) || null, [items, editingId]);
 

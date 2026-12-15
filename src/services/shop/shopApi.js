@@ -330,6 +330,14 @@ const MOTIVOS = {
   RETURN: "Devolución",
 };
 
+/* Los movimientos automáticos (reserva, liberación, stock inicial, devolución) traen un texto en
+   inglés del backend: se muestra el tipo en castellano. En los cargados a mano va el motivo escrito. */
+const AUTOMATICOS = ["INITIAL_STOCK", "RESERVATION", "RELEASE", "RETURN"];
+function motivoDeMovimiento(m) {
+  if (AUTOMATICOS.includes(m.type) || !m.reason) return MOTIVOS[m.type] || m.reason || m.type;
+  return m.reason;
+}
+
 export const adminShopService = {
   listProducts: async () => (await llamar("/admin/products")).map(aProducto),
   /** Body del backend: { bookId, sku, price, initialStock, isActive, weightGrams, heightCm, widthCm, lengthCm }. */
@@ -357,8 +365,8 @@ export const adminShopService = {
       id: m.id,
       variantId: m.productId,
       delta: m.quantityDelta,
-      reason: m.reason && m.reason !== "Initial stock" ? m.reason : MOTIVOS[m.type] || m.type,
-      orderNumber: null,
+      reason: motivoDeMovimiento(m),
+      orderNumber: String(m.reason || "").match(/FR-\d{4}-[A-Z0-9]+/)?.[0] || null,
       stockAfter: m.stockAfter,
       at: m.createdAt,
       admin: m.admin?.email || null,

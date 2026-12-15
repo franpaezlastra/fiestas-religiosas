@@ -237,55 +237,41 @@ export const booksService = {
 
 export const socialService = {
   publicList: () => api("/public/social-links"),
-  /** Admin y public comparten la misma tabla. Si admin 404, cae a public. */
+  /** El backend no tiene GET /admin/social-links: el panel lee la misma tabla por la ruta pública. */
   adminList: async () => {
-    try {
-      const rows = await api("/admin/social-links");
-      return Array.isArray(rows) ? rows : [];
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      const rows = await api("/public/social-links");
-      return Array.isArray(rows) ? rows : [];
-    }
+    const rows = await api("/public/social-links");
+    return Array.isArray(rows) ? rows : [];
   },
   upsert: (body) =>
     api("/admin/social-links", { method: "POST", body: JSON.stringify(body) }),
   remove: (id) => api(`/admin/social-links/${id}`, { method: "DELETE" }),
-  /** Preferí /reorder; si falta (404), dos fases vía upsert (displayOrder UNIQUE). */
+  /** El backend no tiene /reorder: se reordena en dos fases vía upsert (displayOrder es UNIQUE). */
   reorder: async (ids, items = []) => {
-    try {
-      return await api("/admin/social-links/reorder", {
-        method: "PUT",
-        body: JSON.stringify({ ids }),
+    const byId = new Map((items || []).map((item) => [item.id, item]));
+    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+    if (ordered.length !== ids.length) throw new Error("Faltan redes para reordenar.");
+    const base = 10000;
+    for (let i = 0; i < ordered.length; i += 1) {
+      await api("/admin/social-links", {
+        method: "POST",
+        body: JSON.stringify({
+          platform: ordered[i].platform,
+          url: ordered[i].url,
+          displayOrder: base + i,
+        }),
       });
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      const byId = new Map((items || []).map((item) => [item.id, item]));
-      const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
-      if (ordered.length !== ids.length) throw err;
-      const base = 10000;
-      for (let i = 0; i < ordered.length; i += 1) {
-        await api("/admin/social-links", {
-          method: "POST",
-          body: JSON.stringify({
-            platform: ordered[i].platform,
-            url: ordered[i].url,
-            displayOrder: base + i,
-          }),
-        });
-      }
-      for (let i = 0; i < ordered.length; i += 1) {
-        await api("/admin/social-links", {
-          method: "POST",
-          body: JSON.stringify({
-            platform: ordered[i].platform,
-            url: ordered[i].url,
-            displayOrder: i,
-          }),
-        });
-      }
-      return { ids };
     }
+    for (let i = 0; i < ordered.length; i += 1) {
+      await api("/admin/social-links", {
+        method: "POST",
+        body: JSON.stringify({
+          platform: ordered[i].platform,
+          url: ordered[i].url,
+          displayOrder: i,
+        }),
+      });
+    }
+    return { ids };
   },
 };
 

@@ -9,13 +9,23 @@ export const login = createAsyncThunk("auth/login", async ({ email, password }, 
   }
 });
 
-export const fetchMe = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
-  try {
-    return await authService.me();
-  } catch (error) {
-    return rejectWithValue({ message: error.message, code: error.code, status: error.status });
-  }
-});
+/** Se pide una sola vez por carga: si ya se comprobó o hay un pedido en curso, no se repite. */
+export const fetchMe = createAsyncThunk(
+  "auth/me",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await authService.me();
+    } catch (error) {
+      return rejectWithValue({ message: error.message, code: error.code, status: error.status });
+    }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const { checked, comprobando } = getState().auth;
+      return !checked && !comprobando;
+    },
+  },
+);
 
 export const logout = createAsyncThunk("auth/logout", async (_, { rejectWithValue }) => {
   try {
@@ -35,6 +45,8 @@ const authSlice = createSlice({
     /* code y status del último error de login, para mostrar un mensaje claro */
     errorInfo: null,
     checked: false,
+    /* hay un /auth/me en curso: evita pedirlo dos veces */
+    comprobando: false,
     /* true después de un 401 en el panel: /ingresar muestra "Tu sesión venció" */
     vencida: false,
   },
@@ -80,12 +92,17 @@ const authSlice = createSlice({
         state.admin = null;
         state.checked = true;
       })
+      .addCase(fetchMe.pending, (state) => {
+        state.comprobando = true;
+      })
       .addCase(fetchMe.fulfilled, (state, action) => {
+        state.comprobando = false;
         state.admin = action.payload;
         state.checked = true;
         state.status = "succeeded";
       })
       .addCase(fetchMe.rejected, (state) => {
+        state.comprobando = false;
         state.admin = null;
         state.checked = true;
         state.status = "idle";

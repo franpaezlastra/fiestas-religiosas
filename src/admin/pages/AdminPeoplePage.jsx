@@ -45,6 +45,7 @@ import {
   AdminToolbar,
   MSJ_FALTA,
 } from "../components/AdminForm";
+import { useCargarAlAbrir } from "../hooks/useCargarAlAbrir";
 
 /** Países más comunes en el libro. El backend guarda el código de 2 letras. */
 const PAISES = [
@@ -277,9 +278,12 @@ export function AdminPeoplePage() {
 
   useEffect(() => {
     dispatch(fetchAdminPeople());
+  }, [dispatch]);
+
+  useCargarAlAbrir(modalOpen, () => {
     dispatch(fetchAdminMedia());
     dispatch(fetchAdminBooks());
-  }, [dispatch]);
+  });
 
   const statusFiltered = useMemo(() => {
     if (!statusFilter) return items;

@@ -45,6 +45,7 @@ import {
   AdminToolbar,
   MSJ_FALTA,
 } from "../components/AdminForm";
+import { useCargarAlAbrir } from "../hooks/useCargarAlAbrir";
 
 /** Código interno que pide el backend (A-Z, 0-9 y _): sale de la dirección. */
 function codigoDesdeSlug(slug) {
@@ -216,8 +217,9 @@ export function AdminTimelinesPage() {
 
   useEffect(() => {
     dispatch(fetchAdminTimelines());
-    dispatch(fetchAdminMedia());
   }, [dispatch]);
+
+  useCargarAlAbrir(modalOpen, () => dispatch(fetchAdminMedia()));
 
   const statusFiltered = useMemo(() => {
     if (!statusFilter) return items;

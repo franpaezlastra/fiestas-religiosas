@@ -49,6 +49,7 @@ import {
   AdminToolbar,
   MSJ_FALTA,
 } from "../components/AdminForm";
+import { useCargarAlAbrir } from "../hooks/useCargarAlAbrir";
 
 const MESES = NOMBRES_MESES.map((nombre, i) => ({
   value: String(i + 1),
@@ -268,10 +269,13 @@ export function AdminCelebrationsPage() {
 
   useEffect(() => {
     dispatch(fetchAdminCelebrations());
+  }, [dispatch]);
+
+  useCargarAlAbrir(modalOpen, () => {
     dispatch(fetchProvinces());
     dispatch(fetchAdminMedia());
     dispatch(fetchAdminBooks());
-  }, [dispatch]);
+  });
 
   /* "+ Cargar una fiesta" del inicio llega con ?nueva=1: se abre el formulario vacío */
   const [params, setParams] = useSearchParams();
