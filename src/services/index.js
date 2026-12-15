@@ -63,7 +63,8 @@ export const authService = {
 };
 
 /**
- * Reordenar con PATCH uno por uno cuando el backend no tiene /reorder (404).
+ * El backend no tiene ningún `PUT …/reorder` (backend-preview: ningún .put salvo los likes):
+ * se reordena con PATCH de displayOrder uno por uno.
  * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta), poner 0, 1, 2…
  * directo choca con el que ya tiene ese número: primero se mueven todos a 10000+i y después a i.
  */
@@ -87,23 +88,15 @@ export const celebrationsService = {
   update: (id, body) =>
     api(`/admin/celebrations/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/celebrations/${id}`, { method: "DELETE" }),
-  /** Preferí /reorder; si el API no lo tiene (404), cae a PATCH displayOrder secuencial. */
+  /** Celebration.displayOrder NO es único (prisma/schema.prisma:175): PATCH directo a 0..n alcanza. */
   reorder: async (ids) => {
-    try {
-      return await api("/admin/celebrations/reorder", {
-        method: "PUT",
-        body: JSON.stringify({ ids }),
+    for (let i = 0; i < ids.length; i += 1) {
+      await api(`/admin/celebrations/${ids[i]}`, {
+        method: "PATCH",
+        body: JSON.stringify({ displayOrder: i }),
       });
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      for (let i = 0; i < ids.length; i += 1) {
-        await api(`/admin/celebrations/${ids[i]}`, {
-          method: "PATCH",
-          body: JSON.stringify({ displayOrder: i }),
-        });
-      }
-      return { ids };
     }
+    return { ids };
   },
   addImage: (id, body) =>
     api(`/admin/celebrations/${id}/images`, { method: "POST", body: JSON.stringify(body) }),
@@ -112,22 +105,14 @@ export const celebrationsService = {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
-  reorderImages: async (celebrationId, ids) => {
-    try {
-      return await api(`/admin/celebrations/${celebrationId}/images/reorder`, {
-        method: "PUT",
-        body: JSON.stringify({ ids }),
-      });
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      return reordenarConPatch(ids, (id, displayOrder) =>
-        api(`/admin/celebrations/${celebrationId}/images/${id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ displayOrder }),
-        }),
-      );
-    }
-  },
+  /** El orden de las fotos es único por fiesta: dos pasadas. */
+  reorderImages: (celebrationId, ids) =>
+    reordenarConPatch(ids, (id, displayOrder) =>
+      api(`/admin/celebrations/${celebrationId}/images/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ displayOrder }),
+      }),
+    ),
   removeImage: (celebrationId, imageId) =>
     api(`/admin/celebrations/${celebrationId}/images/${imageId}`, { method: "DELETE" }),
   addBook: (celebrationId, body) =>
@@ -172,19 +157,11 @@ export const timelinesService = {
   update: (id, body) =>
     api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/timelines/${id}`, { method: "DELETE" }),
-  reorder: async (ids) => {
-    try {
-      return await api("/admin/timelines/reorder", {
-        method: "PUT",
-        body: JSON.stringify({ ids }),
-      });
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      return reordenarConPatch(ids, (id, displayOrder) =>
-        api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
-      );
-    }
-  },
+  /** Timeline.displayOrder es único global: dos pasadas. */
+  reorder: (ids) =>
+    reordenarConPatch(ids, (id, displayOrder) =>
+      api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+    ),
 };
 
 export const videosService = {
@@ -194,31 +171,11 @@ export const videosService = {
   update: (id, body) =>
     api(`/admin/videos/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/videos/${id}`, { method: "DELETE" }),
-  /** Preferí /reorder; si falta (404), dos fases con órdenes altos para no chocar UNIQUE. */
-  reorder: async (ids) => {
-    try {
-      return await api("/admin/videos/reorder", {
-        method: "PUT",
-        body: JSON.stringify({ ids }),
-      });
-    } catch (err) {
-      if (err.status !== 404) throw err;
-      const base = 10000;
-      for (let i = 0; i < ids.length; i += 1) {
-        await api(`/admin/videos/${ids[i]}`, {
-          method: "PATCH",
-          body: JSON.stringify({ displayOrder: base + i }),
-        });
-      }
-      for (let i = 0; i < ids.length; i += 1) {
-        await api(`/admin/videos/${ids[i]}`, {
-          method: "PATCH",
-          body: JSON.stringify({ displayOrder: i }),
-        });
-      }
-      return { ids };
-    }
-  },
+  /** Video.displayOrder es único global: dos pasadas. */
+  reorder: (ids) =>
+    reordenarConPatch(ids, (id, displayOrder) =>
+      api(`/admin/videos/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+    ),
 };
 
 export const booksService = {
