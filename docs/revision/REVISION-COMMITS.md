@@ -160,7 +160,7 @@ No hay base de datos local (Docker sin motor, sin Postgres) ni admin de preview.
   - Los provisorios de dos pasadas (`0e63acf`).
   - El SmallInt de `displayNumber` y su provisorio (`13b4063`). El backend falso no modela SmallInt ni UNIQUE de base.
 - **Upsert de redes por `platform`** y la reordenación en dos fases.
-- **Foto principal única:** no hay índice parcial en la base; la unicidad la da la transacción del repository (`celebration.repository.ts:163-167, 181-185`). Bajo concurrencia podrían quedar dos.
+- **Foto principal única:** *(corregido por el coordinador)* sí hay índices únicos parciales en la base: `celebration_images_one_primary`, `person_images_one_primary` y `timeline_event_images_one_primary` (`prisma/migrations/20260909000000_initial/migration.sql:764-766`; ninguna migración posterior los borra). Además, el repository desmarca la anterior en una transacción (`celebration.repository.ts:163-167, 181-185`). Mandar dos principales da 409; bajo concurrencia, uno de los dos guardados falla en vez de dejar dos. Sin probar en vivo.
 - **Pedidos:**
   - Cancelación y reintegros con Idempotency-Key.
   - Estados CANCELLED + REJECTED.
