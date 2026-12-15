@@ -46,11 +46,15 @@ Fase 3: commit `8115864`. Problemas P1-P10 en PEDIDOS-REPETIDOS.md. Media 3× y 
 - [x] Después de las correcciones: lint 0/0, build OK, `contrato:verificar` exit 0; e2e `panel-contenido` 22/22 y `panel-simulacion` 5/5 con el backend falso; ingreso único en simulación probado.
 
 ## Fase 6 — que no vuelva a pasar
-- [ ] `.github/workflows/contrato.yml`
-- [ ] `docs/revision/COMO-ACTUALIZAR-CONTRATO.md`
+- [x] `.github/workflows/contrato.yml`
+- [x] `docs/revision/COMO-ACTUALIZAR-CONTRATO.md`
 
 ## Fase 7 — informe
-- [ ] `docs/revision/INFORME-AUDITORIA.md` + commit "Informe de la auditoría"
+- [x] `docs/revision/INFORME-AUDITORIA.md` + commit "Informe de la auditoría"
 
 ## Decisiones
 - Los subagentes no hacen commits: dejan los archivos y el coordinador hace lint, build y commit (evita choques en el índice de git trabajando en paralelo).
+
+## Cierre
+- Fase 6: `21b1aaf`, `10dba21`. Corrección de documentos (foto principal: sí hay índices `*_one_primary`; pedidos SmallInt): `73caad7`.
+- Fase 7: `INFORME-AUDITORIA.md`. Estado final: lint 0/0, build OK, `contrato:verificar` exit 0, árbol limpio, `backend-preview` sin cambios, sin push ni despliegues.
