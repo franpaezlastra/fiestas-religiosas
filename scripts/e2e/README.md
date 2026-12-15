@@ -1,6 +1,6 @@
 # Backend falso para probar el panel admin
 
-`backend-falso.mjs` imita al backend real del socio (`referencia-backend-fase2/`) para las
+`backend-falso.mjs` imita al backend real del socio (`../backend-preview/`, clon de la rama `preview`; se puede cambiar con `BACKEND_REF`) para las
 secciones de contenido del panel: fiestas, personas, cronologías, videos, libros, redes,
 imágenes y provincias. Es **solo para pruebas locales**: todo queda en memoria y se pierde al cerrarlo.
 

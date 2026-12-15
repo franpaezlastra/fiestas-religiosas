@@ -2,7 +2,7 @@
 /**
  * Backend FALSO del panel de contenidos, SOLO para pruebas locales.
  *
- * Imita al backend real del socio (referencia-backend-fase2: Express 5 + Prisma + Zod 4):
+ * Imita al backend real del socio (../backend-preview, rama preview: Express 5 + Prisma + Zod 4):
  * mismas rutas admin/públicas de contenidos, mismos sobres `{ data }`, mismos códigos de
  * error y la validación con los esquemas Zod REALES (copiados a .deps/schemas al arrancar).
  * Todo vive en memoria; nada se guarda en disco ni se sube a Cloudinary.
@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND = path.resolve(HERE, "..", "..");
-const REF = path.resolve(FRONTEND, "..", "referencia-backend-fase2");
+const REF = path.resolve(process.env.BACKEND_REF || path.resolve(FRONTEND, "..", "backend-preview"));
 const DEPS = path.join(HERE, ".deps");
 const SCHEMAS_DIR = path.join(DEPS, "schemas");
 const PORT = Number(process.env.PORT || 8787);
