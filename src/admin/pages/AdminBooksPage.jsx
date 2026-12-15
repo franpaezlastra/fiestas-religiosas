@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { booksService } from "../../services";
 import {
@@ -11,19 +11,26 @@ import { fetchAdminCelebrations } from "../../redux/slices/celebrationsSlice";
 import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { fetchAdminPeople } from "../../redux/slices/peopleSlice";
 import { useAdminPagination } from "../hooks/useAdminPagination";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { conOtrosIdiomas } from "../utils/traducciones";
+import { mediaUrl } from "../utils/mediaUrl";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
-import { AdminSortableList, nextDisplayOrder } from "../components/AdminSortableList";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
+import { AdminSelectorMedia, nombreDeMedia } from "../components/AdminSelectorMedia";
+import { AdminSelectBuscable } from "../components/AdminSelectBuscable";
 import {
   AdminAlert,
   AdminBadge,
   AdminField,
   AdminIconButton,
   AdminInput,
+  AdminOpcionesAvanzadas,
   AdminPageHeader,
   AdminPagination,
+  AdminResumenErrores,
   AdminSearch,
   AdminSection,
   AdminSelect,
@@ -31,17 +38,17 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
 
-const IMAGE_ROLES = [
-  { value: "COVER", label: "Tapa (COVER)" },
-  { value: "BACK_COVER", label: "Contratapa (BACK_COVER)" },
-  { value: "GALLERY", label: "Galería" },
-  { value: "PAPAL_DELIVERY", label: "Entrega papal" },
+/* Fotos que no son tapa ni contratapa */
+const ROLES_FOTO = [
+  { value: "GALLERY", label: "Foto de adentro" },
+  { value: "PAPAL_DELIVERY", label: "Entrega al Papa" },
   { value: "OTHER", label: "Otra" },
 ];
 
-const CONTRIBUTOR_ROLES = [
+const ROLES_AUTOR = [
   { value: "AUTHOR", label: "Autor" },
   { value: "WRITER", label: "Escritor" },
   { value: "EDITOR", label: "Editor" },
@@ -53,17 +60,33 @@ const CONTRIBUTOR_ROLES = [
   { value: "COLLABORATOR", label: "Colaborador" },
 ];
 
-const emptyForm = {
+const ETIQUETAS = {
+  titulo: "Título",
+  isbn: "ISBN",
+  tapa: "Tapa",
+  contratapa: "Contratapa",
+  paginas: "Páginas",
+  edicion: "Edición",
+  editorial: "Editorial",
+  autores: "Autores",
+  personas: "Personas del libro",
+  fiestas: "Fiestas del libro",
+};
+
+const vacio = {
+  titulo: "",
+  subtitulo: "",
+  descripcion: "",
   isbn: "",
-  title: "",
-  subtitle: "",
-  description: "",
-  publisher: "",
-  pageCount: "",
-  publicationDate: "",
-  editionNumber: "",
+  editorial: "",
+  paginas: "",
+  edicion: "",
+  fecha: "",
   status: "DRAFT",
 };
+
+let contador = 0;
+const nuevaClave = (p) => `${p}-${Date.now()}-${(contador += 1)}`;
 
 function titleOf(book) {
   return book.translations?.find((t) => t.locale === "es")?.title || book.isbn || "Sin título";
@@ -75,7 +98,7 @@ function personLabel(person) {
     person.translations?.find((t) => t.locale === "es")?.displayName ||
     person.translations?.[0]?.displayName ||
     [person.firstName, person.lastName].filter(Boolean).join(" ") ||
-    person.id
+    "Sin nombre"
   );
 }
 
@@ -84,144 +107,149 @@ function celebrationLabel(item) {
   return (
     item.translations?.find((t) => t.locale === "es")?.name ||
     item.translations?.[0]?.name ||
-    item.id
+    "Sin nombre"
   );
 }
 
-function mediaLabel(m) {
-  return m?.originalFilename || m?.storageKey || m?.id || "—";
+const entero = (v) => (String(v ?? "").trim() ? Number(v) : null);
+const esEnteroPositivo = (v) => /^\d+$/.test(String(v).trim()) && Number(v) > 0;
+const textoONull = (v) => String(v || "").trim() || null;
+
+/** Siguiente número libre (1, 2, 3…) entre los ya usados. */
+function siguienteNumero(lista, campo) {
+  const usados = lista.map((x) => Number(x[campo])).filter((n) => n > 0);
+  return String(usados.length ? Math.max(...usados) + 1 : 1);
 }
 
-function emptyImage(order = 0) {
+/* Lo que viene del backend → estado del formulario */
+function desdeLibro(book) {
+  const tr = book.translations?.find((t) => t.locale === "es") || book.translations?.[0];
+  const images = book.images || [];
+  const tapa = images.find((i) => i.imageRole === "COVER");
+  const contratapa = images.find((i) => i.imageRole === "BACK_COVER");
   return {
-    _key: `img-${Date.now()}-${order}`,
-    mediaId: "",
-    imageRole: "GALLERY",
-    displayOrder: String(order),
-    open: true,
-  };
-}
-
-function emptyContributor(order = 0) {
-  return {
-    _key: `con-${Date.now()}-${order}`,
-    personId: "",
-    role: "AUTHOR",
-    displayOrder: String(order),
-    open: true,
-  };
-}
-
-function emptyCelebrationLink(order = 0) {
-  return {
-    _key: `cel-${Date.now()}-${order}`,
-    celebrationId: "",
-    mapNumber: "",
-    chapterNumber: "",
-    pageReference: "",
-    open: true,
-  };
-}
-
-function mapApiImage(img, index) {
-  return {
-    _key: img.id || `img-${index}`,
-    mediaId: img.mediaId || "",
-    imageRole: img.imageRole || "OTHER",
-    displayOrder: String(img.displayOrder ?? index),
-    open: false,
-  };
-}
-
-function mapApiContributor(c, index) {
-  return {
-    _key: c.id || `con-${index}`,
-    personId: c.personId || c.person?.id || "",
-    role: c.role || "AUTHOR",
-    displayOrder: String(c.displayOrder ?? index),
-    open: false,
-  };
-}
-
-function mapApiCelebration(link, index) {
-  return {
-    _key: link.id || `cel-${index}`,
-    celebrationId: link.celebrationId || link.celebration?.id || "",
-    mapNumber: link.mapNumber != null ? String(link.mapNumber) : "",
-    chapterNumber: link.chapterNumber != null ? String(link.chapterNumber) : "",
-    pageReference: link.pageReference || "",
-    open: false,
-  };
-}
-
-function imagesToPayload(images) {
-  return images
-    .filter((img) => img.mediaId)
-    .map((img, index) => ({
-      mediaId: img.mediaId,
-      imageRole: img.imageRole || "OTHER",
-      displayOrder: Number(img.displayOrder) || index,
-    }));
-}
-
-function contributorsToPayload(contributors) {
-  return contributors
-    .filter((c) => c.personId)
-    .map((c, index) => ({
-      personId: c.personId,
+    form: {
+      titulo: tr?.title || "",
+      subtitulo: tr?.subtitle || "",
+      descripcion: tr?.description || "",
+      isbn: book.isbn || "",
+      editorial: book.publisher || "",
+      paginas: book.pageCount != null ? String(book.pageCount) : "",
+      edicion: book.editionNumber != null ? String(book.editionNumber) : "",
+      fecha: book.publicationDate ? String(book.publicationDate).slice(0, 10) : "",
+      status: book.status || "DRAFT",
+    },
+    tapa: tapa?.mediaId || "",
+    contratapa: contratapa?.mediaId || "",
+    fotos: images
+      .filter((i) => i.imageRole !== "COVER" && i.imageRole !== "BACK_COVER")
+      .map((i) => ({ _key: i.id || nuevaClave("foto"), mediaId: i.mediaId, imageRole: i.imageRole, media: i.media })),
+    autores: (book.contributors || []).map((c) => ({
+      _key: c.id || nuevaClave("autor"),
+      personId: c.personId || c.person?.id || "",
       role: c.role || "AUTHOR",
-      displayOrder: Number(c.displayOrder) || index,
-    }));
-}
-
-function emptyPersonLink(order = 0) {
-  return {
-    _key: `peo-${Date.now()}-${order}`,
-    personId: "",
-    displayNumber: String(order + 1),
-    chapterNumber: "",
-    pageReference: "",
-    open: true,
+    })),
+    personas: (book.people || []).map((l) => ({
+      _key: `p-${l.personId}`,
+      personId: l.personId || l.person?.id || "",
+      displayNumber: l.displayNumber != null ? String(l.displayNumber) : "",
+      chapterNumber: l.chapterNumber != null ? String(l.chapterNumber) : "",
+      pageReference: l.pageReference || "",
+    })),
+    fiestas: (book.celebrations || []).map((l) => ({
+      _key: l.id || nuevaClave("fiesta"),
+      celebrationId: l.celebrationId || l.celebration?.id || "",
+      mapNumber: l.mapNumber != null ? String(l.mapNumber) : "",
+      chapterNumber: l.chapterNumber != null ? String(l.chapterNumber) : "",
+      pageReference: l.pageReference || "",
+    })),
   };
 }
 
-function mapApiPersonLink(link, index) {
-  return {
-    _key: link.id || `peo-${link.personId || index}`,
-    personId: link.personId || link.person?.id || "",
-    displayNumber: link.displayNumber != null ? String(link.displayNumber) : "",
-    chapterNumber: link.chapterNumber != null ? String(link.chapterNumber) : "",
-    pageReference: link.pageReference || "",
-    open: false,
-  };
+/**
+ * Fotos → `images` del backend. El orden se cuenta por rol (la base no deja dos con el mismo
+ * rol y orden) y se conservan los epígrafes que ya tenían (el PATCH los borra si no se mandan).
+ */
+function imagenesParaEnviar({ tapa, contratapa, fotos }, originales = []) {
+  const textos = new Map(
+    originales.map((i) => [`${i.mediaId}|${i.imageRole}`, i.translations]),
+  );
+  const porRol = {};
+  const filas = [
+    tapa ? { mediaId: tapa, imageRole: "COVER" } : null,
+    contratapa ? { mediaId: contratapa, imageRole: "BACK_COVER" } : null,
+    ...fotos.filter((f) => f.mediaId).map((f) => ({ mediaId: f.mediaId, imageRole: f.imageRole })),
+  ].filter(Boolean);
+  return filas.map((f) => {
+    const orden = porRol[f.imageRole] ?? 0;
+    porRol[f.imageRole] = orden + 1;
+    const tr = textos.get(`${f.mediaId}|${f.imageRole}`);
+    const fila = { ...f, displayOrder: orden };
+    if (tr?.length) {
+      fila.translations = tr.map((t) => ({
+        locale: t.locale,
+        caption: t.caption ?? null,
+        altText: t.altText ?? null,
+      }));
+    }
+    return fila;
+  });
 }
 
-function peopleToPayload(links) {
-  return links
-    .filter((l) => l.personId && String(l.displayNumber).trim())
-    .map((l) => ({
-      personId: l.personId,
-      displayNumber: Number(l.displayNumber),
-      chapterNumber: l.chapterNumber ? Number(l.chapterNumber) : null,
-      pageReference: (l.pageReference || "").trim() || null,
-    }));
+function autoresParaEnviar(autores) {
+  const porRol = {};
+  return autores
+    .filter((a) => a.personId)
+    .map((a) => {
+      const orden = porRol[a.role] ?? 0;
+      porRol[a.role] = orden + 1;
+      return { personId: a.personId, role: a.role, displayOrder: orden };
+    });
 }
 
-function celebrationsToPayload(links) {
-  return links
+function fiestasParaEnviar(fiestas) {
+  return fiestas
     .filter((l) => l.celebrationId)
     .map((l) => ({
       celebrationId: l.celebrationId,
-      mapNumber: l.mapNumber ? Number(l.mapNumber) : null,
-      chapterNumber: l.chapterNumber ? Number(l.chapterNumber) : null,
-      pageReference: l.pageReference.trim() || null,
+      mapNumber: entero(l.mapNumber),
+      chapterNumber: entero(l.chapterNumber),
+      pageReference: textoONull(l.pageReference),
     }));
 }
 
-function hasCoverRoles(images) {
-  const roles = new Set(images.filter((i) => i.mediaId).map((i) => i.imageRole));
-  return roles.has("COVER") && roles.has("BACK_COVER");
+function personaParaEnviar(l) {
+  return {
+    displayNumber: Number(l.displayNumber),
+    chapterNumber: entero(l.chapterNumber),
+    pageReference: textoONull(l.pageReference),
+  };
 }
+
+/** Campo del formulario para un error 400 del backend (path de Zod). */
+function campoDeRutaLibro(path) {
+  const [raiz] = path;
+  if (raiz === "isbn") return "isbn";
+  if (raiz === "translations") return "titulo";
+  if (raiz === "publisher") return "editorial";
+  if (raiz === "pageCount") return "paginas";
+  if (raiz === "editionNumber") return "edicion";
+  if (raiz === "publicationDate") return "fecha";
+  if (raiz === "images") return "tapa";
+  if (raiz === "contributors") return "autores";
+  if (raiz === "celebrations") return "fiestas";
+  if (raiz === "people") return "personas";
+  return null;
+}
+
+const CODIGOS_A_CAMPO = {
+  BOOK_COVERS_REQUIRED: "tapa",
+  BOOK_ASSOCIATIONS_DUPLICATED: "personas",
+  BOOK_DISPLAY_NUMBER_IN_USE: "personas",
+  BOOK_PERSON_EXISTS: "personas",
+  PERSON_NOT_FOUND: "personas",
+  SPANISH_TRANSLATION_REQUIRED: "titulo",
+};
 
 export function AdminBooksPage() {
   const dispatch = useDispatch();
@@ -233,21 +261,22 @@ export function AdminBooksPage() {
   const people = useSelector((state) => state.people.adminItems);
   const celebrations = useSelector((state) => state.celebrations.adminItems);
 
-  const [form, setForm] = useState(emptyForm);
-  const [images, setImages] = useState([]);
-  const [contributors, setContributors] = useState([]);
-  const [celebrationLinks, setCelebrationLinks] = useState([]);
-  const [peopleLinks, setPeopleLinks] = useState([]);
-  const [imagesDirty, setImagesDirty] = useState(false);
-  const [contributorsDirty, setContributorsDirty] = useState(false);
-  const [celebrationsDirty, setCelebrationsDirty] = useState(false);
-  const [peopleDirty, setPeopleDirty] = useState(false);
+  const [form, setForm] = useState(vacio);
+  const [tapa, setTapa] = useState("");
+  const [contratapa, setContratapa] = useState("");
+  const [fotos, setFotos] = useState([]);
+  const [autores, setAutores] = useState([]);
+  const [personas, setPersonas] = useState([]);
+  const [fiestas, setFiestas] = useState([]);
+  /* En una edición, cada lista se manda solo si se tocó (si no, el backend la deja como está) */
+  const [tocado, setTocado] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState("");
+  const [errores, setErrores] = useState({});
   const [saving, setSaving] = useState(false);
-  const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminBooks());
@@ -255,6 +284,8 @@ export function AdminBooksPage() {
     dispatch(fetchAdminPeople());
     dispatch(fetchAdminCelebrations());
   }, [dispatch]);
+
+  const editando = useMemo(() => items.find((b) => b.id === editingId) || null, [items, editingId]);
 
   const statusFiltered = useMemo(() => {
     if (!statusFilter) return items;
@@ -264,9 +295,7 @@ export function AdminBooksPage() {
   const filterFn = useCallback((list, q) => {
     if (!q) return list;
     return list.filter((item) =>
-      `${titleOf(item)} ${item.isbn || ""} ${item.publisher || ""} ${item.status}`
-        .toLowerCase()
-        .includes(q),
+      `${titleOf(item)} ${item.isbn || ""} ${item.publisher || ""}`.toLowerCase().includes(q),
     );
   }, []);
 
@@ -278,232 +307,256 @@ export function AdminBooksPage() {
     return { total: items.length, published, draft };
   }, [items]);
 
-  const nestedDirty =
-    imagesDirty || contributorsDirty || celebrationsDirty || peopleDirty;
+  const opcionesPersonas = useMemo(
+    () =>
+      people
+        .filter((p) => p.status !== "ARCHIVED")
+        .map((p) => ({ value: p.id, label: personLabel(p), detalle: p.status === "DRAFT" ? "borrador" : "" }))
+        .sort((a, b) => a.label.localeCompare(b.label, "es")),
+    [people],
+  );
+  const opcionesFiestas = useMemo(
+    () =>
+      celebrations
+        .filter((c) => c.status !== "ARCHIVED")
+        .map((c) => ({ value: c.id, label: celebrationLabel(c), detalle: c.status === "DRAFT" ? "borrador" : "" }))
+        .sort((a, b) => a.label.localeCompare(b.label, "es")),
+    [celebrations],
+  );
 
-  function resetNested() {
-    setImages([]);
-    setContributors([]);
-    setCelebrationLinks([]);
-    setPeopleLinks([]);
-    setImagesDirty(false);
-    setContributorsDirty(false);
-    setCelebrationsDirty(false);
-    setPeopleDirty(false);
+  const dirty = Boolean(tocado.algo);
+
+  function marcar(lista, campos = []) {
+    setTocado((t) => ({ ...t, algo: true, ...(lista ? { [lista]: true } : {}) }));
+    if (campos.length) {
+      setErrores((prev) => {
+        if (!campos.some((c) => prev[c])) return prev;
+        const next = { ...prev };
+        for (const c of campos) next[c] = null;
+        return next;
+      });
+    }
+  }
+
+  function setField(key, value) {
+    marcar(null, [key]);
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function cargar(estado) {
+    setForm(estado.form);
+    setTapa(estado.tapa);
+    setContratapa(estado.contratapa);
+    setFotos(estado.fotos);
+    setAutores(estado.autores);
+    setPersonas(estado.personas);
+    setFiestas(estado.fiestas);
+    setTocado({});
+    setErrores({});
+    setError("");
   }
 
   function openCreate() {
     setEditingId(null);
-    setForm(emptyForm);
-    resetNested();
-    setError("");
-    setLoadingDetail(false);
+    cargar({ form: vacio, tapa: "", contratapa: "", fotos: [], autores: [], personas: [], fiestas: [] });
     setModalOpen(true);
   }
 
-  async function openEdit(item) {
-    setError("");
-    setLoadingDetail(true);
-    setModalOpen(true);
+  function openEdit(item) {
+    /* No hay GET /admin/books/:id: el listado ya trae todo (fotos, autores, personas y fiestas) */
     setEditingId(item.id);
-    try {
-      const detail = await booksService.adminGet(item.id);
-      applyBookDetail(detail);
-    } catch {
-      applyBookDetail(item);
-    } finally {
-      setLoadingDetail(false);
-    }
-  }
-
-  function applyBookDetail(item) {
-    const tr = item.translations?.find((t) => t.locale === "es") || item.translations?.[0];
-    setForm({
-      isbn: item.isbn || "",
-      title: tr?.title || "",
-      subtitle: tr?.subtitle || "",
-      description: tr?.description || "",
-      publisher: item.publisher || "",
-      pageCount: item.pageCount != null ? String(item.pageCount) : "",
-      publicationDate: item.publicationDate ? String(item.publicationDate).slice(0, 10) : "",
-      editionNumber: item.editionNumber != null ? String(item.editionNumber) : "",
-      status: item.status || "DRAFT",
-    });
-    setImages((item.images || []).map(mapApiImage));
-    setContributors((item.contributors || []).map(mapApiContributor));
-    setCelebrationLinks((item.celebrations || []).map(mapApiCelebration));
-    setPeopleLinks((item.people || item.bookPeople || []).map(mapApiPersonLink));
-    setImagesDirty(false);
-    setContributorsDirty(false);
-    setCelebrationsDirty(false);
-    setPeopleDirty(false);
+    cargar(desdeLibro(item));
+    setModalOpen(true);
   }
 
   function closeModal() {
     setModalOpen(false);
     setEditingId(null);
-    setForm(emptyForm);
-    resetNested();
-    setError("");
+    setTocado({});
   }
 
-  function updateImage(key, patch) {
-    setImagesDirty(true);
-    setImages((list) => list.map((img) => (img._key === key ? { ...img, ...patch } : img)));
+  /* —— listas —— */
+  function cambiarFila(setLista, lista, key, patch, campos = []) {
+    marcar(lista, campos);
+    setLista((l) => l.map((x) => (x._key === key ? { ...x, ...patch } : x)));
+  }
+  function quitarFila(setLista, lista, key) {
+    marcar(lista, [lista]);
+    setLista((l) => l.filter((x) => x._key !== key));
   }
 
-  function removeImage(key) {
-    setImagesDirty(true);
-    setImages((list) => list.filter((img) => img._key !== key));
+  function validar() {
+    const e = {};
+    if (!form.titulo.trim()) e.titulo = MSJ_FALTA;
+    else if (form.titulo.trim().length > 250) e.titulo = "Puede tener hasta 250 caracteres.";
+    if (form.subtitulo.trim().length > 300) e.subtitulo = "Puede tener hasta 300 caracteres.";
+    const isbn = form.isbn.trim();
+    if (!isbn) e.isbn = MSJ_FALTA;
+    else if (isbn.length < 10 || isbn.length > 20)
+      e.isbn = "El ISBN tiene 10 o 13 números (con guiones, hasta 20 caracteres).";
+    if (form.paginas && !esEnteroPositivo(form.paginas)) e.paginas = "Tiene que ser un número entero.";
+    if (form.edicion && !esEnteroPositivo(form.edicion)) e.edicion = "Tiene que ser un número entero (1, 2, 3…).";
+    if (form.editorial.trim().length > 200) e.editorial = "Puede tener hasta 200 caracteres.";
+    if (form.status === "PUBLISHED") {
+      if (!tapa) e.tapa = "Para publicar el libro hace falta la foto de la tapa.";
+      if (!contratapa) e.contratapa = "Para publicar el libro hace falta la foto de la contratapa.";
+    }
+    if (tapa && tapa === contratapa) e.contratapa = "Elegiste la misma foto que la tapa.";
+
+    const vistosAutor = new Set();
+    for (const a of autores) {
+      if (!a.personId) e.autores = "Elegí la persona en cada fila, o quitá la fila vacía.";
+      else if (vistosAutor.has(`${a.personId}|${a.role}`))
+        e.autores = `${personLabel(people.find((p) => p.id === a.personId))} está dos veces como ${ROLES_AUTOR.find((r) => r.value === a.role)?.label.toLowerCase()}.`;
+      vistosAutor.add(`${a.personId}|${a.role}`);
+    }
+
+    const vistasPersonas = new Set();
+    const numeros = new Set();
+    for (const l of personas) {
+      if (!l.personId) e.personas = "Elegí la persona en cada fila, o quitá la fila vacía.";
+      else if (vistasPersonas.has(l.personId)) e.personas = `${personLabel(people.find((p) => p.id === l.personId))} está dos veces.`;
+      else if (!esEnteroPositivo(l.displayNumber)) e.personas = "Cada persona necesita su número en el libro (1, 2, 3…).";
+      else if (numeros.has(Number(l.displayNumber))) e.personas = `El número ${l.displayNumber} está repetido.`;
+      else if (l.chapterNumber && !esEnteroPositivo(l.chapterNumber)) e.personas = "El capítulo tiene que ser un número.";
+      else if (l.pageReference.length > 100) e.personas = "Las páginas pueden tener hasta 100 caracteres.";
+      vistasPersonas.add(l.personId);
+      numeros.add(Number(l.displayNumber));
+    }
+
+    const vistasFiestas = new Set();
+    const mapas = new Set();
+    for (const l of fiestas) {
+      if (!l.celebrationId) e.fiestas = "Elegí la fiesta en cada fila, o quitá la fila vacía.";
+      else if (vistasFiestas.has(l.celebrationId)) e.fiestas = `${celebrationLabel(celebrations.find((c) => c.id === l.celebrationId))} está dos veces.`;
+      else if (l.mapNumber && !esEnteroPositivo(l.mapNumber)) e.fiestas = "El número en el mapa tiene que ser un número entero.";
+      else if (l.mapNumber && mapas.has(Number(l.mapNumber))) e.fiestas = `El número ${l.mapNumber} del mapa está repetido.`;
+      else if (l.chapterNumber && !esEnteroPositivo(l.chapterNumber)) e.fiestas = "El capítulo tiene que ser un número.";
+      else if (l.pageReference.length > 100) e.fiestas = "Las páginas pueden tener hasta 100 caracteres.";
+      vistasFiestas.add(l.celebrationId);
+      if (l.mapNumber) mapas.add(Number(l.mapNumber));
+    }
+    return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
   }
 
-  function addImage() {
-    setImagesDirty(true);
-    setImages((list) => [...list, emptyImage(nextDisplayOrder(list))]);
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
   }
 
-  function onReorderImages(_ids, reordered) {
-    setImagesDirty(true);
-    setImages(
-      reordered.map((img, index) => ({
-        ...img,
-        displayOrder: String(index),
-      })),
-    );
-  }
-
-  function updateContributor(key, patch) {
-    setContributorsDirty(true);
-    setContributors((list) => list.map((c) => (c._key === key ? { ...c, ...patch } : c)));
-  }
-
-  function removeContributor(key) {
-    setContributorsDirty(true);
-    setContributors((list) => list.filter((c) => c._key !== key));
-  }
-
-  function addContributor() {
-    setContributorsDirty(true);
-    setContributors((list) => [...list, emptyContributor(nextDisplayOrder(list))]);
-  }
-
-  function onReorderContributors(_ids, reordered) {
-    setContributorsDirty(true);
-    setContributors(
-      reordered.map((c, index) => ({
-        ...c,
-        displayOrder: String(index),
-      })),
-    );
-  }
-
-  function updatePersonLink(key, patch) {
-    setPeopleDirty(true);
-    setPeopleLinks((list) => list.map((l) => (l._key === key ? { ...l, ...patch } : l)));
-  }
-
-  function removePersonLink(key) {
-    setPeopleDirty(true);
-    setPeopleLinks((list) => list.filter((l) => l._key !== key));
-  }
-
-  function addPersonLink() {
-    setPeopleDirty(true);
-    setPeopleLinks((list) => [...list, emptyPersonLink(list.length)]);
-  }
-
-  function updateCelebrationLink(key, patch) {
-    setCelebrationsDirty(true);
-    setCelebrationLinks((list) => list.map((l) => (l._key === key ? { ...l, ...patch } : l)));
-  }
-
-  function removeCelebrationLink(key) {
-    setCelebrationsDirty(true);
-    setCelebrationLinks((list) => list.filter((l) => l._key !== key));
-  }
-
-  function addCelebrationLink() {
-    setCelebrationsDirty(true);
-    setCelebrationLinks((list) => [...list, emptyCelebrationLink(list.length)]);
+  /**
+   * Las personas del libro tienen rutas propias (el PATCH del libro las ignora).
+   * Quita, cambia y agrega en ese orden; los cambios de número pasan por un número
+   * provisorio para no chocar si dos personas se intercambian el número.
+   */
+  async function sincronizarPersonas(bookId, originales) {
+    const antes = new Map((originales || []).map((l) => [l.personId, l]));
+    const ahora = new Map(personas.map((l) => [l.personId, l]));
+    const quitar = [...antes.keys()].filter((id) => !ahora.has(id));
+    const agregar = personas.filter((l) => !antes.has(l.personId));
+    const cambiar = personas.filter((l) => {
+      const o = antes.get(l.personId);
+      if (!o) return false;
+      const n = personaParaEnviar(l);
+      return (
+        n.displayNumber !== o.displayNumber ||
+        (n.chapterNumber ?? null) !== (o.chapterNumber ?? null) ||
+        (n.pageReference ?? null) !== (o.pageReference ?? null)
+      );
+    });
+    for (const personId of quitar) await booksService.removePerson(bookId, personId);
+    const cambiaNumero = cambiar.filter((l) => Number(l.displayNumber) !== antes.get(l.personId).displayNumber);
+    if (cambiaNumero.length > 1) {
+      let i = 0;
+      for (const l of cambiaNumero) {
+        await booksService.updatePerson(bookId, l.personId, { displayNumber: 100000 + i });
+        i += 1;
+      }
+    }
+    for (const l of cambiar) await booksService.updatePerson(bookId, l.personId, personaParaEnviar(l));
+    for (const l of agregar) await booksService.addPerson(bookId, { personId: l.personId, ...personaParaEnviar(l) });
   }
 
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
-
-    let status = form.status;
-    const imagesPayload = imagesToPayload(images);
-
-    if (status === "PUBLISHED" && !hasCoverRoles(images)) {
-      // En update sin tocar imágenes, comprobar también las del ítem listado
-      const existingRoles = new Set(
-        (editingId && !imagesDirty
-          ? items.find((b) => b.id === editingId)?.images || []
-          : imagesPayload
-        ).map((i) => i.imageRole),
-      );
-      const okCovers = existingRoles.has("COVER") && existingRoles.has("BACK_COVER");
-      if (!okCovers) {
-        const saveAsDraft = await confirm.ask({
-          title: "Faltan tapa y contratapa",
-          message:
-            "Para publicar un libro se requieren imágenes con rol COVER y BACK_COVER. ¿Guardar como borrador (DRAFT)?",
-          confirmLabel: "Guardar como borrador",
-        });
-        if (!saveAsDraft) {
-          setError(
-            "No se puede publicar sin tapa (COVER) y contratapa (BACK_COVER). Agregá ambas imágenes o guardá como borrador.",
-          );
-          return;
-        }
-        status = "DRAFT";
-        setForm((f) => ({ ...f, status: "DRAFT" }));
-      }
+    const encontrados = validar();
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
+      return;
     }
-
+    setErrores({});
     setSaving(true);
+
     const body = {
       isbn: form.isbn.trim(),
-      publisher: form.publisher.trim() || null,
-      pageCount: form.pageCount ? Number(form.pageCount) : null,
-      publicationDate: form.publicationDate || null,
-      editionNumber: form.editionNumber ? Number(form.editionNumber) : null,
-      status,
-      translations: [
-        {
-          locale: "es",
-          title: form.title.trim(),
-          subtitle: form.subtitle.trim() || null,
-          description: form.description.trim() || null,
-        },
-      ],
+      publisher: textoONull(form.editorial),
+      pageCount: entero(form.paginas),
+      publicationDate: form.fecha || null,
+      editionNumber: entero(form.edicion),
+      status: form.status,
+      translations: conOtrosIdiomas(
+        [
+          {
+            locale: "es",
+            title: form.titulo.trim(),
+            subtitle: textoONull(form.subtitulo),
+            description: textoONull(form.descripcion),
+          },
+        ],
+        editando?.translations,
+        ["title", "subtitle", "description"],
+      ),
     };
-
+    const imagenes = imagenesParaEnviar({ tapa, contratapa, fotos }, editando?.images);
     if (!editingId) {
-      body.images = imagesPayload;
-      body.contributors = contributorsToPayload(contributors);
-      body.celebrations = celebrationsToPayload(celebrationLinks);
-      body.people = peopleToPayload(peopleLinks);
+      body.images = imagenes;
+      body.contributors = autoresParaEnviar(autores);
+      body.celebrations = fiestasParaEnviar(fiestas);
+      body.people = personas.map((l) => ({ personId: l.personId, ...personaParaEnviar(l) }));
     } else {
-      if (imagesDirty) body.images = imagesPayload;
-      if (contributorsDirty) body.contributors = contributorsToPayload(contributors);
-      if (celebrationsDirty) body.celebrations = celebrationsToPayload(celebrationLinks);
-      if (peopleDirty) body.people = peopleToPayload(peopleLinks);
+      if (tocado.imagenes) body.images = imagenes;
+      if (tocado.autores) body.contributors = autoresParaEnviar(autores);
+      if (tocado.fiestas) body.celebrations = fiestasParaEnviar(fiestas);
     }
 
     const action = editingId
       ? await dispatch(updateBook({ id: editingId, body }))
       : await dispatch(createBook(body));
-    setSaving(false);
 
     if (action.meta.requestStatus === "rejected") {
-      setError(action.payload?.message || "No se pudo guardar el libro");
+      setSaving(false);
+      const err = action.payload;
+      if (err?.code === "UNIQUE_CONSTRAINT") {
+        mostrarErrores({ isbn: "Ya hay otro libro con ese ISBN." });
+        return;
+      }
+      const { errores: delServidor, general } = erroresDeApi(err, campoDeRutaLibro, {
+        campoSlug: null,
+        codigos: CODIGOS_A_CAMPO,
+      });
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
 
+    if (editingId && tocado.personas) {
+      try {
+        await sincronizarPersonas(editingId, editando?.people);
+      } catch (err) {
+        setSaving(false);
+        dispatch(fetchAdminBooks());
+        setError(
+          `El libro se guardó, pero no se pudieron guardar las personas del libro: ${err?.message || "probá de nuevo."}`,
+        );
+        return;
+      }
+    }
+
+    setSaving(false);
     toast.push({
       type: "success",
-      message: editingId ? "Libro actualizado." : "Libro creado.",
+      message: editingId ? "Libro guardado." : "Libro creado.",
     });
     dispatch(fetchAdminBooks());
     closeModal();
@@ -512,7 +565,7 @@ export function AdminBooksPage() {
   async function onArchive(item) {
     const ok = await confirm.ask({
       title: "Archivar libro",
-      message: `¿Archivar «${titleOf(item)}»? Dejará de aparecer como publicado.`,
+      message: `¿Archivar «${titleOf(item)}»? Deja de verse en el sitio. No se borra: lo encontrás eligiendo «Archivados» en el filtro y lo recuperás cambiando su estado.`,
       confirmLabel: "Archivar",
     });
     if (!ok) return;
@@ -520,10 +573,7 @@ export function AdminBooksPage() {
     const previousStatus = item.status || "DRAFT";
     const action = await dispatch(archiveBook(item.id));
     if (action.meta.requestStatus === "rejected") {
-      toast.push({
-        type: "error",
-        message: action.payload?.message || "No se pudo archivar",
-      });
+      toast.push({ type: "error", message: action.payload?.message || "No se pudo archivar" });
       return;
     }
     if (editingId === item.id) closeModal();
@@ -537,62 +587,50 @@ export function AdminBooksPage() {
     });
   }
 
-  const peopleById = useMemo(() => {
-    const map = new Map();
-    for (const p of people) map.set(p.id, p);
-    return map;
-  }, [people]);
-
-  const celebrationsById = useMemo(() => {
-    const map = new Map();
-    for (const c of celebrations) map.set(c.id, c);
-    return map;
-  }, [celebrations]);
-
-  const mediaById = useMemo(() => {
-    const map = new Map();
-    for (const m of media) map.set(m.id, m);
-    return map;
-  }, [media]);
-
   const columns = [
     {
       key: "title",
       label: "Libro",
-      render: (row) => (
-        <div>
-          <p className="font-medium text-[var(--admin-text)]">{titleOf(row)}</p>
-          <p className="text-xs text-[var(--admin-text-muted)]">
-            ISBN {row.isbn}
-            {row.publisher ? ` · ${row.publisher}` : ""}
-          </p>
-        </div>
-      ),
+      render: (row) => {
+        const tapaRow = row.images?.find((i) => i.imageRole === "COVER");
+        const src = mediaUrl(tapaRow);
+        return (
+          <div className="flex items-center gap-3">
+            {src ? (
+              <img src={src} alt="" className="h-12 w-9 shrink-0 object-cover" style={{ borderRadius: 2 }} />
+            ) : (
+              <span className="h-12 w-9 shrink-0 bg-[var(--admin-bg)]" style={{ borderRadius: 2 }} />
+            )}
+            <div>
+              <p className="font-medium text-[var(--admin-text)]">{titleOf(row)}</p>
+              <p className="text-xs text-[var(--admin-text-muted)]">
+                ISBN {row.isbn}
+                {row.publisher ? ` · ${row.publisher}` : ""}
+              </p>
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: "nested",
-      label: "Relaciones",
+      label: "Contenido",
       render: (row) => (
         <span className="text-xs text-[var(--admin-text-muted)]">
-          {(row.images?.length ?? 0)} img · {(row.contributors?.length ?? 0)} contrib. ·{" "}
-          {(row.celebrations?.length ?? 0)} fiestas
+          {row.people?.length ?? 0} personas · {row.celebrations?.length ?? 0} fiestas
         </span>
       ),
     },
-    {
-      key: "status",
-      label: "Estado",
-      render: (row) => <AdminBadge status={row.status} />,
-    },
+    { key: "status", label: "Estado", render: (row) => <AdminBadge status={row.status} /> },
     {
       key: "actions",
       label: "",
       render: (row) => (
         <div className="flex justify-end gap-1 whitespace-nowrap">
-          <AdminIconButton label="Editar" onClick={() => openEdit(row)}>
+          <AdminIconButton label={`Editar ${titleOf(row)}`} onClick={() => openEdit(row)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label="Archivar" danger onClick={() => onArchive(row)}>
+          <AdminIconButton label={`Archivar ${titleOf(row)}`} danger onClick={() => onArchive(row)}>
             ⌫
           </AdminIconButton>
         </div>
@@ -600,13 +638,16 @@ export function AdminBooksPage() {
     },
   ];
 
+  const usadas = [tapa, contratapa, ...fotos.map((f) => f.mediaId)].filter(Boolean);
+  const altLibro = form.titulo.trim() ? `Libro «${form.titulo.trim()}»` : undefined;
+
   return (
-      <div>
+    <div>
       {confirm.dialog}
 
       <AdminPageHeader
         title="Libros"
-        subtitle="Ficha editorial con imágenes, colaboradores y vínculos a fiestas. PATCH solo envía nested si se editaron."
+        subtitle="El libro con su tapa, sus autores y las personas y fiestas que aparecen en él."
         actions={
           <AdminButton tamano="sm" onClick={openCreate}>
             + Nuevo libro
@@ -615,18 +656,14 @@ export function AdminBooksPage() {
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <AdminStatCard label="Total libros" value={stats.total} hint="En el panel admin" />
-        <AdminStatCard label="Publicados" value={stats.published} hint="Visibles en el sitio" />
-        <AdminStatCard label="Borradores" value={stats.draft} hint="DRAFT" />
+        <AdminStatCard label="Libros" value={stats.total} />
+        <AdminStatCard label="Publicados" value={stats.published} hint="Se ven en el sitio" />
+        <AdminStatCard label="Borradores" value={stats.draft} hint="Solo se ven acá" />
       </div>
 
       <AdminToolbar
         search={
-          <AdminSearch
-            value={pager.query}
-            onChange={pager.setQuery}
-            placeholder="Buscar por título, ISBN, editorial…"
-          />
+          <AdminSearch value={pager.query} onChange={pager.setQuery} placeholder="Buscar por título, ISBN o editorial…" />
         }
       >
         <AdminSelect
@@ -638,19 +675,19 @@ export function AdminBooksPage() {
           aria-label="Filtrar por estado"
         >
           <option value="">Todos</option>
-          <option value="PUBLISHED">Publicado</option>
-          <option value="DRAFT">Borrador</option>
-          <option value="ARCHIVED">Archivado</option>
+          <option value="PUBLISHED">Publicados</option>
+          <option value="DRAFT">Borradores</option>
+          <option value="ARCHIVED">Archivados</option>
         </AdminSelect>
       </AdminToolbar>
 
       <AdminTable
         columns={columns}
         rows={pager.pageItems}
-        empty="Todavía no hay libros."
+        empty="Todavía no hay libros cargados."
         emptyAction={
           <AdminButton tamano="sm" onClick={openCreate}>
-            Creá el primero
+            + Nuevo libro
           </AdminButton>
         }
       />
@@ -667,554 +704,289 @@ export function AdminBooksPage() {
         open={modalOpen}
         onClose={closeModal}
         size="xl"
-        dirty={nestedDirty}
+        dirty={dirty}
         title={editingId ? "Editar libro" : "Nuevo libro"}
-        subtitle="Ficha + imágenes, colaboradores y fiestas vinculadas"
         footer={
           <AdminModalActions
             formId="book-form"
             onCancel={closeModal}
-            saving={saving || loadingDetail}
-            submitLabel="Guardar"
-            dirty={nestedDirty}
+            saving={saving}
+            submitLabel={editingId ? "Guardar cambios" : "Crear libro"}
+            dirty={dirty}
           />
         }
       >
-        {loadingDetail ? (
-          <p className="py-8 text-sm text-[var(--admin-text-muted)]">Cargando libro…</p>
-        ) : (
-        <form id="book-form" onSubmit={onSubmit}>
+        <form id="book-form" ref={formRef} onSubmit={onSubmit} noValidate>
+          <AdminResumenErrores errores={errores} etiquetas={ETIQUETAS} />
+
+          <AdminSection title="Lo básico">
+            <AdminField label="Título" required span={2} campo="titulo" error={errores.titulo} max={250} largo={form.titulo.length}>
+              <AdminInput value={form.titulo} onChange={(e) => setField("titulo", e.target.value)} />
+            </AdminField>
+            <AdminField label="Subtítulo" span={2} campo="subtitulo" error={errores.subtitulo}>
+              <AdminInput value={form.subtitulo} onChange={(e) => setField("subtitulo", e.target.value)} />
+            </AdminField>
+            <AdminField
+              label="ISBN"
+              required
+              campo="isbn"
+              error={errores.isbn}
+              hint="Está en la contratapa, arriba del código de barras. Puede llevar guiones."
+            >
+              <AdminInput value={form.isbn} inputMode="numeric" onChange={(e) => setField("isbn", e.target.value)} placeholder="978-987-…" />
+            </AdminField>
+            <AdminField label="Editorial" campo="editorial" error={errores.editorial}>
+              <AdminInput value={form.editorial} onChange={(e) => setField("editorial", e.target.value)} />
+            </AdminField>
+            <AdminField label="Descripción" span={2} hint="Opcional. De qué trata el libro.">
+              <AdminTextarea rows={4} value={form.descripcion} onChange={(e) => setField("descripcion", e.target.value)} />
+            </AdminField>
+            <AdminEstadoPublicacion
+              valor={form.status}
+              onChange={(v) => setField("status", v)}
+              textos={{ PUBLISHED: "Se ve en el sitio. Necesita la tapa y la contratapa." }}
+            />
+          </AdminSection>
+
+          <AdminSection title="Tapa y fotos" description="Elegí las fotos de la biblioteca o subí nuevas.">
+            <AdminSelectorMedia
+              campo="tapa"
+              label="Tapa"
+              span={1}
+              required={form.status === "PUBLISHED"}
+              media={media}
+              valor={tapa}
+              excluir={usadas.filter((id) => id !== tapa)}
+              altSugerido={altLibro ? `Tapa del ${altLibro}` : undefined}
+              error={errores.tapa}
+              onChange={(id) => {
+                marcar("imagenes", ["tapa"]);
+                setTapa(id || "");
+              }}
+            />
+            <AdminSelectorMedia
+              campo="contratapa"
+              label="Contratapa"
+              span={1}
+              required={form.status === "PUBLISHED"}
+              media={media}
+              valor={contratapa}
+              excluir={usadas.filter((id) => id !== contratapa)}
+              altSugerido={altLibro ? `Contratapa del ${altLibro}` : undefined}
+              error={errores.contratapa}
+              onChange={(id) => {
+                marcar("imagenes", ["contratapa", "tapa"]);
+                setContratapa(id || "");
+              }}
+            />
+            <div className="sm:col-span-2">
+              <p className="mb-2 text-xs font-medium text-[var(--admin-text)]">Otras fotos</p>
+              {fotos.length ? (
+                <ul className="mb-3 flex flex-col gap-2">
+                  {fotos.map((f) => {
+                    const m = media.find((x) => x.id === f.mediaId) || f.media;
+                    const src = mediaUrl(m);
+                    return (
+                      <li key={f._key} className="flex flex-wrap items-center gap-3 border border-[var(--admin-border)] p-2" style={{ borderRadius: "var(--radius-sm)" }}>
+                        {src ? <img src={src} alt="" className="h-14 w-14 object-cover" style={{ borderRadius: 2 }} /> : null}
+                        <span className="min-w-0 flex-1 truncate text-sm text-[var(--admin-text)]">{m ? nombreDeMedia(m) : "Foto"}</span>
+                        <AdminSelect
+                          aria-label={`Qué muestra ${m ? nombreDeMedia(m) : "la foto"}`}
+                          className="!w-auto"
+                          value={f.imageRole}
+                          onChange={(e) => cambiarFila(setFotos, "imagenes", f._key, { imageRole: e.target.value })}
+                        >
+                          {ROLES_FOTO.map((r) => (
+                            <option key={r.value} value={r.value}>
+                              {r.label}
+                            </option>
+                          ))}
+                        </AdminSelect>
+                        <AdminButton variante="ghost" tamano="sm" type="button" onClick={() => quitarFila(setFotos, "imagenes", f._key)}>
+                          Quitar
+                        </AdminButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+              <AdminSelectorMedia
+                boton="+ Agregar foto"
+                media={media}
+                excluir={usadas}
+                altSugerido={altLibro}
+                onChange={(id) => {
+                  if (!id) return;
+                  marcar("imagenes");
+                  setFotos((l) => [...l, { _key: nuevaClave("foto"), mediaId: id, imageRole: "GALLERY" }]);
+                }}
+              />
+            </div>
+          </AdminSection>
+
+          <AdminSection title="Autores y colaboradores">
+            <div className="sm:col-span-2" data-campo="autores">
+              {errores.autores ? <p className="mb-2 text-[11px] font-medium text-[var(--admin-danger)]">{errores.autores}</p> : null}
+              {autores.map((a) => (
+                <div key={a._key} className="mb-2 grid gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+                  <AdminField label="Persona">
+                    <AdminSelectBuscable
+                      opciones={opcionesPersonas}
+                      valor={a.personId}
+                      placeholder="Escribí un nombre…"
+                      vacio="No está cargada. Cargala primero en Personas."
+                      onChange={(id) => cambiarFila(setAutores, "autores", a._key, { personId: id }, ["autores"])}
+                    />
+                  </AdminField>
+                  <AdminField label="Qué hizo">
+                    <AdminSelect value={a.role} onChange={(e) => cambiarFila(setAutores, "autores", a._key, { role: e.target.value }, ["autores"])}>
+                      {ROLES_AUTOR.map((r) => (
+                        <option key={r.value} value={r.value}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </AdminSelect>
+                  </AdminField>
+                  <AdminButton variante="ghost" tamano="sm" type="button" onClick={() => quitarFila(setAutores, "autores", a._key)}>
+                    Quitar
+                  </AdminButton>
+                </div>
+              ))}
+              <AdminButton
+                variante="secondary"
+                tamano="sm"
+                type="button"
+                onClick={() => {
+                  marcar("autores");
+                  setAutores((l) => [...l, { _key: nuevaClave("autor"), personId: "", role: l.length ? "COLLABORATOR" : "AUTHOR" }]);
+                }}
+              >
+                + Agregar autor o colaborador
+              </AdminButton>
+            </div>
+          </AdminSection>
+
+          <AdminSection
+            title="Personas del libro"
+            description="Santos, beatos y testigos que aparecen en el libro, con su número."
+          >
+            <div className="sm:col-span-2" data-campo="personas">
+              {errores.personas ? <p className="mb-2 text-[11px] font-medium text-[var(--admin-danger)]">{errores.personas}</p> : null}
+              {personas.map((l) => (
+                <div key={l._key} className="mb-3 grid gap-2 border-b border-[var(--admin-border)] pb-3 sm:grid-cols-[1fr_6rem_6rem_8rem_auto] sm:items-end">
+                  <AdminField label="Persona">
+                    <AdminSelectBuscable
+                      opciones={opcionesPersonas}
+                      valor={l.personId}
+                      placeholder="Escribí un nombre…"
+                      vacio="No está cargada. Cargala primero en Personas."
+                      onChange={(id) => cambiarFila(setPersonas, "personas", l._key, { personId: id }, ["personas"])}
+                    />
+                  </AdminField>
+                  <AdminField label="Número">
+                    <AdminInput inputMode="numeric" value={l.displayNumber} onChange={(e) => cambiarFila(setPersonas, "personas", l._key, { displayNumber: e.target.value }, ["personas"])} />
+                  </AdminField>
+                  <AdminField label="Capítulo">
+                    <AdminInput inputMode="numeric" value={l.chapterNumber} onChange={(e) => cambiarFila(setPersonas, "personas", l._key, { chapterNumber: e.target.value }, ["personas"])} />
+                  </AdminField>
+                  <AdminField label="Páginas">
+                    <AdminInput value={l.pageReference} placeholder="ej.: 42-45" onChange={(e) => cambiarFila(setPersonas, "personas", l._key, { pageReference: e.target.value }, ["personas"])} />
+                  </AdminField>
+                  <AdminButton variante="ghost" tamano="sm" type="button" onClick={() => quitarFila(setPersonas, "personas", l._key)}>
+                    Quitar
+                  </AdminButton>
+                </div>
+              ))}
+              {!personas.length ? (
+                <p className="mb-2 text-sm text-[var(--admin-text-muted)]">Todavía no hay personas en este libro.</p>
+              ) : null}
+              <AdminButton
+                variante="secondary"
+                tamano="sm"
+                type="button"
+                onClick={() => {
+                  marcar("personas");
+                  setPersonas((l) => [
+                    ...l,
+                    { _key: nuevaClave("persona"), personId: "", displayNumber: siguienteNumero(l, "displayNumber"), chapterNumber: "", pageReference: "" },
+                  ]);
+                }}
+              >
+                + Agregar persona
+              </AdminButton>
+            </div>
+          </AdminSection>
+
+          <AdminSection title="Fiestas del libro" description="Las fiestas que aparecen en el libro y su número en el mapa.">
+            <div className="sm:col-span-2" data-campo="fiestas">
+              {errores.fiestas ? <p className="mb-2 text-[11px] font-medium text-[var(--admin-danger)]">{errores.fiestas}</p> : null}
+              {fiestas.map((l) => (
+                <div key={l._key} className="mb-3 grid gap-2 border-b border-[var(--admin-border)] pb-3 sm:grid-cols-[1fr_6rem_6rem_8rem_auto] sm:items-end">
+                  <AdminField label="Fiesta">
+                    <AdminSelectBuscable
+                      opciones={opcionesFiestas}
+                      valor={l.celebrationId}
+                      placeholder="Escribí el nombre…"
+                      vacio="No está cargada. Cargala primero en Fiestas."
+                      onChange={(id) => cambiarFila(setFiestas, "fiestas", l._key, { celebrationId: id }, ["fiestas"])}
+                    />
+                  </AdminField>
+                  <AdminField label="Nº en el mapa">
+                    <AdminInput inputMode="numeric" value={l.mapNumber} onChange={(e) => cambiarFila(setFiestas, "fiestas", l._key, { mapNumber: e.target.value }, ["fiestas"])} />
+                  </AdminField>
+                  <AdminField label="Capítulo">
+                    <AdminInput inputMode="numeric" value={l.chapterNumber} onChange={(e) => cambiarFila(setFiestas, "fiestas", l._key, { chapterNumber: e.target.value }, ["fiestas"])} />
+                  </AdminField>
+                  <AdminField label="Páginas">
+                    <AdminInput value={l.pageReference} placeholder="ej.: 42-45" onChange={(e) => cambiarFila(setFiestas, "fiestas", l._key, { pageReference: e.target.value }, ["fiestas"])} />
+                  </AdminField>
+                  <AdminButton variante="ghost" tamano="sm" type="button" onClick={() => quitarFila(setFiestas, "fiestas", l._key)}>
+                    Quitar
+                  </AdminButton>
+                </div>
+              ))}
+              {!fiestas.length ? (
+                <p className="mb-2 text-sm text-[var(--admin-text-muted)]">Todavía no hay fiestas en este libro.</p>
+              ) : null}
+              <AdminButton
+                variante="secondary"
+                tamano="sm"
+                type="button"
+                onClick={() => {
+                  marcar("fiestas");
+                  setFiestas((l) => [
+                    ...l,
+                    { _key: nuevaClave("fiesta"), celebrationId: "", mapNumber: siguienteNumero(l, "mapNumber"), chapterNumber: "", pageReference: "" },
+                  ]);
+                }}
+              >
+                + Agregar fiesta
+              </AdminButton>
+            </div>
+          </AdminSection>
+
+          <AdminOpcionesAvanzadas
+            titulo="Datos de la edición"
+            descripcion="Páginas, número de edición y fecha."
+            hayErrores={Boolean(errores.paginas || errores.edicion)}
+          >
+            <AdminField label="Páginas" campo="paginas" error={errores.paginas}>
+              <AdminInput inputMode="numeric" value={form.paginas} onChange={(e) => setField("paginas", e.target.value)} />
+            </AdminField>
+            <AdminField label="Edición" campo="edicion" error={errores.edicion} hint="1 para la primera edición.">
+              <AdminInput inputMode="numeric" value={form.edicion} onChange={(e) => setField("edicion", e.target.value)} />
+            </AdminField>
+            <AdminField label="Fecha de publicación" campo="fecha" error={errores.fecha}>
+              <AdminInput type="date" value={form.fecha} onChange={(e) => setField("fecha", e.target.value)} />
+            </AdminField>
+          </AdminOpcionesAvanzadas>
+
           {error ? (
-            <div className="mb-4">
+            <div className="py-3">
               <AdminAlert type="error">{error}</AdminAlert>
             </div>
           ) : null}
-
-          <AdminSection title="Ficha editorial">
-            <AdminField label="ISBN" required>
-              <AdminInput
-            required
-                minLength={10}
-                maxLength={20}
-            value={form.isbn}
-            onChange={(e) => setForm((f) => ({ ...f, isbn: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Editorial">
-              <AdminInput
-                value={form.publisher}
-                onChange={(e) => setForm((f) => ({ ...f, publisher: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Título" required span={2}>
-              <AdminInput
-            required
-            value={form.title}
-            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Subtítulo" span={2}>
-              <AdminInput
-            value={form.subtitle}
-            onChange={(e) => setForm((f) => ({ ...f, subtitle: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Descripción" span={2}>
-              <AdminTextarea
-                rows={4}
-            value={form.description}
-            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Páginas">
-              <AdminInput
-                type="number"
-                min={1}
-                value={form.pageCount}
-                onChange={(e) => setForm((f) => ({ ...f, pageCount: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Edición">
-              <AdminInput
-                type="number"
-                min={1}
-                value={form.editionNumber}
-                onChange={(e) => setForm((f) => ({ ...f, editionNumber: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField label="Fecha de publicación">
-              <AdminInput
-                type="date"
-                value={form.publicationDate}
-                onChange={(e) => setForm((f) => ({ ...f, publicationDate: e.target.value }))}
-              />
-            </AdminField>
-            <AdminField
-              label="Estado"
-              hint="Publicar exige tapa (COVER) y contratapa (BACK_COVER)."
-            >
-              <AdminSelect
-            value={form.status}
-            onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-          >
-            <option value="DRAFT">Borrador</option>
-            <option value="PUBLISHED">Publicado</option>
-                <option value="ARCHIVED">Archivado</option>
-              </AdminSelect>
-            </AdminField>
-          </AdminSection>
-
-          {/* Imágenes */}
-          <section className="py-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--admin-text)]">Imágenes</h3>
-                <p className="mt-1 text-xs text-[var(--admin-text-muted)]">
-                  {editingId && !imagesDirty
-                    ? "Sin cambios: al guardar no se tocan las imágenes del backend."
-                    : "Se envían al guardar. Roles COVER y BACK_COVER son obligatorios para publicar."}
-                </p>
-              </div>
-              <AdminButton variante="secondary" tamano="sm" type="button" onClick={addImage}>
-                + Agregar imagen
-              </AdminButton>
-            </div>
-
-            {images.length === 0 ? (
-              <div
-                className="border border-dashed border-[var(--admin-border)] px-4 py-8 text-center text-sm text-[var(--admin-text-muted)]"
-                style={{ borderRadius: "var(--radius-md)" }}
-              >
-                Sin imágenes todavía.
-              </div>
-            ) : (
-              <AdminSortableList
-                items={images}
-                getId={(img) => img._key}
-                onReorder={onReorderImages}
-                empty="Sin imágenes todavía."
-                renderItem={(img, index) => {
-                  const roleLabel =
-                    IMAGE_ROLES.find((r) => r.value === img.imageRole)?.label || img.imageRole;
-                  const mediaName = mediaLabel(mediaById.get(img.mediaId));
-                  return (
-                    <div className="admin-nested-card !border-0 !shadow-none">
-                      <button
-                        type="button"
-                        className="admin-nested-card__head"
-                        onClick={() => updateImage(img._key, { open: !img.open })}
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
-                            {roleLabel} · {mediaName}
-                          </span>
-                          <span className="block text-xs text-[var(--admin-text-muted)]">
-                            Imagen {index + 1} · Orden {index}
-                          </span>
-                        </span>
-                        <span className="text-[var(--admin-text-muted)]">
-                          {img.open ? "▾" : "▸"}
-                        </span>
-                      </button>
-                      {img.open ? (
-                        <div className="admin-nested-card__body">
-                          <AdminField label="Media" required span={2}>
-                            <AdminSelect
-                              required
-                              value={img.mediaId}
-                              onChange={(e) => updateImage(img._key, { mediaId: e.target.value })}
-                            >
-                              <option value="">Elegir de la biblioteca…</option>
-                              {media.map((m) => (
-                                <option key={m.id} value={m.id}>
-                                  {mediaLabel(m)}
-                                </option>
-                              ))}
-                            </AdminSelect>
-                          </AdminField>
-                          <AdminField label="Rol">
-                            <AdminSelect
-                              value={img.imageRole}
-                              onChange={(e) =>
-                                updateImage(img._key, { imageRole: e.target.value })
-                              }
-                            >
-                              {IMAGE_ROLES.map((r) => (
-                                <option key={r.value} value={r.value}>
-                                  {r.label}
-                                </option>
-                              ))}
-                            </AdminSelect>
-                          </AdminField>
-                          <div className="sm:col-span-2">
-                            <AdminButton
-                              variante="danger"
-                              tamano="sm"
-                              type="button"
-                              onClick={() => removeImage(img._key)}
-                            >
-                              Quitar imagen
-                            </AdminButton>
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                }}
-              />
-            )}
-          </section>
-
-          {/* Colaboradores */}
-          <section className="py-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--admin-text)]">Colaboradores</h3>
-                <p className="mt-1 text-xs text-[var(--admin-text-muted)]">
-                  {editingId && !contributorsDirty
-                    ? "Sin cambios: al guardar no se tocan los colaboradores del backend."
-                    : "Personas del admin con rol editorial."}
-                </p>
-              </div>
-              <AdminButton
-                variante="secondary"
-                tamano="sm"
-                type="button"
-                onClick={addContributor}
-              >
-                + Agregar colaborador
-              </AdminButton>
-            </div>
-
-            {contributors.length === 0 ? (
-              <div
-                className="border border-dashed border-[var(--admin-border)] px-4 py-8 text-center text-sm text-[var(--admin-text-muted)]"
-                style={{ borderRadius: "var(--radius-md)" }}
-              >
-                Sin colaboradores todavía.
-              </div>
-            ) : (
-              <AdminSortableList
-                items={contributors}
-                getId={(c) => c._key}
-                onReorder={onReorderContributors}
-                empty="Sin colaboradores todavía."
-                renderItem={(c, index) => {
-                  const roleLabel =
-                    CONTRIBUTOR_ROLES.find((r) => r.value === c.role)?.label || c.role;
-                  const name = personLabel(peopleById.get(c.personId));
-                  return (
-                    <div className="admin-nested-card !border-0 !shadow-none">
-                      <button
-                        type="button"
-                        className="admin-nested-card__head"
-                        onClick={() => updateContributor(c._key, { open: !c.open })}
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
-                            {name} · {roleLabel}
-                          </span>
-                          <span className="block text-xs text-[var(--admin-text-muted)]">
-                            Colaborador {index + 1} · Orden {index}
-                          </span>
-                        </span>
-                        <span className="text-[var(--admin-text-muted)]">
-                          {c.open ? "▾" : "▸"}
-                        </span>
-                      </button>
-                      {c.open ? (
-                        <div className="admin-nested-card__body">
-                          <AdminField label="Persona" required span={2}>
-                            <AdminSelect
-                              required
-                              value={c.personId}
-                              onChange={(e) =>
-                                updateContributor(c._key, { personId: e.target.value })
-                              }
-                            >
-                              <option value="">Elegir persona…</option>
-                              {people.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {personLabel(p)}
-                                </option>
-                              ))}
-                            </AdminSelect>
-                          </AdminField>
-                          <AdminField label="Rol">
-                            <AdminSelect
-                              value={c.role}
-                              onChange={(e) =>
-                                updateContributor(c._key, { role: e.target.value })
-                              }
-                            >
-                              {CONTRIBUTOR_ROLES.map((r) => (
-                                <option key={r.value} value={r.value}>
-                                  {r.label}
-                                </option>
-                              ))}
-                            </AdminSelect>
-                          </AdminField>
-                          <div className="sm:col-span-2">
-                            <AdminButton
-                              variante="danger"
-                              tamano="sm"
-                              type="button"
-                              onClick={() => removeContributor(c._key)}
-                            >
-                              Quitar colaborador
-                            </AdminButton>
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                }}
-              />
-            )}
-          </section>
-
-          {/* Personas del libro (mapa / santos) */}
-          <section className="py-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--admin-text)]">
-                  Personas del libro
-                </h3>
-                <p className="mt-1 text-xs text-[var(--admin-text-muted)]">
-                  Campo Swagger <code>people</code>: displayNumber (nº en mapa de santos), capítulo y páginas.
-                  {editingId && !peopleDirty ? " Sin cambios: no se envía al guardar." : ""}
-                </p>
-              </div>
-              <AdminButton variante="secondary" tamano="sm" type="button" onClick={addPersonLink}>
-                + Persona
-              </AdminButton>
-            </div>
-            {peopleLinks.length === 0 ? (
-              <div
-                className="border border-dashed border-[var(--admin-border)] px-4 py-8 text-center text-sm text-[var(--admin-text-muted)]"
-                style={{ borderRadius: "var(--radius-md)" }}
-              >
-                Sin personas asociadas por número de mapa.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {peopleLinks.map((link, index) => (
-                  <div key={link._key} className="admin-nested-card">
-                    <button
-                      type="button"
-                      className="admin-nested-card__head"
-                      onClick={() => updatePersonLink(link._key, { open: !link.open })}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
-                          {personLabel(people.find((p) => p.id === link.personId))} · nº{" "}
-                          {link.displayNumber || "—"}
-                        </span>
-                        <span className="block text-xs text-[var(--admin-text-muted)]">
-                          Persona {index + 1}
-                        </span>
-                      </span>
-                      <span className="text-[var(--admin-text-muted)]">
-                        {link.open ? "▾" : "▸"}
-                      </span>
-                    </button>
-                    {link.open ? (
-                      <div className="admin-nested-card__body">
-                        <AdminField label="Persona" required span={2}>
-                          <AdminSelect
-                            required
-                            value={link.personId}
-                            onChange={(e) =>
-                              updatePersonLink(link._key, { personId: e.target.value })
-                            }
-                          >
-                            <option value="">Elegir persona…</option>
-                            {people.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {personLabel(p)}
-                              </option>
-                            ))}
-                          </AdminSelect>
-                        </AdminField>
-                        <AdminField label="Nº visible" required>
-                          <AdminInput
-                            required
-                            type="number"
-                            min={1}
-                            value={link.displayNumber}
-                            onChange={(e) =>
-                              updatePersonLink(link._key, { displayNumber: e.target.value })
-                            }
-                          />
-                        </AdminField>
-                        <AdminField label="Capítulo">
-                          <AdminInput
-                            type="number"
-                            min={1}
-                            value={link.chapterNumber}
-                            onChange={(e) =>
-                              updatePersonLink(link._key, { chapterNumber: e.target.value })
-                            }
-                          />
-                        </AdminField>
-                        <AdminField label="Páginas" span={2}>
-                          <AdminInput
-                            value={link.pageReference}
-                            onChange={(e) =>
-                              updatePersonLink(link._key, { pageReference: e.target.value })
-                            }
-                          />
-                        </AdminField>
-                        <div className="sm:col-span-2">
-                          <AdminButton
-                            variante="danger"
-                            tamano="sm"
-                            type="button"
-                            onClick={() => removePersonLink(link._key)}
-                          >
-                            Quitar
-                          </AdminButton>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Fiestas vinculadas */}
-          <section className="py-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--admin-text)]">
-                  Fiestas vinculadas
-                </h3>
-                <p className="mt-1 text-xs text-[var(--admin-text-muted)]">
-                  {editingId && !celebrationsDirty
-                    ? "Sin cambios: al guardar no se tocan los vínculos del backend."
-                    : "Referencias opcionales a mapa, capítulo y página."}
-                </p>
-              </div>
-              <AdminButton
-                variante="secondary"
-                tamano="sm"
-                type="button"
-                onClick={addCelebrationLink}
-              >
-                + Vincular fiesta
-              </AdminButton>
-            </div>
-
-            {celebrationLinks.length === 0 ? (
-              <div
-                className="border border-dashed border-[var(--admin-border)] px-4 py-8 text-center text-sm text-[var(--admin-text-muted)]"
-                style={{ borderRadius: "var(--radius-md)" }}
-              >
-                Sin fiestas vinculadas.
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {celebrationLinks.map((link, index) => {
-                  const name = celebrationLabel(celebrationsById.get(link.celebrationId));
-                  return (
-                    <div key={link._key} className="admin-nested-card">
-                      <button
-                        type="button"
-                        className="admin-nested-card__head"
-                        onClick={() =>
-                          updateCelebrationLink(link._key, { open: !link.open })
-                        }
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
-                            {name}
-                          </span>
-                          <span className="block text-xs text-[var(--admin-text-muted)]">
-                            Vínculo {index + 1}
-                            {link.mapNumber ? ` · mapa ${link.mapNumber}` : ""}
-                            {link.chapterNumber ? ` · cap. ${link.chapterNumber}` : ""}
-                          </span>
-                        </span>
-                        <span className="text-[var(--admin-text-muted)]">
-                          {link.open ? "▾" : "▸"}
-                        </span>
-                      </button>
-                      {link.open ? (
-                        <div className="admin-nested-card__body">
-                          <AdminField label="Fiesta" required span={2}>
-                            <AdminSelect
-                              required
-                              value={link.celebrationId}
-                              onChange={(e) =>
-                                updateCelebrationLink(link._key, {
-                                  celebrationId: e.target.value,
-                                })
-                              }
-                            >
-                              <option value="">Elegir fiesta…</option>
-                              {celebrations.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                  {celebrationLabel(c)}
-                                </option>
-                              ))}
-                            </AdminSelect>
-                          </AdminField>
-                          <AdminField label="Nº de mapa">
-                            <AdminInput
-                              type="number"
-                              min={1}
-                              value={link.mapNumber}
-                              onChange={(e) =>
-                                updateCelebrationLink(link._key, {
-                                  mapNumber: e.target.value,
-                                })
-                              }
-                            />
-                          </AdminField>
-                          <AdminField label="Nº de capítulo">
-                            <AdminInput
-                              type="number"
-                              min={1}
-                              value={link.chapterNumber}
-                              onChange={(e) =>
-                                updateCelebrationLink(link._key, {
-                                  chapterNumber: e.target.value,
-                                })
-                              }
-                            />
-                          </AdminField>
-                          <AdminField label="Referencia de página" span={2}>
-                            <AdminInput
-                              value={link.pageReference}
-                              placeholder="p. 42–45"
-                              onChange={(e) =>
-                                updateCelebrationLink(link._key, {
-                                  pageReference: e.target.value,
-                                })
-                              }
-                            />
-                          </AdminField>
-                          <div className="sm:col-span-2">
-                            <AdminButton
-                              variante="danger"
-                              tamano="sm"
-                              type="button"
-                              onClick={() => removeCelebrationLink(link._key)}
-                            >
-                              Quitar vínculo
-                            </AdminButton>
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-      </form>
-        )}
+        </form>
       </AdminModal>
     </div>
   );

@@ -222,7 +222,6 @@ export const videosService = {
 export const booksService = {
   publicList: () => api("/public/books?locale=es"),
   adminList: () => api("/admin/books"),
-  adminGet: (id) => api(`/admin/books/${id}`),
   create: (body) => api("/admin/books", { method: "POST", body: JSON.stringify(body) }),
   update: (id, body) =>
     api(`/admin/books/${id}`, { method: "PATCH", body: JSON.stringify(body) }),

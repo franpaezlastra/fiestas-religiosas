@@ -281,6 +281,72 @@ await paso("Videos: crear pegando el link", async () => {
   return `externalId ${post.body.externalId}, título de YouTube: ${titulo ? "sí" : "no"}`;
 });
 
+/* ---------- Libros ---------- */
+await paso("Libros: crear con título, ISBN y un autor buscado por nombre", async () => {
+  await limpiarLog();
+  await abrir("libros", "+ Nuevo libro");
+  const d = dialog();
+  await d.getByLabel(/^Título( \*)?$/).fill("[PRUEBA] Peregrinos, segunda edición");
+  await d.getByLabel(/^ISBN( \*)?$/).fill("978-0-00-000000-2");
+  await d.getByRole("button", { name: "+ Agregar autor o colaborador" }).click();
+  const persona = d.getByRole("combobox").first();
+  await persona.click();
+  await persona.fill("a");
+  await page.keyboard.press("Enter");
+  await guardar();
+  const post = ultimo(await log(), "POST", /\/admin\/books$/);
+  assert(post?.status === 201, `POST ${post?.status} ${post?.code || ""} ${JSON.stringify(post?.details || "")}`);
+  assert(post.body.contributors.length === 1, `autores ${post.body.contributors.length}`);
+  assert(post.body.contributors[0].displayOrder === 0, "orden del autor");
+  return `autor ${post.body.contributors[0].role}, estado ${post.body.status}`;
+});
+
+await paso("Libros: publicar sin tapa marca tapa y contratapa (sin llamar al backend)", async () => {
+  await limpiarLog();
+  await abrir("libros", "+ Nuevo libro");
+  const d = dialog();
+  await d.getByLabel(/^Título( \*)?$/).fill("[PRUEBA] Libro sin tapa");
+  await d.getByLabel(/^ISBN( \*)?$/).fill("978-0-00-000000-3");
+  await d.getByRole("radio", { name: /Publicado/ }).check();
+  await guardar();
+  assert(!ultimo(await log(), "POST", /\/admin\/books$/), "llamó al backend igual");
+  assert(await d.getByText("hace falta la foto de la tapa").isVisible(), "no marca la tapa");
+  assert(await d.getByText("hace falta la foto de la contratapa").isVisible(), "no marca la contratapa");
+  await page.keyboard.press("Escape");
+  const cerrarIgual = page.getByRole("button", { name: "Cerrar igual" });
+  if (await cerrarIgual.isVisible().catch(() => false)) await cerrarIgual.click();
+});
+
+await paso("Libros: editar intercambia números de personas sin chocar y conserva el inglés", async () => {
+  await limpiarLog();
+  await page.goto(`${BASE}/admin/libros`, { waitUntil: "networkidle" });
+  await page.getByRole("row").filter({ hasNotText: "[PRUEBA]" }).getByRole("button", { name: /^Editar/ }).first().click();
+  const d = dialog();
+  await d.getByLabel(/^Título( \*)?$/).waitFor();
+  const numeros = d.getByLabel("Número", { exact: true });
+  const n = await numeros.count();
+  let nota = "sin personas para intercambiar";
+  if (n >= 2) {
+    const a = await numeros.nth(0).inputValue();
+    const b = await numeros.nth(1).inputValue();
+    await numeros.nth(0).fill(b);
+    await numeros.nth(1).fill(a);
+    nota = `intercambió ${a} y ${b}`;
+  } else {
+    await d.getByLabel(/^Subtítulo/).fill("Edición de prueba");
+  }
+  await guardar();
+  const entries = await log();
+  const patch = ultimo(entries, "PATCH", /\/admin\/books\/[^/]+$/);
+  assert(patch?.status === 200, `PATCH ${patch?.status} ${patch?.code || ""} ${JSON.stringify(patch?.details || "")}`);
+  assert(!("people" in patch.body), "manda people en el PATCH (el backend lo ignora)");
+  assert(!("images" in patch.body), "mandó las fotos sin tocarlas");
+  const personasReq = entries.filter((e) => /\/people\//.test(e.path));
+  assert(personasReq.every((e) => e.status < 300), `personas: ${personasReq.map((e) => `${e.method} ${e.status} ${e.code || ""}`)}`);
+  const idiomas = patch.body.translations.map((t) => t.locale).join(", ");
+  return `${nota}; ${personasReq.length} cambios de personas; idiomas ${idiomas}`;
+});
+
 /* ---------- Redes ---------- */
 await paso("Redes: editar una red (antes fallaba siempre)", async () => {
   await limpiarLog();
