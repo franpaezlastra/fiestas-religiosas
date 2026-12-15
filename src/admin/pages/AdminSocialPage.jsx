@@ -25,6 +25,37 @@ import {
 
 const empty = { platform: "INSTAGRAM", url: "" };
 
+const DOMINIOS = {
+  INSTAGRAM: "instagram.com",
+  FACEBOOK: "facebook.com",
+  YOUTUBE: "youtube.com",
+};
+
+/**
+ * Completa la dirección: "@peregrinos" o "instagram.com/peregrinos" → "https://www.instagram.com/peregrinos".
+ * Devuelve { url, error }.
+ */
+function normalizarUrlRed(plataforma, texto) {
+  let t = String(texto || "").trim();
+  if (!t) return { url: "", error: "Completá este dato." };
+  const dominio = DOMINIOS[plataforma];
+  if (t.startsWith("@")) t = `${dominio}/${plataforma === "YOUTUBE" ? t : t.slice(1)}`;
+  if (!/^https?:\/\//i.test(t)) t = `https://${t}`;
+  let u;
+  try {
+    u = new URL(t);
+  } catch {
+    return { url: t, error: "No parece una dirección web. Copiala desde el navegador." };
+  }
+  const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+  const valeYoutube = plataforma === "YOUTUBE" && host === "youtu.be";
+  if (host !== dominio && !host.endsWith(`.${dominio}`) && !valeYoutube) {
+    return { url: u.toString(), error: `Ese link no es de ${PLATFORM_LABEL[plataforma]}.` };
+  }
+  if (u.toString().length > 500) return { url: u.toString(), error: "La dirección es demasiado larga." };
+  return { url: u.toString(), error: null };
+}
+
 const PLATFORM_LABEL = {
   INSTAGRAM: "Instagram",
   FACEBOOK: "Facebook",
@@ -47,6 +78,7 @@ export function AdminSocialPage() {
   const [dirty, setDirty] = useState(false);
   const [modoOrdenar, setModoOrdenar] = useState(false);
   const [reorderBusy, setReorderBusy] = useState(false);
+  const [errorUrl, setErrorUrl] = useState("");
 
   useEffect(() => {
     dispatch(fetchAdminSocial());
@@ -64,12 +96,16 @@ export function AdminSocialPage() {
 
   function setField(key, value) {
     setDirty(true);
+    setErrorUrl("");
     setForm((f) => ({ ...f, [key]: value }));
   }
 
   function openCreate() {
     setEditingPlatform(null);
-    setForm(empty);
+    setErrorUrl("");
+    /* Solo se ofrece una red que todavía no esté cargada (cargar la misma la reemplaza) */
+    const libre = Object.keys(PLATFORM_LABEL).find((p) => !sorted.some((i) => i.platform === p));
+    setForm({ ...empty, platform: libre || "INSTAGRAM" });
     setDirty(false);
     setError("");
     setModalOpen(true);
@@ -77,6 +113,7 @@ export function AdminSocialPage() {
 
   function openEdit(row) {
     setEditingPlatform(row.platform);
+    setErrorUrl("");
     setForm({
       platform: row.platform,
       url: row.url || "",
@@ -96,21 +133,27 @@ export function AdminSocialPage() {
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
+    const { url, error: problema } = normalizarUrlRed(form.platform, form.url);
+    if (problema) {
+      setErrorUrl(problema);
+      return;
+    }
+    setForm((f) => ({ ...f, url }));
     setSaving(true);
+    /* El backend pide displayOrder siempre (antes, editar fallaba con 400): al editar, el que ya tiene */
+    const actual = sorted.find((i) => i.platform === form.platform);
     const payload = {
       platform: form.platform,
-      url: form.url.trim(),
+      url,
+      displayOrder: actual?.displayOrder ?? nextDisplayOrder(sorted),
     };
-    if (!editingPlatform) {
-      payload.displayOrder = nextDisplayOrder(sorted);
-    }
     const action = await dispatch(upsertSocial(payload));
     setSaving(false);
     if (action.meta.requestStatus === "rejected") {
-      setError(action.payload?.message || "Error");
+      setError(action.payload?.message || "No se pudo guardar.");
       return;
     }
-    toast.push({ type: "success", message: "Enlace guardado." });
+    toast.push({ type: "success", message: "Enlace guardado.", link: { href: "/", label: "Ver en el sitio" } });
     closeModal();
     dispatch(fetchAdminSocial());
   }
@@ -134,7 +177,7 @@ export function AdminSocialPage() {
   async function onDelete(row) {
     const ok = await confirm.ask({
       title: "Borrar enlace",
-      message: `¿Borrar el enlace de ${PLATFORM_LABEL[row.platform] || row.platform}?`,
+      message: `¿Borrar el enlace de ${PLATFORM_LABEL[row.platform] || row.platform}? Deja de verse en el sitio. Esto no se puede deshacer, pero lo podés volver a cargar.`,
       confirmLabel: "Borrar",
     });
     if (!ok) return;
@@ -161,7 +204,7 @@ export function AdminSocialPage() {
     },
     {
       key: "url",
-      label: "URL",
+      label: "Dirección",
       render: (row) => (
         <a
           href={row.url}
@@ -172,11 +215,6 @@ export function AdminSocialPage() {
           {row.url}
         </a>
       ),
-    },
-    {
-      key: "order",
-      label: "Orden",
-      render: (row) => row.displayOrder ?? 0,
     },
     {
       key: "actions",
@@ -211,8 +249,13 @@ export function AdminSocialPage() {
               {modoOrdenar ? "Salir" : "Reordenar"}
             </AdminButton>
             {!modoOrdenar ? (
-              <AdminButton tamano="sm" onClick={openCreate}>
-                + Nuevo enlace
+              <AdminButton
+                tamano="sm"
+                onClick={openCreate}
+                disabled={sorted.length >= Object.keys(PLATFORM_LABEL).length}
+                title={sorted.length >= Object.keys(PLATFORM_LABEL).length ? "Ya están las tres redes. Editá la que quieras cambiar." : undefined}
+              >
+                + Agregar red
               </AdminButton>
             ) : null}
           </div>
@@ -266,10 +309,10 @@ export function AdminSocialPage() {
         <AdminTable
           columns={columns}
           rows={sorted}
-          empty="Todavía no hay redes — cargá la primera. No vienen precargadas: hay que crearlas acá."
+          empty="Todavía no cargaste ninguna red. Las que cargues se ven en el pie del sitio."
           emptyAction={
             <AdminButton tamano="sm" onClick={openCreate}>
-              + Nuevo enlace
+              Agregar la primera
             </AdminButton>
           }
         />
@@ -286,41 +329,48 @@ export function AdminSocialPage() {
             formId="social-form"
             onCancel={closeModal}
             saving={saving}
-            submitLabel="Guardar"
+            submitLabel={editingPlatform ? "Guardar cambios" : "Agregar red"}
             dirty={dirty}
           />
         }
       >
-        <form id="social-form" onSubmit={onSubmit}>
-          <AdminSection title="Enlace">
-            <AdminField label="Plataforma" required>
+        <form id="social-form" onSubmit={onSubmit} noValidate>
+          <AdminSection title="Red social">
+            <AdminField label="Red" required span={2}>
               <AdminSelect
                 value={form.platform}
                 onChange={(e) => setField("platform", e.target.value)}
                 disabled={Boolean(editingPlatform)}
               >
-                <option value="INSTAGRAM">Instagram</option>
-                <option value="FACEBOOK">Facebook</option>
-                <option value="YOUTUBE">YouTube</option>
+                {Object.entries(PLATFORM_LABEL).map(([valor, nombre]) => (
+                  <option
+                    key={valor}
+                    value={valor}
+                    disabled={!editingPlatform && sorted.some((i) => i.platform === valor)}
+                  >
+                    {nombre}
+                    {!editingPlatform && sorted.some((i) => i.platform === valor) ? " (ya está cargada)" : ""}
+                  </option>
+                ))}
               </AdminSelect>
             </AdminField>
             <AdminField
-              label="Orden"
-              hint="Se asigna solo al crear. Cambialo con Reordenar en el listado."
+              label="Dirección de la cuenta"
+              required
+              span={2}
+              campo="url"
+              error={errorUrl}
+              hint="Pegá el link de la cuenta o escribí el usuario con @ (por ejemplo @peregrinos)."
             >
-              <p className="py-2 text-sm text-[var(--admin-text)]">
-                {editingPlatform
-                  ? sorted.find((i) => i.platform === editingPlatform)?.displayOrder ?? "—"
-                  : nextDisplayOrder(sorted)}
-              </p>
-            </AdminField>
-            <AdminField label="URL" required span={2}>
               <AdminInput
-                required
-                type="url"
                 value={form.url}
                 onChange={(e) => setField("url", e.target.value)}
-                placeholder="https://instagram.com/..."
+                onBlur={() => {
+                  const { url, error: problema } = normalizarUrlRed(form.platform, form.url);
+                  if (form.url.trim() && !problema && url !== form.url) setForm((f) => ({ ...f, url }));
+                }}
+                placeholder={`https://www.${DOMINIOS[form.platform]}/…`}
+                inputMode="url"
               />
             </AdminField>
           </AdminSection>

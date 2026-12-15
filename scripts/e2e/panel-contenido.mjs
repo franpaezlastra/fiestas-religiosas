@@ -281,6 +281,21 @@ await paso("Videos: crear pegando el link", async () => {
   return `externalId ${post.body.externalId}, título de YouTube: ${titulo ? "sí" : "no"}`;
 });
 
+/* ---------- Redes ---------- */
+await paso("Redes: editar una red (antes fallaba siempre)", async () => {
+  await limpiarLog();
+  await page.goto(`${BASE}/admin/redes`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Editar" }).first().click();
+  const d = dialog();
+  const plataforma = await d.getByLabel(/^Red/).inputValue();
+  await d.getByLabel(/^Dirección de la cuenta/).fill("@peregrinos.prueba");
+  await guardar();
+  const post = ultimo(await log(), "POST", /\/admin\/social-links$/);
+  assert(post?.status === 201, `POST ${post?.status} ${post?.code || ""} ${JSON.stringify(post?.details || "")}`);
+  assert(post.body.url.startsWith("https://www."), `url ${post.body.url}`);
+  return `${plataforma}: ${post.body.url}`;
+});
+
 /* ---------- Reordenar ---------- */
 for (const [ruta, re] of [
   ["cronologias", /\/admin\/timelines/],
