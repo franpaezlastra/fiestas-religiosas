@@ -78,13 +78,16 @@ export function PaginaPedido() {
   }
 
   if (error && !order) {
+    /* El backend responde 404 ORDER_NOT_FOUND si el id no existe y 400 INVALID_REQUEST si el link
+       trae un id mal formado (no es un UUID): en los dos casos el pedido no existe y reintentar no sirve. */
+    const noExiste = error.status === 404 || error.status === 400 || /NOT_FOUND$/.test(error.code || "");
     return (
       <div className="mx-auto max-w-xl px-4 py-12">
         <MensajeTienda
-          tono={error.code === "NOT_FOUND" ? "info" : "error"}
-          titulo={error.code === "NOT_FOUND" ? "No encontramos ese pedido" : "No pudimos cargar el pedido"}
-          texto={error.code === "NOT_FOUND" ? "Revisá el link del email de confirmación." : error.message}
-          accion={error.code === "NOT_FOUND" ? null : <Boton onClick={cargar}>Reintentar</Boton>}
+          tono={noExiste ? "info" : "error"}
+          titulo={noExiste ? "No encontramos ese pedido" : "No pudimos cargar el pedido"}
+          texto={noExiste ? "Revisá el link del email de confirmación." : error.message}
+          accion={noExiste ? null : <Boton onClick={cargar}>Reintentar</Boton>}
         />
       </div>
     );
