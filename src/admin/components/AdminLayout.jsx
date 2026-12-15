@@ -65,7 +65,7 @@ export function AdminLayout() {
   }
 
   const nav = (compact) => (
-    <nav className="flex flex-col gap-1 p-2">
+    <nav className="flex flex-col gap-1 p-2" aria-label="Secciones del panel">
       {LINKS.map((link) => (
         <NavLink
           key={link.to}
@@ -82,7 +82,7 @@ export function AdminLayout() {
           }
           {...(compact ? { "data-tip": link.label } : {})}
         >
-          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
+          <span aria-hidden="true" className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
             {link.icon}
           </span>
           {!compact ? <span className="truncate">{link.label}</span> : null}
@@ -93,6 +93,12 @@ export function AdminLayout() {
 
   return (
     <div className="admin-shell">
+      <a
+        href="#contenido-panel"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:bg-[var(--admin-surface)] focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+      >
+        Saltar al contenido
+      </a>
       <AdminToastProvider>
       <div className="flex min-h-screen">
         <aside
@@ -177,7 +183,7 @@ export function AdminLayout() {
             </div>
           ) : null}
 
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
+          <main id="contenido-panel" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8">
             <Outlet />
           </main>
         </div>

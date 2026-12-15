@@ -59,6 +59,8 @@ export function AdminModal({
 
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    /* Al cerrar, el foco vuelve al botón que abrió el modal (para teclado y lectores de pantalla) */
+    const abrioElModal = document.activeElement;
 
     const t = window.setTimeout(() => {
       const root = panelRef.current;
@@ -112,6 +114,9 @@ export function AdminModal({
       window.clearTimeout(t);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keydown", onTab);
+      if (abrioElModal && abrioElModal !== document.body && document.contains(abrioElModal)) {
+        window.setTimeout(() => abrioElModal.focus?.(), 0);
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir
   }, [open]);

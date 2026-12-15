@@ -235,6 +235,19 @@
   background: var(--admin-bg);
 }
 
+/* En el celular la tabla se desliza de costado: los botones de cada fila quedan a la vista */
+@media (max-width: 767px) {
+  .admin-table .admin-table__acciones {
+    position: sticky;
+    right: 0;
+    background: var(--admin-surface);
+    box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.15);
+  }
+  .admin-table thead .admin-table__acciones {
+    background: #fafbfc;
+  }
+}
+
 .admin-nested-card {
   border: 1px solid var(--admin-border);
   border-radius: var(--radius-md);

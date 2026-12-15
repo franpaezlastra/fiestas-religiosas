@@ -361,6 +361,9 @@ export function AdminPanel({ title, children, footer }) {
   );
 }
 
+/* La columna de botones queda fija a la derecha en pantallas chicas (ver admin.css) */
+const esAcciones = (col) => col.key === "actions" || col.key === "acciones";
+
 export function AdminTable({ columns, rows, empty, emptyAction }) {
   if (!rows.length) {
     return (
@@ -383,7 +386,9 @@ export function AdminTable({ columns, rows, empty, emptyAction }) {
           <thead>
             <tr>
               {columns.map((col) => (
-                <th key={col.key}>{col.label}</th>
+                <th key={col.key} className={esAcciones(col) ? "admin-table__acciones" : undefined}>
+                  {col.label}
+                </th>
               ))}
             </tr>
           </thead>
@@ -391,7 +396,9 @@ export function AdminTable({ columns, rows, empty, emptyAction }) {
             {rows.map((row) => (
               <tr key={row.id}>
                 {columns.map((col) => (
-                  <td key={col.key}>{col.render ? col.render(row) : row[col.key]}</td>
+                  <td key={col.key} className={esAcciones(col) ? "admin-table__acciones" : undefined}>
+                    {col.render ? col.render(row) : row[col.key]}
+                  </td>
                 ))}
               </tr>
             ))}
