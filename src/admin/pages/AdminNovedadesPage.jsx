@@ -102,7 +102,12 @@ export function AdminNovedadesPage() {
     dispatch(fetchAdminNovedades());
   }, [dispatch]);
 
-  const pagination = useAdminPagination(items, { filterFn: filtrar });
+  const [filtroEstado, setFiltroEstado] = useState("");
+  const filtradas = useMemo(
+    () => (filtroEstado ? items.filter((x) => x.status === filtroEstado) : items),
+    [items, filtroEstado],
+  );
+  const pagination = useAdminPagination(filtradas, { filterFn: filtrar });
   const fotos = useMemo(() => items.reduce((acc, n) => acc + n.images.length, 0), [items]);
   const esNueva = editando === "nueva";
 
@@ -337,7 +342,20 @@ export function AdminNovedadesPage() {
         </div>
       ) : null}
 
-      <AdminToolbar search={<AdminSearch value={pagination.query} onChange={pagination.setQuery} placeholder="Buscar por título o ciudad…" />} />
+      <AdminToolbar search={<AdminSearch value={pagination.query} onChange={pagination.setQuery} placeholder="Buscar por título o ciudad…" />}>
+        <AdminSelect
+          aria-label="Filtrar por estado"
+          value={filtroEstado}
+          onChange={(e) => {
+            setFiltroEstado(e.target.value);
+            pagination.setPage(1);
+          }}
+        >
+          <option value="">Todas</option>
+          <option value="PUBLISHED">Publicadas</option>
+          <option value="DRAFT">Borradores</option>
+        </AdminSelect>
+      </AdminToolbar>
       <AdminTable
         columns={columns}
         rows={pagination.pageItems}
