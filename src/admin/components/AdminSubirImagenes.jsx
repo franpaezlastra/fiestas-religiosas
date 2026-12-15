@@ -11,7 +11,9 @@ import { uploadWithProgress } from "../../services/apiClient";
 
 export const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_FOTOS_POR_SUBIDA = 5;
-export const MAX_BYTES_SUBIDA = 4 * 1024 * 1024;
+/* El backend corta por el Content-Length de TODO el multipart (media-upload.middleware.ts:12-17),
+   que suma bordes, cabeceras y los campos de texto: se deja un margen para no recibir un 413. */
+export const MAX_BYTES_SUBIDA = 4 * 1024 * 1024 - 64 * 1024;
 
 function mb(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
