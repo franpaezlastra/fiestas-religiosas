@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { logoutUser, resendVerification } from "../../redux/slices/userAuthSlice";
-import { setAdminDesdeUsuario } from "../../redux/slices/authSlice";
 import { PageLoader } from "../ui/SectionLoader";
 import { Avatar } from "./ComunidadUI";
 import { mensajeError } from "../../utils/comunidad";
@@ -126,8 +125,6 @@ export function MenuUsuario() {
   async function salir() {
     setAbierto(false);
     await dispatch(logoutUser());
-    /* Si el panel estaba abierto con esta misma cuenta, también se cierra. */
-    if (adminPanel?.via === "usuario") dispatch(setAdminDesdeUsuario(null));
     navigate("/comunidad");
   }
 
@@ -149,7 +146,8 @@ export function MenuUsuario() {
           <p className="truncate px-4 pb-2 text-xs">
             Hola, <strong>{user.displayName}</strong>
           </p>
-          {user.role === "ADMIN" ? (
+          {/* Las cuentas de la comunidad nunca son admin: el acceso aparece si además hay sesión del panel. */}
+          {adminPanel ? (
             <Link to="/admin" className={`${item} border-b border-azul-logo/10 font-medium text-celeste-cielo`}>
               Panel de administración
             </Link>

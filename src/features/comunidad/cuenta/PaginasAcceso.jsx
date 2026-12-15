@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { login, setAdminDesdeUsuario } from "../../../redux/slices/authSlice";
+import { login } from "../../../redux/slices/authSlice";
 import {
   forgotPassword,
   loginUser,
@@ -156,8 +156,9 @@ export function PaginaIngresar() {
   const sinPermiso = Boolean(location.state?.sinPermiso);
   const sesionVencida = Boolean(location.state?.sesionVencida);
 
-  /* Entró con una cuenta común e intentó abrir el panel: se lo explicamos en vez de rebotar. */
-  if (sinPermiso && user && user.role !== "ADMIN" && !admin && !enviando) {
+  /* Entró con una cuenta de la comunidad (siempre USER) e intentó abrir el panel: se lo
+     explicamos en vez de rebotar. Vale también si RequireAuth todavía no conocía la cuenta. */
+  if ((sinPermiso || vieneDelPanel) && user && !admin && !enviando) {
     return (
       <Marco titulo="Sin acceso al panel" kicker="Tu cuenta">
         <div className="flex flex-col gap-4">
@@ -182,7 +183,7 @@ export function PaginaIngresar() {
   }
 
   if (!enviando) {
-    if (admin || user?.role === "ADMIN") return <Navigate to={destinoAdmin} replace />;
+    if (admin) return <Navigate to={destinoAdmin} replace />;
     if (user && !vieneDelPanel) return <Navigate to={destinoUsuario} replace />;
   }
 
@@ -199,11 +200,9 @@ export function PaginaIngresar() {
     setEnviando(true);
     const credenciales = { email: form.email.trim(), password: form.password };
     try {
-      const cuenta = await dispatch(loginUser(credenciales)).unwrap();
-      if (cuenta?.role === "ADMIN") {
-        dispatch(setAdminDesdeUsuario(cuenta));
-        navigate(destinoAdmin, { replace: true });
-      } else if (vieneDelPanel) {
+      /* Ingreso único: primero como cuenta de la comunidad; si no existe, como admin del panel. */
+      await dispatch(loginUser(credenciales)).unwrap();
+      if (vieneDelPanel) {
         navigate("/ingresar", { replace: true, state: { from: location.state?.from, sinPermiso: true } });
         setEnviando(false);
       } else {

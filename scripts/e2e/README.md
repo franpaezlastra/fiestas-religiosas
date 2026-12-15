@@ -56,9 +56,10 @@ front arma la URL de Cloudinary con su propia nube. Es esperable y no afecta las
 
 ## 3. Entrar al panel
 
-**Importante:** con `VITE_COMMUNITY_MOCKS=true`, entrar por `/ingresar` con `admin@prueba.com` /
-`peregrina2026` abre el panel **solo en la simulación de la comunidad**. No crea sesión en el
-backend: todas las llamadas `/admin/*` vuelven con 401 y las listas aparecen vacías.
+**Importante:** la simulación de la comunidad ya no tiene una cuenta con rol ADMIN (el backend
+real nunca la tiene: las cuentas de la comunidad son siempre USER). El panel se abre solo con la
+sesión del login de admin (`/auth/login`), que acá da el backend falso. Por `/ingresar`, el ingreso
+único prueba primero la comunidad y, si la cuenta no existe, el login de admin.
 
 Para tener la sesión del backend falso, hacé antes el login del panel contra la API. Cualquiera de estas dos sirve:
 

@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { logout, sesionAdminVencida } from "../../redux/slices/authSlice";
-import { fetchUserMe, logoutUser } from "../../redux/slices/userAuthSlice";
+import { logoutUser } from "../../redux/slices/userAuthSlice";
 import { EVENTO_SESION_ADMIN_VENCIDA } from "../../services/apiClient";
 import { CONFERENCIAS_CAPS } from "../../services";
 import { AdminButton } from "./AdminButton";
@@ -55,11 +55,10 @@ export function AdminLayout() {
   useEffect(() => {
     function alVencer() {
       dispatch(sesionAdminVencida());
-      if (admin?.via === "usuario") dispatch(fetchUserMe());
     }
     window.addEventListener(EVENTO_SESION_ADMIN_VENCIDA, alVencer);
     return () => window.removeEventListener(EVENTO_SESION_ADMIN_VENCIDA, alVencer);
-  }, [dispatch, admin?.via]);
+  }, [dispatch]);
 
   /* Cierra las dos sesiones: la del panel y la de la cuenta (ingreso único). */
   async function onLogout() {

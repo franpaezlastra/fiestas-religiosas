@@ -118,7 +118,8 @@ function toMe(db, u) {
     ...toUserPublic(db, u),
     email: u.email,
     emailVerified: u.emailVerified,
-    role: u.role,
+    /* Como el backend: las cuentas de la comunidad son siempre USER (no abren el panel). */
+    role: "USER",
     status: isSuspended(u) ? "SUSPENDED" : "ACTIVE",
     suspendedUntil: isSuspended(u) ? u.suspendedUntil : null,
     canPublishDirectly: u.canPublishDirectly,
@@ -1369,7 +1370,6 @@ export const communityMockControls = {
 };
 
 function notaPrueba(u) {
-  if (u.role === "ADMIN") return "administrador: entra al panel";
   if (isSuspended(u)) return "suspendida";
   if (!u.emailVerified) return "email sin confirmar";
   if (!u.canPublishDirectly) return "nueva: publica con revisión";
