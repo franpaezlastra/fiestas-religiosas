@@ -32,6 +32,7 @@ import {
 } from "../components/AdminForm";
 import { ProductoForm, emptyForm, toBody, toForm } from "../components/shop/ProductoForm";
 import { ConfiguracionTienda } from "../components/shop/ConfiguracionTienda";
+import { useCargarAlAbrir } from "../hooks/useCargarAlAbrir";
 import {
   ETIQUETAS_PRODUCTO,
   ProductoLibroForm,
@@ -280,8 +281,9 @@ export function AdminShopProductsPage() {
   useEffect(() => {
     dispatch(fetchAdminShopProducts());
     if (SHOP_CAPS.categorias) dispatch(fetchAdminShopCategories());
-    if (DE_LIBRO) dispatch(fetchAdminBooks());
   }, [dispatch]);
+  /* Los libros solo los usa el formulario: se piden la primera vez que se abre (P10). */
+  useCargarAlAbrir(DE_LIBRO && Boolean(editing), () => dispatch(fetchAdminBooks()));
 
   const pagination = useAdminPagination(items, { filterFn: filterProducts });
   const stockActual = stockProduct ? items.find((p) => p.id === stockProduct) : null;
