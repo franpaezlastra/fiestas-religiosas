@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   archiveTimeline,
@@ -9,6 +9,12 @@ import {
 import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { timelinesService } from "../../services";
 import { slugify } from "../../utils/slugify";
+import { validarSlug } from "../utils/slug";
+import { textoDeFecha } from "../utils/fechasFiesta";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
+import { AdminSelectorMedia, nombreDeMedia } from "../components/AdminSelectorMedia";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
@@ -19,10 +25,13 @@ import { mediaUrl } from "../utils/mediaUrl";
 import {
   AdminAlert,
   AdminBadge,
+  AdminCheckbox,
   AdminField,
   AdminIconButton,
   AdminInput,
+  AdminOpcionesAvanzadas,
   AdminPageHeader,
+  AdminResumenErrores,
   AdminPagination,
   AdminSearch,
   AdminSection,
@@ -31,7 +40,33 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
+
+/** Código interno que pide el backend (A-Z, 0-9 y _): sale de la dirección. */
+function codigoDesdeSlug(slug) {
+  return normalizeCode(String(slug || "").replace(/-/g, "_")).slice(0, 100);
+}
+
+/** Texto de la fecha de un hito armado con las fechas ("13 de marzo de 2013"). */
+function textoFechaHito(ev) {
+  return textoDeFecha({ scheduleType: "ONE_TIME", startDate: ev.startDate, endDate: ev.endDate });
+}
+
+/** path de Zod → campo. Los hitos usan la clave "ev:<key>:<campo>". */
+function campoDeRutaTimeline(path, events) {
+  const [a, i, c, , e] = path;
+  if (a === "translations") return { title: "title", slug: "slug" }[c] || "title";
+  if (a === "code") return "slug";
+  if (a === "events" && typeof i === "number") {
+    const key = events[i]?._key;
+    if (!key) return null;
+    if (c === "translations") return `ev:${key}:${e === "dateDescription" ? "dateDescription" : "title"}`;
+    if (c === "startDate" || c === "endDate") return `ev:${key}:${c}`;
+    return `ev:${key}:title`;
+  }
+  return null;
+}
 
 const emptyForm = {
   code: "",
@@ -45,6 +80,7 @@ const emptyForm = {
 function emptyEvent(order = 0) {
   return {
     _key: `new-${Date.now()}-${order}`,
+    fechaManual: false,
     startDate: "",
     endDate: "",
     displayOrder: String(order),
@@ -87,18 +123,25 @@ function mapApiEvent(ev, index) {
     images: Array.isArray(ev.images) ? ev.images : [],
     pickMediaId: "",
     open: false,
+    /* Si el texto no es el que sale de las fechas (ej. "Marzo de 2013"), se respeta */
+    fechaManual: Boolean(tr?.dateDescription) && tr?.dateDescription !== textoFechaHito({
+      startDate: ev.startDate ? String(ev.startDate).slice(0, 10) : "",
+      endDate: ev.endDate ? String(ev.endDate).slice(0, 10) : "",
+    }),
   };
 }
 
 function serializeEventImages(images) {
-  return (images || [])
+  const lista = (images || []).filter((img) => img.mediaId || img.media?.id);
+  const hayPrincipal = lista.some((img) => img.isPrimary);
+  return lista
     .map((img, i) => {
       const mediaId = img.mediaId || img.media?.id;
-      if (!mediaId) return null;
       return {
         mediaId,
-        isPrimary: Boolean(img.isPrimary) || i === 0,
-        displayOrder: img.displayOrder ?? i,
+        /* Una sola principal: la marcada, o la primera */
+        isPrimary: hayPrincipal ? Boolean(img.isPrimary) : i === 0,
+        displayOrder: i,
         translations: img.translations?.length
           ? img.translations.map((t) => ({
               locale: t.locale || "es",
@@ -112,17 +155,18 @@ function serializeEventImages(images) {
 }
 
 function eventsToPayload(events) {
+  /* El orden es único por cronología: se usa la posición en la lista */
   return events.map((ev, index) => ({
     startDate: ev.startDate || null,
     endDate: ev.endDate || null,
-    displayOrder: Number(ev.displayOrder) || index,
+    displayOrder: index,
     status: ev.status || "PUBLISHED",
     translations: [
       {
         locale: "es",
         title: ev.title.trim(),
         description: ev.description.trim() || null,
-        dateDescription: ev.dateDescription.trim() || String(ev.startDate || index + 1),
+        dateDescription: (ev.dateDescription.trim() || textoFechaHito(ev) || String(index + 1)).slice(0, 100),
       },
     ],
     images: serializeEventImages(ev.images),
@@ -146,6 +190,15 @@ export function AdminTimelinesPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [modoOrdenar, setModoOrdenar] = useState(false);
   const [reorderBusy, setReorderBusy] = useState(false);
+  const [errores, setErrores] = useState({});
+  const [formDirty, setFormDirty] = useState(false);
+  const formRef = useRef(null);
+
+  function setField(key, value) {
+    setFormDirty(true);
+    setErrores((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
+    setForm((f) => ({ ...f, [key]: value }));
+  }
 
   useEffect(() => {
     dispatch(fetchAdminTimelines());
@@ -191,7 +244,7 @@ export function AdminTimelinesPage() {
   async function onArchive(row) {
     const ok = await confirm.ask({
       title: "Archivar cronología",
-      message: `¿Archivar «${titleOf(row)}»? Dejará de aparecer en el sitio público.`,
+      message: `¿Archivar «${titleOf(row)}»? Deja de verse en el sitio. No se borra: la encontrás eligiendo «Archivadas» en el filtro y la recuperás cambiando su estado.`,
       confirmLabel: "Archivar",
     });
     if (!ok) return;
@@ -225,12 +278,16 @@ export function AdminTimelinesPage() {
     });
     setEvents([]);
     setEventsDirty(false);
+    setFormDirty(false);
+    setErrores({});
     setError("");
     setModalOpen(true);
   }
 
   async function openEdit(item) {
     setError("");
+    setErrores({});
+    setFormDirty(false);
     setLoadingDetail(true);
     setModalOpen(true);
     setEditingId(item.id);
@@ -275,11 +332,33 @@ export function AdminTimelinesPage() {
     setForm(emptyForm);
     setEvents([]);
     setEventsDirty(false);
+    setFormDirty(false);
+    setErrores({});
   }
 
   function updateEvent(key, patch) {
-    setEventsDirty(true);
-    setEvents((list) => list.map((ev) => (ev._key === key ? { ...ev, ...patch } : ev)));
+    /* Abrir o cerrar la tarjeta no es un cambio */
+    const soloAbrir = Object.keys(patch).every((k) => k === "open");
+    if (!soloAbrir) setEventsDirty(true);
+    setErrores((prev) => {
+      const sacar = Object.keys(patch).map((k) => `ev:${key}:${k}`).filter((k) => prev[k]);
+      if (!sacar.length) return prev;
+      const next = { ...prev };
+      sacar.forEach((k) => delete next[k]);
+      return next;
+    });
+    setEvents((list) =>
+      list.map((ev) => {
+        if (ev._key !== key) return ev;
+        const next = { ...ev, ...patch };
+        if ("dateDescription" in patch) next.fechaManual = true;
+        if ("startDate" in patch && (!ev.endDate || ev.endDate < patch.startDate)) next.endDate = "";
+        if (!next.fechaManual && ("startDate" in patch || "endDate" in patch)) {
+          next.dateDescription = textoFechaHito(next);
+        }
+        return next;
+      }),
+    );
   }
 
   function removeEvent(key) {
@@ -302,11 +381,11 @@ export function AdminTimelinesPage() {
     );
   }
 
-  function addImageToEvent(eventKey) {
+  function addImageToEvent(eventKey, mediaIdElegido) {
     setEvents((list) =>
       list.map((ev) => {
-        if (ev._key !== eventKey || !ev.pickMediaId) return ev;
-        const mediaId = ev.pickMediaId;
+        const mediaId = mediaIdElegido || ev.pickMediaId;
+        if (ev._key !== eventKey || !mediaId) return ev;
         const already = (ev.images || []).some(
           (img) => (img.mediaId || img.media?.id) === mediaId,
         );
@@ -323,7 +402,7 @@ export function AdminTimelinesPage() {
               displayOrder: (ev.images || []).length,
               media: mediaItem,
               translations: [
-                { locale: "es", caption: null, altText: ev.title || null },
+                { locale: "es", caption: null, altText: ev.title.trim() ? `Foto de ${ev.title.trim()}`.slice(0, 300) : null },
               ],
             },
           ],
@@ -338,13 +417,13 @@ export function AdminTimelinesPage() {
     setEvents((list) =>
       list.map((ev) => {
         if (ev._key !== eventKey) return ev;
-        const next = (ev.images || [])
-          .filter((img) => (img.mediaId || img.media?.id) !== mediaId)
-          .map((img, index) => ({
-            ...img,
-            isPrimary: index === 0,
-            displayOrder: index,
-          }));
+        const quedan = (ev.images || []).filter((img) => (img.mediaId || img.media?.id) !== mediaId);
+        const hayPrincipal = quedan.some((img) => img.isPrimary);
+        const next = quedan.map((img, index) => ({
+          ...img,
+          isPrimary: hayPrincipal ? img.isPrimary : index === 0,
+          displayOrder: index,
+        }));
         return { ...ev, images: next };
       }),
     );
@@ -366,37 +445,65 @@ export function AdminTimelinesPage() {
     );
   }
 
+  function validar() {
+    const e = {};
+    const titulo = form.title.trim();
+    if (!titulo) e.title = MSJ_FALTA;
+    else if (titulo.length > 200) e.title = "Puede tener hasta 200 caracteres.";
+    if (titulo) {
+      const err = validarSlug(form.slug || slugify(form.title));
+      if (err) e.slug = err;
+    }
+    if (eventsDirty || !editingId) {
+      events.forEach((ev) => {
+        const k = (campo) => `ev:${ev._key}:${campo}`;
+        if (!ev.title.trim()) e[k("title")] = MSJ_FALTA;
+        else if (ev.title.trim().length > 250) e[k("title")] = "Puede tener hasta 250 caracteres.";
+        const texto = ev.dateDescription.trim() || textoFechaHito(ev);
+        if (!texto) e[k("dateDescription")] = "Poné la fecha o escribí cuándo fue (ej.: «Marzo de 2013»).";
+        else if (texto.length > 100) e[k("dateDescription")] = "Puede tener hasta 100 caracteres.";
+        if (ev.startDate && ev.endDate && ev.endDate < ev.startDate)
+          e[k("endDate")] = "No puede ser anterior a la fecha de inicio.";
+      });
+    }
+    return e;
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    /* Abrir los hitos con error para que el foco llegue al campo */
+    const conError = new Set(
+      Object.keys(nuevos)
+        .filter((k) => k.startsWith("ev:"))
+        .map((k) => k.split(":")[1]),
+    );
+    if (conError.size) setEvents((list) => list.map((ev) => (conError.has(ev._key) ? { ...ev, open: true } : ev)));
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 30);
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
-    setSaving(true);
-
-    const code = normalizeCode(form.code);
-    if (!code) {
-      setError("El código es obligatorio (A-Z, 0-9, _).");
-      setSaving(false);
+    const encontrados = validar();
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
       return;
     }
+    setErrores({});
+    setSaving(true);
 
-    if (eventsDirty || !editingId) {
-      const bad = events.find((ev) => !ev.title.trim() || !ev.dateDescription.trim());
-      if (events.length && bad) {
-        setError("Cada hito necesita título y descripción de fecha.");
-        setSaving(false);
-        return;
-      }
-    }
-
+    const slug = (form.slug || slugify(form.title)).trim();
     const body = {
-      code,
+      /* Al crear, el código interno sale de la dirección; al editar no se cambia */
+      code: editingId ? normalizeCode(form.code) || codigoDesdeSlug(slug) : codigoDesdeSlug(slug),
       displayOrder: Number(form.displayOrder) || 0,
       status: form.status,
       translations: [
         {
           locale: "es",
-          title: form.title,
-          slug: form.slug || slugify(form.title),
-          description: form.description || null,
+          title: form.title.trim(),
+          slug,
+          description: form.description.trim() || null,
         },
       ],
     };
@@ -413,12 +520,16 @@ export function AdminTimelinesPage() {
       : await dispatch(createTimeline(body));
     setSaving(false);
     if (action.meta.requestStatus === "rejected") {
-      setError(action.payload?.message || "Error al guardar");
+      const { errores: delServidor, general } = erroresDeApi(action.payload, (path) =>
+        campoDeRutaTimeline(path, events),
+      );
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
     toast.push({
       type: "success",
-      message: editingId ? "Cronología actualizada." : "Cronología creada.",
+      message: editingId ? "Cronología guardada." : "Cronología creada.",
     });
     dispatch(fetchAdminTimelines());
     closeModal();
@@ -432,7 +543,7 @@ export function AdminTimelinesPage() {
         <div>
           <p className="font-medium text-[var(--admin-text)]">{titleOf(row)}</p>
           <p className="text-xs text-[var(--admin-text-muted)]">
-            {row.code} · {row.events?.length ?? 0} hitos
+            {row.events?.length ?? 0} hitos
           </p>
         </div>
       ),
@@ -463,7 +574,7 @@ export function AdminTimelinesPage() {
       {confirm.dialog}
       <AdminPageHeader
         title="Cronologías"
-        subtitle="Líneas de tiempo con hitos e imágenes por evento."
+        subtitle="Líneas de tiempo con sus hitos y fotos."
         actions={
           <div className="flex flex-wrap gap-2">
             <AdminButton
@@ -500,7 +611,6 @@ export function AdminTimelinesPage() {
               <div>
                 <p className="font-medium text-[var(--admin-text)]">{titleOf(item)}</p>
                 <p className="text-xs text-[var(--admin-text-muted)]">
-                  {item.code} · orden {item.displayOrder ?? "—"} ·{" "}
                   {item.events?.length ?? 0} hitos
                 </p>
               </div>
@@ -526,10 +636,10 @@ export function AdminTimelinesPage() {
               }}
               aria-label="Filtrar por estado"
             >
-              <option value="">Todos</option>
-              <option value="PUBLISHED">Publicado</option>
-              <option value="DRAFT">Borrador</option>
-              <option value="ARCHIVED">Archivado</option>
+              <option value="">Todas</option>
+              <option value="PUBLISHED">Publicadas</option>
+              <option value="DRAFT">Borradores</option>
+              <option value="ARCHIVED">Archivadas</option>
             </AdminSelect>
           </AdminToolbar>
 
@@ -558,95 +668,71 @@ export function AdminTimelinesPage() {
         open={modalOpen}
         onClose={closeModal}
         size="xl"
-        dirty={eventsDirty}
+        dirty={eventsDirty || formDirty}
         title={editingId ? "Editar cronología" : "Nueva cronología"}
-        subtitle="Datos de la línea + hitos anidados"
         footer={
           <AdminModalActions
             formId="timeline-form"
             onCancel={closeModal}
             saving={saving || loadingDetail}
-            submitLabel="Guardar"
-            dirty={eventsDirty}
+            submitLabel={editingId ? "Guardar cambios" : "Crear cronología"}
+            dirty={eventsDirty || formDirty}
           />
         }
       >
         {loadingDetail ? (
           <p className="py-8 text-center text-sm text-[var(--admin-text-muted)]">Cargando…</p>
         ) : (
-          <form id="timeline-form" onSubmit={onSubmit}>
+          <form id="timeline-form" ref={formRef} onSubmit={onSubmit} noValidate>
+            <AdminResumenErrores
+              errores={errores}
+              etiquetas={{
+                title: "Título",
+                slug: "Identificador",
+                ...Object.fromEntries(
+                  events.flatMap((ev, i) =>
+                    ["title", "dateDescription", "endDate"].map((c) => [
+                      `ev:${ev._key}:${c}`,
+                      `Hito ${i + 1} (${{ title: "título", dateDescription: "fecha", endDate: "fecha de fin" }[c]})`,
+                    ]),
+                  ),
+                ),
+              }}
+            />
             {error ? (
               <div className="mb-4">
                 <AdminAlert type="error">{error}</AdminAlert>
               </div>
             ) : null}
 
-            <AdminSection title="Datos de la cronología">
-              <AdminField
-                label="Código"
-                required
-                hint="Solo A-Z, 0-9 y _. Ej. FRANCISCO_ARGENTINA"
-              >
+            <AdminSection title="Lo básico">
+              <AdminField label="Título" required span={2} campo="title" error={errores.title} max={200} largo={form.title.length}>
                 <AdminInput
-                  required
-                  value={form.code}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, code: normalizeCode(e.target.value) }))
-                  }
-                />
-              </AdminField>
-              {editingId ? (
-                <AdminField label="Orden" hint="Se cambia con Reordenar en el listado.">
-                  <p className="py-2 text-sm text-[var(--admin-text)]">{form.displayOrder}</p>
-                </AdminField>
-              ) : null}
-              <AdminField label="Título" required span={2}>
-                <AdminInput
-                  required
                   value={form.title}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      title: e.target.value,
-                      slug: editingId ? f.slug : slugify(e.target.value),
-                    }))
-                  }
+                  onChange={(e) => setField("title", e.target.value)}
+                  placeholder="Ej.: Francisco y la Argentina"
                 />
               </AdminField>
-              <AdminField label="Slug" required span={2}>
-                <AdminInput
-                  required
-                  value={form.slug}
-                  onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
-                />
+              <AdminSlugField
+                valor={form.slug}
+                onChange={(slug) => setField("slug", slug)}
+                fuente={form.title}
+                esNuevo={!editingId}
+                error={errores.slug}
+                conflicto={errores.slug === MSJ_SLUG_REPETIDO}
+              />
+              <AdminField label="Texto de introducción" span={2} hint="Se ve arriba de la línea de tiempo. Opcional.">
+                <AdminTextarea rows={3} value={form.description} onChange={(e) => setField("description", e.target.value)} />
               </AdminField>
-              <AdminField label="Descripción" span={2}>
-                <AdminTextarea
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                />
-              </AdminField>
-              <AdminField label="Estado">
-                <AdminSelect
-                  value={form.status}
-                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                >
-                  <option value="DRAFT">Borrador</option>
-                  <option value="PUBLISHED">Publicado</option>
-                  <option value="ARCHIVED">Archivado</option>
-                </AdminSelect>
-              </AdminField>
+              <AdminEstadoPublicacion valor={form.status} onChange={(v) => setField("status", v)} />
             </AdminSection>
 
             <section className="py-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-[var(--admin-text)]">Hitos / eventos</h3>
+                  <h3 className="text-sm font-semibold text-[var(--admin-text)]">Hitos</h3>
                   <p className="mt-1 text-xs text-[var(--admin-text-muted)]">
-                    {editingId && !eventsDirty
-                      ? "Sin cambios en hitos: al guardar no se tocan los events del backend."
-                      : "Los hitos se envían completos al guardar."}
+                    Cada momento de la línea de tiempo. Arrastrá para cambiar el orden; tocá uno para abrirlo.
                   </p>
                 </div>
                 <AdminButton variante="secondary" tamano="sm" type="button" onClick={addEvent}>
@@ -659,210 +745,163 @@ export function AdminTimelinesPage() {
                   className="border border-dashed border-[var(--admin-border)] px-4 py-8 text-center text-sm text-[var(--admin-text-muted)]"
                   style={{ borderRadius: "var(--radius-md)" }}
                 >
-                  Sin hitos todavía.
+                  Todavía no hay hitos.{" "}
+                  <button type="button" className="underline" onClick={addEvent}>
+                    Agregar el primero
+                  </button>
                 </div>
               ) : (
                 <AdminSortableList
                   items={events}
                   getId={(ev) => ev._key}
                   onReorder={onReorderEvents}
-                  empty="Sin hitos todavía."
-                  renderItem={(ev, index) => (
-                    <div className="admin-nested-card !border-0 !shadow-none">
-                      <button
-                        type="button"
-                        className="admin-nested-card__head"
-                        onClick={() => updateEvent(ev._key, { open: !ev.open })}
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
-                            {ev.title || `Hito ${index + 1}`}
-                          </span>
-                          <span className="block text-xs text-[var(--admin-text-muted)]">
-                            {ev.dateDescription || "Sin fecha"} · Orden {index}
-                          </span>
-                        </span>
-                        <span className="text-[var(--admin-text-muted)]">{ev.open ? "▾" : "▸"}</span>
-                      </button>
-                      {ev.open ? (
-                        <div className="admin-nested-card__body">
-                          <AdminField label="Título" required span={2}>
-                            <AdminInput
-                              required
-                              value={ev.title}
-                              onChange={(e) => updateEvent(ev._key, { title: e.target.value })}
-                            />
-                          </AdminField>
-                          <AdminField label="Fecha (texto)" required>
-                            <AdminInput
-                              required
-                              placeholder="13 de marzo"
-                              value={ev.dateDescription}
-                              onChange={(e) =>
-                                updateEvent(ev._key, { dateDescription: e.target.value })
-                              }
-                            />
-                          </AdminField>
-                          <AdminField label="Fecha inicio">
-                            <AdminInput
-                              type="date"
-                              value={ev.startDate}
-                              onChange={(e) => updateEvent(ev._key, { startDate: e.target.value })}
-                            />
-                          </AdminField>
-                          <AdminField label="Fecha fin">
-                            <AdminInput
-                              type="date"
-                              value={ev.endDate}
-                              onChange={(e) => updateEvent(ev._key, { endDate: e.target.value })}
-                            />
-                          </AdminField>
-                          <AdminField label="Estado">
-                            <AdminSelect
-                              value={ev.status}
-                              onChange={(e) => updateEvent(ev._key, { status: e.target.value })}
+                  empty="Todavía no hay hitos."
+                  renderItem={(ev, index) => {
+                    const k = (campo) => `ev:${ev._key}:${campo}`;
+                    const conError = ["title", "dateDescription", "endDate"].some((c) => errores[k(c)]);
+                    return (
+                      <div className="admin-nested-card !border-0 !shadow-none">
+                        <button
+                          type="button"
+                          className="admin-nested-card__head"
+                          aria-expanded={ev.open}
+                          onClick={() => updateEvent(ev._key, { open: !ev.open })}
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium text-[var(--admin-text)]">
+                              {index + 1}. {ev.title || "Hito sin título"}
+                            </span>
+                            <span
+                              className={`block text-xs ${conError ? "text-[var(--admin-danger)]" : "text-[var(--admin-text-muted)]"}`}
                             >
-                              <option value="DRAFT">Borrador</option>
-                              <option value="PUBLISHED">Publicado</option>
-                              <option value="ARCHIVED">Archivado</option>
-                            </AdminSelect>
-                          </AdminField>
-                          <AdminField label="Descripción" span={2}>
-                            <AdminTextarea
-                              rows={3}
-                              value={ev.description}
-                              onChange={(e) =>
-                                updateEvent(ev._key, { description: e.target.value })
+                              {conError ? "Hay algo para revisar" : ev.dateDescription || "Sin fecha"}
+                              {ev.status === "DRAFT" ? " · Borrador" : ""}
+                            </span>
+                          </span>
+                          <span className="text-[var(--admin-text-muted)]" aria-hidden="true">
+                            {ev.open ? "▾" : "▸"}
+                          </span>
+                        </button>
+                        {ev.open ? (
+                          <div className="admin-nested-card__body">
+                            <AdminField label="Título" required span={2} campo={k("title")} error={errores[k("title")]} max={250} largo={ev.title.length}>
+                              <AdminInput value={ev.title} onChange={(e) => updateEvent(ev._key, { title: e.target.value })} />
+                            </AdminField>
+                            <AdminField label="Fecha" campo={k("startDate")}>
+                              <AdminInput type="date" value={ev.startDate} onChange={(e) => updateEvent(ev._key, { startDate: e.target.value })} />
+                            </AdminField>
+                            <AdminField label="Hasta" campo={k("endDate")} error={errores[k("endDate")]} hint="Solo si duró varios días.">
+                              <AdminInput
+                                type="date"
+                                min={ev.startDate || undefined}
+                                value={ev.endDate}
+                                onChange={(e) => updateEvent(ev._key, { endDate: e.target.value })}
+                              />
+                            </AdminField>
+                            <AdminField
+                              label="Así se lee la fecha"
+                              span={2}
+                              campo={k("dateDescription")}
+                              error={errores[k("dateDescription")]}
+                              max={100}
+                              largo={ev.dateDescription.length}
+                              hint={
+                                ev.fechaManual
+                                  ? "Lo escribiste a mano: cambiar la fecha no lo toca."
+                                  : "Se arma solo con la fecha. Si no sabés el día, escribí por ejemplo «Marzo de 2013»."
                               }
-                            />
-                          </AdminField>
+                            >
+                              <AdminInput value={ev.dateDescription} onChange={(e) => updateEvent(ev._key, { dateDescription: e.target.value })} />
+                            </AdminField>
+                            <AdminField label="Texto" span={2}>
+                              <AdminTextarea rows={3} value={ev.description} onChange={(e) => updateEvent(ev._key, { description: e.target.value })} />
+                            </AdminField>
+                            <div className="sm:col-span-2">
+                              <AdminCheckbox
+                                label="Se ve en el sitio"
+                                hint="Destildalo para dejar este hito como borrador."
+                                checked={ev.status !== "DRAFT"}
+                                onChange={(e) => updateEvent(ev._key, { status: e.target.checked ? "PUBLISHED" : "DRAFT" })}
+                              />
+                            </div>
 
-                          <div className="sm:col-span-2 space-y-3 border-t border-[var(--admin-border)] pt-3">
-                            <p className="text-sm font-medium text-[var(--admin-text)]">
-                              Imágenes del hito
-                            </p>
-                            <p className="text-xs text-[var(--admin-text-muted)]">
-                              Desde la biblioteca de Media. Se envían en events[].images al
-                              crear o al guardar hitos.
-                            </p>
-                            {(ev.images || []).length > 0 ? (
-                              <ul className="space-y-2">
-                                {(ev.images || []).map((img) => {
-                                  const mid = img.mediaId || img.media?.id;
-                                  const src = mediaUrl(img);
-                                  return (
-                                    <li
-                                      key={mid}
-                                      className="flex flex-wrap items-center gap-3 border border-[var(--admin-border)] px-2 py-2"
-                                    >
-                                      {src ? (
-                                        <img
-                                          src={src}
-                                          alt=""
-                                          className="h-12 w-12 object-cover"
-                                          style={{ borderRadius: "var(--radius-sm)" }}
-                                          width={48}
-                                          height={48}
-                                        />
-                                      ) : (
-                                        <div className="flex h-12 w-12 items-center justify-center bg-[var(--admin-bg)] text-xs text-[var(--admin-text-muted)]">
-                                          —
+                            <div className="sm:col-span-2 space-y-3 border-t border-[var(--admin-border)] pt-3">
+                              <p className="text-sm font-medium text-[var(--admin-text)]">Fotos del hito</p>
+                              {(ev.images || []).length > 0 ? (
+                                <ul className="space-y-2">
+                                  {(ev.images || []).map((img) => {
+                                    const mid = img.mediaId || img.media?.id;
+                                    const src = mediaUrl(img);
+                                    return (
+                                      <li key={mid} className="flex flex-wrap items-center gap-3 border border-[var(--admin-border)] px-2 py-2">
+                                        {src ? (
+                                          <img
+                                            src={src}
+                                            alt=""
+                                            className="h-12 w-12 object-cover"
+                                            style={{ borderRadius: "var(--radius-sm)" }}
+                                            width={48}
+                                            height={48}
+                                          />
+                                        ) : (
+                                          <div className="flex h-12 w-12 items-center justify-center bg-[var(--admin-bg)] text-xs text-[var(--admin-text-muted)]">
+                                            —
+                                          </div>
+                                        )}
+                                        <div className="min-w-0 flex-1 text-xs text-[var(--admin-text-muted)]">
+                                          {img.isPrimary ? (
+                                            <span className="admin-badge admin-badge--published mr-2">Principal</span>
+                                          ) : null}
+                                          {nombreDeMedia(media.find((m) => m.id === mid) || img.media)}
                                         </div>
-                                      )}
-                                      <div className="min-w-0 flex-1 text-xs text-[var(--admin-text-muted)]">
-                                        {img.isPrimary ? (
-                                          <span className="mr-2 border border-[var(--admin-border)] px-1.5 py-0.5 uppercase tracking-wide text-[10px] text-[var(--admin-text)]">
-                                            Primaria
-                                          </span>
-                                        ) : null}
-                                        {media.find((m) => m.id === mid)?.originalFilename ||
-                                          mid}
-                                      </div>
-                                      <div className="flex flex-wrap gap-2">
-                                        {!img.isPrimary ? (
-                                          <AdminButton
-                                            type="button"
-                                            variante="secondary"
-                                            tamano="sm"
-                                            onClick={() =>
-                                              setPrimaryEventImage(ev._key, mid)
-                                            }
-                                          >
-                                            Primaria
+                                        <div className="flex flex-wrap gap-2">
+                                          {!img.isPrimary ? (
+                                            <AdminButton type="button" variante="secondary" tamano="sm" onClick={() => setPrimaryEventImage(ev._key, mid)}>
+                                              Hacer principal
+                                            </AdminButton>
+                                          ) : null}
+                                          <AdminButton type="button" variante="danger" tamano="sm" onClick={() => removeImageFromEvent(ev._key, mid)}>
+                                            Quitar
                                           </AdminButton>
-                                        ) : null}
-                                        <AdminButton
-                                          type="button"
-                                          variante="danger"
-                                          tamano="sm"
-                                          onClick={() =>
-                                            removeImageFromEvent(ev._key, mid)
-                                          }
-                                        >
-                                          Quitar
-                                        </AdminButton>
-                                      </div>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            ) : (
-                              <p className="text-xs text-[var(--admin-text-muted)]">
-                                Sin imágenes en este hito.
-                              </p>
-                            )}
-                            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                              <AdminField label="Agregar de la biblioteca" className="min-w-0 flex-1">
-                                <AdminSelect
-                                  value={ev.pickMediaId || ""}
-                                  onChange={(e) =>
-                                    updateEvent(ev._key, { pickMediaId: e.target.value })
-                                  }
-                                >
-                                  <option value="">Elegir imagen…</option>
-                                  {media
-                                    .filter(
-                                      (m) =>
-                                        !(ev.images || []).some(
-                                          (img) =>
-                                            (img.mediaId || img.media?.id) === m.id,
-                                        ),
-                                    )
-                                    .map((m) => (
-                                      <option key={m.id} value={m.id}>
-                                        {m.originalFilename || m.id}
-                                      </option>
-                                    ))}
-                                </AdminSelect>
-                              </AdminField>
-                              <AdminButton
-                                type="button"
-                                tamano="sm"
-                                disabled={!ev.pickMediaId}
-                                onClick={() => addImageToEvent(ev._key)}
-                              >
-                                Agregar imagen
+                                        </div>
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              ) : (
+                                <p className="text-xs text-[var(--admin-text-muted)]">Este hito no tiene fotos.</p>
+                              )}
+                              <AdminSelectorMedia
+                                boton="+ Agregar foto"
+                                media={media}
+                                excluir={(ev.images || []).map((img) => img.mediaId || img.media?.id)}
+                                onChange={(id) => addImageToEvent(ev._key, id)}
+                                altSugerido={ev.title.trim() ? `Foto de ${ev.title.trim()}` : undefined}
+                              />
+                            </div>
+
+                            <div className="sm:col-span-2">
+                              <AdminButton variante="danger" tamano="sm" type="button" onClick={() => removeEvent(ev._key)}>
+                                Quitar hito
                               </AdminButton>
                             </div>
                           </div>
-
-                          <div className="sm:col-span-2">
-                            <AdminButton
-                              variante="danger"
-                              tamano="sm"
-                              type="button"
-                              onClick={() => removeEvent(ev._key)}
-                            >
-                              Quitar hito
-                            </AdminButton>
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
+                        ) : null}
+                      </div>
+                    );
+                  }}
                 />
               )}
             </section>
+
+            {editingId ? (
+              <AdminOpcionesAvanzadas descripcion="Datos internos.">
+                <p className="text-xs text-[var(--admin-text-muted)] sm:col-span-2">
+                  Código interno: <code>{form.code || "—"}</code>. Posición en el listado:{" "}
+                  {Number(form.displayOrder) + 1}. Se cambia con «Reordenar».
+                </p>
+              </AdminOpcionesAvanzadas>
+            ) : null}
           </form>
         )}
       </AdminModal>
