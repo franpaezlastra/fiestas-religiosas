@@ -46,12 +46,15 @@ export function PaginaPerfil() {
   }
 
   if (!perfil) {
+    /* 400: el nombre de usuario del link no tiene un formato posible (^[a-z0-9_]{3,30}$ en el
+       backend), así que esa cuenta no existe; no es un error de datos del visitante. */
+    const noExiste = entry?.error?.code === "NOT_FOUND" || entry?.error?.status === 404 || entry?.error?.status === 400;
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <MensajeTienda
-          tono={entry?.error?.code === "NOT_FOUND" ? "info" : "error"}
-          titulo={entry?.error?.code === "NOT_FOUND" ? "Este perfil no existe" : "No pudimos cargar el perfil"}
-          texto={entry?.error?.code === "NOT_FOUND" ? "Puede que la cuenta se haya eliminado." : entry?.error?.message}
+          tono={noExiste ? "info" : "error"}
+          titulo={noExiste ? "Este perfil no existe" : "No pudimos cargar el perfil"}
+          texto={noExiste ? "Puede que la cuenta se haya eliminado." : entry?.error?.message}
           accion={<Boton to="/comunidad">Ir a la comunidad</Boton>}
         />
       </div>
