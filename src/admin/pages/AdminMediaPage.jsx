@@ -1,26 +1,26 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchAdminMedia,
-  removeMedia,
-  updateMedia,
-  uploadMedia,
-} from "../../redux/slices/mediaSlice";
+import { fetchAdminMedia, removeMedia, updateMedia } from "../../redux/slices/mediaSlice";
 import { mediaUrl } from "../utils/mediaUrl";
 import { useAdminPagination } from "../hooks/useAdminPagination";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
+import { AdminSubirImagenes } from "../components/AdminSubirImagenes";
 import {
   AdminAlert,
   AdminField,
   AdminInput,
   AdminPageHeader,
   AdminPagination,
+  AdminResumenErrores,
+  AdminSearch,
   AdminSection,
   AdminStatCard,
   AdminTextarea,
+  AdminToolbar,
 } from "../components/AdminForm";
 
 const emptyMeta = {
@@ -29,6 +29,15 @@ const emptyMeta = {
   photographer: "",
   takenYear: "",
   rightsHolder: "",
+};
+
+const MAXIMOS = { title: 200, altText: 300, photographer: 200, rightsHolder: 200 };
+const ETIQUETAS = {
+  title: "Título",
+  altText: "Qué se ve en la foto",
+  photographer: "Fotógrafo",
+  takenYear: "Año",
+  rightsHolder: "Derechos",
 };
 
 function metaFromItem(item) {
@@ -46,18 +55,21 @@ function metaFromItem(item) {
   };
 }
 
-function buildMetaBody(form) {
-  const body = {
-    title: form.title.trim(),
-    altText: form.altText.trim(),
-    photographer: form.photographer.trim(),
-    rightsHolder: form.rightsHolder.trim(),
-  };
-  if (form.takenYear.trim()) {
-    const y = Number(form.takenYear);
-    if (!Number.isNaN(y)) body.takenYear = y;
+/** Errores de los datos de una foto (sirve para subir y para editar). */
+function validarMeta(form, { original } = {}) {
+  const e = {};
+  for (const [campo, max] of Object.entries(MAXIMOS)) {
+    if (form[campo].trim().length > max) e[campo] = `Puede tener hasta ${max} caracteres.`;
   }
-  return body;
+  const anio = form.takenYear.trim();
+  if (anio) {
+    if (!/^\d{4}$/.test(anio) || Number(anio) < 1800 || Number(anio) > 2200)
+      e.takenYear = "Escribí el año con 4 números, por ejemplo 2019.";
+  } else if (original?.takenYear) {
+    /* El backend no acepta vaciarlo (no es nullable): se avisa en vez de fallar */
+    e.takenYear = "Por ahora el año se puede cambiar pero no borrar.";
+  }
+  return e;
 }
 
 export function AdminMediaPage() {
@@ -67,31 +79,48 @@ export function AdminMediaPage() {
   const confirm = useAdminConfirm();
 
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadMeta, setUploadMeta] = useState(emptyMeta);
-  const [pendingFiles, setPendingFiles] = useState(null);
 
   const [editOpen, setEditOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [editForm, setEditForm] = useState(emptyMeta);
+  const [errores, setErrores] = useState({});
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminMedia());
   }, [dispatch]);
 
-  const pager = useAdminPagination(items, { pageSize: 12 });
+  const filterFn = useCallback((list, q) => {
+    if (!q) return list;
+    return list.filter((item) => {
+      const m = metaFromItem(item);
+      return `${m.title} ${m.altText} ${m.photographer} ${m.takenYear} ${item.originalFilename || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, []);
+
+  const pager = useAdminPagination(items, { pageSize: 12, filterFn });
 
   const totalBytes = useMemo(
     () => items.reduce((sum, m) => sum + (Number(m.sizeBytes) || 0), 0),
     [items],
   );
 
+  const erroresSubida = validarMeta(uploadMeta);
+  /* Lo que se completa al subir se aplica a todas las fotos de esa subida */
+  const metadataSubida = Object.fromEntries(
+    Object.entries(uploadMeta)
+      .map(([k, v]) => [k, v.trim()])
+      .filter(([k, v]) => v && k !== "title"),
+  );
+
   function openUpload() {
     setUploadMeta(emptyMeta);
-    setPendingFiles(null);
     setError("");
     setUploadOpen(true);
   }
@@ -99,6 +128,7 @@ export function AdminMediaPage() {
   function openEdit(item) {
     setEditing(item);
     setEditForm(metaFromItem(item));
+    setErrores({});
     setDirty(false);
     setError("");
     setEditOpen(true);
@@ -111,83 +141,92 @@ export function AdminMediaPage() {
     setDirty(false);
   }
 
-  async function onUploadSubmit(e) {
-    e.preventDefault();
-    if (!pendingFiles?.length) {
-      setError("Elegí al menos una imagen.");
-      return;
-    }
-    setBusy(true);
-    setError("");
-    const metadata = buildMetaBody(uploadMeta);
-    const action = await dispatch(uploadMedia({ files: pendingFiles, metadata }));
-    setBusy(false);
-    if (action.meta.requestStatus === "rejected") {
-      setError(
-        action.payload?.message ||
-          "No se pudo subir. Configurá Cloudinary en el backend.",
-      );
-      return;
-    }
+  function setEditField(key, value) {
+    setDirty(true);
+    setErrores((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
+    setEditForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function onSubidas(medias) {
+    const lista = Array.isArray(medias) ? medias : [];
     setUploadOpen(false);
-    setPendingFiles(null);
-    setUploadMeta(emptyMeta);
+    dispatch(fetchAdminMedia());
     toast.push({
       type: "success",
-      message: `${pendingFiles.length} imagen(es) subida(s).`,
+      message:
+        lista.length === 1
+          ? "Foto subida. Ponele un título para encontrarla después."
+          : `${lista.length} fotos subidas.`,
     });
-    dispatch(fetchAdminMedia());
+    /* Con una sola foto, se abre para completar título y descripción */
+    if (lista.length === 1) openEdit(lista[0]);
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
   }
 
   async function onEditSubmit(e) {
     e.preventDefault();
     if (!editing) return;
-    const body = {
-      title: editForm.title.trim() || undefined,
-      altText: editForm.altText.trim() || undefined,
-      photographer: editForm.photographer.trim() || undefined,
-      rightsHolder: editForm.rightsHolder.trim() || undefined,
-    };
-    if (editForm.takenYear.trim()) {
-      body.takenYear = Number(editForm.takenYear);
+    setError("");
+    const original = metaFromItem(editing);
+    const encontrados = validarMeta(editForm, { original });
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
+      return;
     }
-    // Quitar undefined
-    Object.keys(body).forEach((k) => body[k] === undefined && delete body[k]);
+    /* Solo lo que cambió; un texto borrado se manda vacío para que se borre */
+    const body = {};
+    for (const campo of ["title", "altText", "photographer", "rightsHolder"]) {
+      const v = editForm[campo].trim();
+      if (v !== original[campo]) body[campo] = v;
+    }
+    if (editForm.takenYear.trim() && editForm.takenYear.trim() !== original.takenYear) {
+      body.takenYear = Number(editForm.takenYear.trim());
+    }
     if (!Object.keys(body).length) {
-      setError("Completá al menos un campo de metadata.");
+      closeEdit();
       return;
     }
 
     setSaving(true);
-    setError("");
     const action = await dispatch(updateMedia({ id: editing.id, body }));
     setSaving(false);
     if (action.meta.requestStatus === "rejected") {
-      setError(action.payload?.message || "No se pudo guardar");
+      const { errores: delServidor, general } = erroresDeApi(
+        action.payload,
+        (path) => (ETIQUETAS[path[0]] ? path[0] : null),
+        { campoSlug: null },
+      );
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
-    toast.push({ type: "success", message: "Metadata actualizada." });
+    toast.push({ type: "success", message: "Datos de la foto guardados." });
     closeEdit();
     dispatch(fetchAdminMedia());
   }
 
   async function onDelete(item) {
+    const nombre = metaFromItem(item).title || item.originalFilename || "esta foto";
     const ok = await confirm.ask({
-      title: "Borrar imagen",
-      message: `¿Borrar «${item.originalFilename || item.id}»? Si está en uso en fiestas/personas/libros, el backend puede rechazar la operación.`,
-      confirmLabel: "Borrar",
+      title: "Borrar foto",
+      message: `¿Borrar «${nombre}» de la biblioteca? Se borra para siempre. Si la foto está en una fiesta, persona, cronología o libro, no se puede borrar: primero quitala de ahí.`,
+      confirmLabel: "Borrar foto",
     });
     if (!ok) return;
     const action = await dispatch(removeMedia(item.id));
     if (action.meta.requestStatus === "rejected") {
       toast.push({
         type: "error",
-        message: action.payload?.message || "No se pudo borrar (¿en uso?)",
+        message: action.payload?.message || "No se pudo borrar.",
       });
       return;
     }
     if (editing?.id === item.id) closeEdit();
-    toast.push({ type: "success", message: "Imagen eliminada." });
+    toast.push({ type: "success", message: "Foto borrada." });
   }
 
   return (
@@ -195,27 +234,17 @@ export function AdminMediaPage() {
       {confirm.dialog}
       <AdminPageHeader
         title="Imágenes"
-        subtitle="Biblioteca Cloudinary. Subí, editá metadata y asociá en fiestas/personas/libros."
+        subtitle="Todas las fotos del sitio. Las que subas acá se pueden usar en fiestas, personas, cronologías y libros."
         actions={
           <AdminButton tamano="sm" onClick={openUpload}>
-            + Subir imágenes
+            + Subir fotos
           </AdminButton>
         }
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
-        <AdminStatCard label="Total imágenes" value={items.length} />
-        <AdminStatCard
-          label="Peso aprox."
-          value={`${(totalBytes / 1e6).toFixed(1)} MB`}
-        />
-      </div>
-
-      <div className="mb-6">
-        <AdminAlert type="info">
-          Máximo 5 archivos por carga y 15 MB por imagen. La metadata se puede
-          completar al subir o editar después.
-        </AdminAlert>
+        <AdminStatCard label="Fotos" value={items.length} />
+        <AdminStatCard label="Peso total" value={`${(totalBytes / 1e6).toFixed(1).replace(".", ",")} MB`} />
       </div>
 
       {items.length === 0 ? (
@@ -224,18 +253,33 @@ export function AdminMediaPage() {
           style={{ borderRadius: "var(--radius-lg)" }}
         >
           <p className="mb-4 text-sm text-[var(--admin-text-muted)]">
-            Todavía no hay imágenes en la biblioteca.
+            Todavía no hay fotos en la biblioteca.
           </p>
           <AdminButton tamano="sm" onClick={openUpload}>
-            Subí la primera
+            + Subir fotos
           </AdminButton>
         </div>
       ) : (
         <>
+          <AdminToolbar
+            search={
+              <AdminSearch
+                value={pager.query}
+                onChange={pager.setQuery}
+                placeholder="Buscar por título, descripción, fotógrafo o año…"
+              />
+            }
+          />
+          {pager.total === 0 ? (
+            <p className="py-10 text-center text-sm text-[var(--admin-text-muted)]">
+              Ninguna foto coincide con «{pager.query}».
+            </p>
+          ) : null}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {pager.pageItems.map((item) => {
               const url = mediaUrl(item);
               const meta = metaFromItem(item);
+              const nombre = meta.title || item.originalFilename || "Sin título";
               return (
                 <figure
                   key={item.id}
@@ -246,25 +290,25 @@ export function AdminMediaPage() {
                     <img
                       src={url}
                       alt={meta.altText || meta.title || ""}
+                      loading="lazy"
                       className="aspect-[4/3] w-full object-cover"
                     />
                   ) : (
                     <div className="flex aspect-[4/3] items-center justify-center bg-[var(--admin-bg)] text-xs text-[var(--admin-text-muted)]">
-                      Sin URL
+                      Sin vista previa
                     </div>
                   )}
                   <figcaption className="space-y-2 p-3">
-                    <p className="truncate text-sm font-medium text-[var(--admin-text)]">
-                      {meta.title || item.originalFilename || "Sin título"}
-                    </p>
+                    <p className="truncate text-sm font-medium text-[var(--admin-text)]">{nombre}</p>
                     <p className="truncate text-xs text-[var(--admin-text-muted)]">
-                      {item.originalFilename}
-                      {meta.photographer ? ` · ${meta.photographer}` : ""}
+                      {[meta.photographer, meta.takenYear].filter(Boolean).join(" · ") ||
+                        (meta.title ? item.originalFilename : "Sin datos")}
                     </p>
                     <div className="flex gap-2 pt-1">
                       <AdminButton
                         variante="secondary"
                         tamano="sm"
+                        aria-label={`Editar ${nombre}`}
                         onClick={() => openEdit(item)}
                       >
                         Editar
@@ -272,6 +316,7 @@ export function AdminMediaPage() {
                       <AdminButton
                         variante="danger"
                         tamano="sm"
+                        aria-label={`Borrar ${nombre}`}
                         onClick={() => onDelete(item)}
                       >
                         Borrar
@@ -297,90 +342,53 @@ export function AdminMediaPage() {
 
       <AdminModal
         open={uploadOpen}
-        onClose={() => !busy && setUploadOpen(false)}
-        title="Subir imágenes"
+        onClose={() => setUploadOpen(false)}
+        title="Subir fotos"
         size="md"
-        dirty={Boolean(pendingFiles?.length)}
         footer={
-          <AdminModalActions
-            formId="media-upload-form"
-            onCancel={() => setUploadOpen(false)}
-            saving={busy}
-            submitLabel={busy ? "Subiendo…" : "Subir"}
-            dirty={Boolean(pendingFiles?.length)}
-          />
+          <AdminButton variante="secondary" onClick={() => setUploadOpen(false)}>
+            Cerrar
+          </AdminButton>
         }
       >
-        <form id="media-upload-form" onSubmit={onUploadSubmit}>
-          <AdminSection title="Archivos">
-            <AdminField label="Imágenes" required span={2}>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="block w-full text-sm text-[var(--admin-text)]"
-                disabled={busy}
-                onChange={(e) => setPendingFiles(e.target.files)}
-              />
-            </AdminField>
-          </AdminSection>
-          <AdminSection title="Metadata (opcional, aplica a todos)">
-            <AdminField label="Título" span={2}>
-              <AdminInput
-                value={uploadMeta.title}
-                onChange={(e) =>
-                  setUploadMeta((f) => ({ ...f, title: e.target.value }))
-                }
-              />
-            </AdminField>
-            <AdminField label="Texto alt" span={2}>
-              <AdminInput
-                value={uploadMeta.altText}
-                onChange={(e) =>
-                  setUploadMeta((f) => ({ ...f, altText: e.target.value }))
-                }
-              />
-            </AdminField>
-            <AdminField label="Fotógrafo">
-              <AdminInput
-                value={uploadMeta.photographer}
-                onChange={(e) =>
-                  setUploadMeta((f) => ({ ...f, photographer: e.target.value }))
-                }
-              />
-            </AdminField>
-            <AdminField label="Año">
-              <AdminInput
-                type="number"
-                min={1800}
-                max={2200}
-                value={uploadMeta.takenYear}
-                onChange={(e) =>
-                  setUploadMeta((f) => ({ ...f, takenYear: e.target.value }))
-                }
-              />
-            </AdminField>
-            <AdminField label="Titular de derechos" span={2}>
-              <AdminInput
-                value={uploadMeta.rightsHolder}
-                onChange={(e) =>
-                  setUploadMeta((f) => ({ ...f, rightsHolder: e.target.value }))
-                }
-              />
-            </AdminField>
-          </AdminSection>
-          {error ? (
-            <div className="py-3">
-              <AdminAlert type="error">{error}</AdminAlert>
-            </div>
-          ) : null}
-        </form>
+        <AdminSection
+          title="Datos para todas (opcional)"
+          description="Si todas las fotos son del mismo fotógrafo, completalo antes de soltarlas. El título y la descripción se ponen después, foto por foto."
+        >
+          <AdminField label="Fotógrafo" campo="photographer" error={erroresSubida.photographer}>
+            <AdminInput
+              value={uploadMeta.photographer}
+              onChange={(e) => setUploadMeta((f) => ({ ...f, photographer: e.target.value }))}
+            />
+          </AdminField>
+          <AdminField label="Año" campo="takenYear" error={erroresSubida.takenYear}>
+            <AdminInput
+              inputMode="numeric"
+              placeholder="2019"
+              value={uploadMeta.takenYear}
+              onChange={(e) => setUploadMeta((f) => ({ ...f, takenYear: e.target.value }))}
+            />
+          </AdminField>
+          <AdminField label="Derechos" span={2} hint="Quién tiene los derechos, si no es el fotógrafo." campo="rightsHolder" error={erroresSubida.rightsHolder}>
+            <AdminInput
+              value={uploadMeta.rightsHolder}
+              onChange={(e) => setUploadMeta((f) => ({ ...f, rightsHolder: e.target.value }))}
+            />
+          </AdminField>
+        </AdminSection>
+        <div className="pt-2">
+          <AdminSubirImagenes
+            onSubidas={onSubidas}
+            metadata={metadataSubida}
+            disabled={Object.keys(erroresSubida).length > 0}
+          />
+        </div>
       </AdminModal>
 
       <AdminModal
         open={editOpen}
         onClose={closeEdit}
-        title="Editar metadata"
+        title="Datos de la foto"
         size="md"
         dirty={dirty}
         footer={
@@ -394,67 +402,54 @@ export function AdminMediaPage() {
         }
       >
         {editing ? (
-          <form id="media-edit-form" onSubmit={onEditSubmit}>
+          <form id="media-edit-form" ref={formRef} onSubmit={onEditSubmit} noValidate>
             {mediaUrl(editing) ? (
               <img
                 src={mediaUrl(editing)}
                 alt=""
-                className="mb-4 aspect-[16/9] w-full object-cover"
+                className="mb-2 max-h-72 w-full object-contain bg-[var(--admin-bg)]"
                 style={{ borderRadius: "var(--radius-md)" }}
               />
             ) : null}
-            <p className="mb-4 truncate text-xs text-[var(--admin-text-muted)]">
-              {editing.originalFilename} · {editing.id}
-            </p>
-            <AdminSection title="Metadata">
-              <AdminField label="Título" span={2}>
-                <AdminInput
-                  value={editForm.title}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setEditForm((f) => ({ ...f, title: e.target.value }));
-                  }}
-                />
+            {editing.originalFilename ? (
+              <p className="mb-4 truncate text-xs text-[var(--admin-text-muted)]">
+                Archivo: {editing.originalFilename}
+              </p>
+            ) : null}
+            <AdminResumenErrores errores={errores} etiquetas={ETIQUETAS} />
+            <AdminSection title="Lo básico">
+              <AdminField
+                label="Título"
+                span={2}
+                campo="title"
+                error={errores.title}
+                max={200}
+                largo={editForm.title.length}
+                hint="Para encontrarla en la biblioteca. Ej.: Procesión de la Virgen del Valle"
+              >
+                <AdminInput value={editForm.title} onChange={(e) => setEditField("title", e.target.value)} />
               </AdminField>
-              <AdminField label="Texto alt" span={2}>
-                <AdminTextarea
-                  rows={2}
-                  value={editForm.altText}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setEditForm((f) => ({ ...f, altText: e.target.value }));
-                  }}
-                />
+              <AdminField
+                label="Qué se ve en la foto"
+                span={2}
+                campo="altText"
+                error={errores.altText}
+                max={300}
+                largo={editForm.altText.length}
+                hint="Lo leen las personas ciegas y Google. Una frase: «Peregrinos subiendo al santuario con antorchas»."
+              >
+                <AdminTextarea rows={2} value={editForm.altText} onChange={(e) => setEditField("altText", e.target.value)} />
               </AdminField>
-              <AdminField label="Fotógrafo">
-                <AdminInput
-                  value={editForm.photographer}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setEditForm((f) => ({ ...f, photographer: e.target.value }));
-                  }}
-                />
+            </AdminSection>
+            <AdminSection title="Créditos">
+              <AdminField label="Fotógrafo" campo="photographer" error={errores.photographer}>
+                <AdminInput value={editForm.photographer} onChange={(e) => setEditField("photographer", e.target.value)} />
               </AdminField>
-              <AdminField label="Año">
-                <AdminInput
-                  type="number"
-                  min={1800}
-                  max={2200}
-                  value={editForm.takenYear}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setEditForm((f) => ({ ...f, takenYear: e.target.value }));
-                  }}
-                />
+              <AdminField label="Año" campo="takenYear" error={errores.takenYear}>
+                <AdminInput inputMode="numeric" placeholder="2019" value={editForm.takenYear} onChange={(e) => setEditField("takenYear", e.target.value)} />
               </AdminField>
-              <AdminField label="Titular de derechos" span={2}>
-                <AdminInput
-                  value={editForm.rightsHolder}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setEditForm((f) => ({ ...f, rightsHolder: e.target.value }));
-                  }}
-                />
+              <AdminField label="Derechos" span={2} campo="rightsHolder" error={errores.rightsHolder} hint="Quién tiene los derechos, si no es el fotógrafo.">
+                <AdminInput value={editForm.rightsHolder} onChange={(e) => setEditField("rightsHolder", e.target.value)} />
               </AdminField>
             </AdminSection>
             {error ? (

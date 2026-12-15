@@ -347,6 +347,50 @@ await paso("Libros: editar intercambia números de personas sin chocar y conserv
   return `${nota}; ${personasReq.length} cambios de personas; idiomas ${idiomas}`;
 });
 
+/* ---------- Imágenes ---------- */
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+await paso("Imágenes: subir una foto abre sus datos y guarda título y fotógrafo", async () => {
+  await limpiarLog();
+  await abrir("media", "+ Subir fotos");
+  const d = dialog();
+  await d.getByLabel("Fotógrafo").fill("[PRUEBA] Fotógrafa");
+  await d.locator('input[type="file"]').setInputFiles({ name: "prueba.png", mimeType: "image/png", buffer: PNG_1PX });
+  await page.getByRole("dialog", { name: "Datos de la foto" }).waitFor({ timeout: 8000 });
+  const post = ultimo(await log(), "POST", /\/admin\/media$/);
+  assert(post?.status === 201, `POST ${post?.status} ${post?.code || ""}`);
+  const e = dialog();
+  assert((await e.getByLabel("Fotógrafo").inputValue()) === "[PRUEBA] Fotógrafa", "no aplicó el fotógrafo de la subida");
+  await e.getByLabel("Título").fill("[PRUEBA] Foto de prueba");
+  await e.getByLabel("Fotógrafo").fill("");
+  await guardar();
+  const patch = ultimo(await log(), "PATCH", /\/admin\/media\//);
+  assert(patch?.status === 200, `PATCH ${patch?.status} ${patch?.code || ""} ${JSON.stringify(patch?.details || "")}`);
+  assert(patch.body.photographer === "", "no mandó el fotógrafo borrado");
+  return `PATCH ${JSON.stringify(patch.body)}`;
+});
+
+await paso("Imágenes: borrar el año avisa en el campo (el backend no lo deja)", async () => {
+  await limpiarLog();
+  await page.goto(`${BASE}/admin/media`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /^Editar \[PRUEBA\] Foto de prueba/ }).first().click();
+  const d = dialog();
+  await d.getByLabel("Año").fill("2019");
+  await guardar();
+  await page.getByRole("button", { name: /^Editar \[PRUEBA\] Foto de prueba/ }).first().click();
+  await dialog().getByLabel("Año").fill("");
+  await guardar();
+  const patches = (await log()).filter((x) => x.method === "PATCH");
+  assert(patches.length === 1 && patches[0].body.takenYear === 2019, `PATCH: ${JSON.stringify(patches.map((x) => x.body))}`);
+  assert(await dialog().getByText("se puede cambiar pero no borrar").isVisible(), "no avisa");
+  await page.keyboard.press("Escape");
+  const cerrarIgual = page.getByRole("button", { name: "Cerrar igual" });
+  if (await cerrarIgual.isVisible().catch(() => false)) await cerrarIgual.click();
+});
+
 /* ---------- Redes ---------- */
 await paso("Redes: editar una red (antes fallaba siempre)", async () => {
   await limpiarLog();
