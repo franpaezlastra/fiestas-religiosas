@@ -31,11 +31,12 @@ export function useOpcionesComunidad() {
   const fromHoliness = useSelector((s) => s.people.fromHoliness);
   const peopleStatus = useSelector((s) => s.people.status);
 
+  /* Los tres thunks tienen `condition`: si ya están en Redux (o en camino) no se vuelven a pedir. */
   useEffect(() => {
     dispatch(fetchPublicCelebrations());
     dispatch(fetchPublicPeople());
-    if (provincesStatus === "idle") dispatch(fetchProvinces());
-  }, [dispatch, provincesStatus]);
+    dispatch(fetchProvinces());
+  }, [dispatch]);
 
   const fiestas = useMemo(() => {
     const api = selectFiestasForUi({ publicItems: celebrations })
