@@ -1,0 +1,2032 @@
+{
+  "$comentario": "Mantenido a mano. Forma de la respuesta y errores propios de cada endpoint (ver cabecera de generar.mjs). data: objeto | lista | cursor ({items,nextCursor}) | nulo|objeto. camposCompletos: true = la lista de campos es exhaustiva y verificar.mjs marca lecturas de campos que no vienen.",
+  "erroresGlobales": {
+    "formato": "{ error: { code, message, details? } } (src/shared/http/error-handler.ts:13-20)",
+    "codigos": {
+      "ROUTE_NOT_FOUND": 404,
+      "INVALID_REQUEST": "400 (details = issues de Zod)",
+      "AUTHENTICATION_REQUIRED": 401,
+      "UNIQUE_CONSTRAINT": "409 (Prisma P2002)",
+      "USERNAME_TAKEN": 409,
+      "PROVINCE_NOT_FOUND": 404,
+      "DATABASE_ERROR": "400 (otro error de Prisma, ej. FK inexistente)",
+      "MEDIA_UPLOAD_TOO_LARGE": 413,
+      "MEDIA_UPLOAD_LIMIT": 400,
+      "RATE_LIMIT_EXCEEDED": 429,
+      "INTERNAL_ERROR": 500
+    }
+  },
+  "sinEndpoint": [
+    {
+      "que": "GET /admin/books/{id}",
+      "detalle": "No hay detalle de libro para admin: usar la fila de GET /admin/books (src/modules/books/book.routes.ts:29-34)."
+    },
+    {
+      "que": "GET /admin/social-links",
+      "detalle": "Solo POST y DELETE en admin; la lista sale de GET /public/social-links (src/modules/social/social.routes.ts:14-41)."
+    },
+    {
+      "que": "GET /admin/videos/{id}",
+      "detalle": "No existe (src/modules/videos/video.routes.ts:15-49)."
+    },
+    {
+      "que": "PUT .../reorder",
+      "detalle": "Ningún módulo tiene reorder: se reordena con PATCH de displayOrder."
+    },
+    {
+      "que": "DELETE /admin/books/{bookId}/news/{newsId}",
+      "detalle": "No existe: se retira pasándola a DRAFT."
+    },
+    {
+      "que": "DELETE /admin/products/{id}",
+      "detalle": "No existe: se desactiva con isActive=false."
+    },
+    {
+      "que": "/public/conferences y /admin/conferences",
+      "detalle": "No existe ningún módulo de conferencias."
+    },
+    {
+      "que": "Envíos (cotización, sucursales, dirección)",
+      "detalle": "No existe."
+    }
+  ],
+  "endpoints": {
+    "POST /auth/login": {
+      "data": "objeto",
+      "campos": [
+        "admin"
+      ],
+      "errores": [
+        "INVALID_CREDENTIALS",
+        "RATE_LIMIT_EXCEEDED"
+      ],
+      "notas": "Deja la cookie de sesión de admin. El limitador de este login usa el handler por defecto de express-rate-limit: el 429 NO trae {error}."
+    },
+    "GET /auth/me": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "lastLoginAt"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "ADMIN_UNAVAILABLE"
+      ]
+    },
+    "POST /auth/logout": {},
+    "POST /users/auth/login": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "bio",
+        "province",
+        "avatarUrl",
+        "hasPassword"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "INVALID_CREDENTIALS",
+        "EMAIL_NOT_VERIFIED",
+        "ACCOUNT_SUSPENDED"
+      ]
+    },
+    "GET /users/auth/me": {
+      "data": "nulo|objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "bio",
+        "province",
+        "avatarUrl",
+        "hasPassword"
+      ],
+      "camposCompletos": true,
+      "notas": "Sin sesión responde 200 {data: null} (no 401). apiClient devuelve body.data ?? body: con data null devuelve el body entero."
+    },
+    "POST /users/auth/logout": {},
+    "POST /users/auth/register": {
+      "data": "objeto",
+      "campos": [
+        "emailVerificationRequired"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_TERMS_INVALID",
+        "REGISTRATION_UNAVAILABLE",
+        "VERIFICATION_EMAIL_UNAVAILABLE",
+        "USERNAME_TAKEN",
+        "UNIQUE_CONSTRAINT",
+        "ANTI_BOT_INVALID",
+        "ANTI_BOT_UNAVAILABLE"
+      ],
+      "notas": "No abre sesión."
+    },
+    "POST /users/auth/verify-email": {
+      "errores": [
+        "EMAIL_TOKEN_INVALID"
+      ]
+    },
+    "POST /users/auth/resend-verification": {
+      "errores": [
+        "REGISTRATION_UNAVAILABLE",
+        "ANTI_BOT_INVALID",
+        "ANTI_BOT_UNAVAILABLE"
+      ]
+    },
+    "POST /users/auth/forgot-password": {
+      "errores": [
+        "PASSWORD_RECOVERY_UNAVAILABLE",
+        "ANTI_BOT_INVALID",
+        "ANTI_BOT_UNAVAILABLE"
+      ]
+    },
+    "POST /users/auth/reset-password": {
+      "errores": [
+        "PASSWORD_RESET_TOKEN_INVALID"
+      ]
+    },
+    "POST /me/password": {
+      "auth": "usuario",
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_CREDENTIALS",
+        "PASSWORD_CHANGE_CONFLICT"
+      ],
+      "notas": "Sin middleware: la cookie de comunidad se valida dentro del servicio."
+    },
+    "POST /me/delete-account": {
+      "auth": "usuario",
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_CREDENTIALS",
+        "ACCOUNT_DELETE_CONFLICT"
+      ],
+      "notas": "Sin middleware: la cookie de comunidad se valida dentro del servicio."
+    },
+    "PATCH /me": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "bio",
+        "province",
+        "avatarUrl",
+        "hasPassword"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "PROVINCE_NOT_FOUND",
+        "USERNAME_TAKEN"
+      ]
+    },
+    "POST /me/avatar": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "bio",
+        "province",
+        "avatarUrl",
+        "hasPassword"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "MEDIA_FILE_REQUIRED",
+        "AVATAR_UPDATE_CONFLICT",
+        "MEDIA_UPLOAD_FAILED",
+        "MEDIA_STORAGE_NOT_CONFIGURED"
+      ]
+    },
+    "DELETE /me/avatar": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "bio",
+        "province",
+        "avatarUrl",
+        "hasPassword"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "AVATAR_UPDATE_CONFLICT"
+      ]
+    },
+    "GET /me/posts": {
+      "data": "cursor",
+      "campos": [
+        "items",
+        "nextCursor"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_CURSOR_INVALID"
+      ],
+      "notas": "items: id, slug, title, celebrationId, provinceId, yearAttended, status, publishedAt, createdAt, updatedAt, moderationNote."
+    },
+    "POST /community/posts": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_CELEBRATION_INVALID",
+        "COMMUNITY_PROVINCE_MISMATCH",
+        "PROVINCE_NOT_FOUND",
+        "COMMUNITY_PEOPLE_INVALID"
+      ]
+    },
+    "GET /community/posts/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images",
+        "moderationNote"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ]
+    },
+    "PATCH /community/posts/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_INCOMPLETE",
+        "COMMUNITY_CELEBRATION_INVALID",
+        "COMMUNITY_PROVINCE_MISMATCH",
+        "PROVINCE_NOT_FOUND",
+        "COMMUNITY_PEOPLE_INVALID"
+      ],
+      "notas": "Solo DRAFT o PUBLISHED del autor. personIds reemplaza la lista."
+    },
+    "DELETE /community/posts/{id}": {
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ],
+      "notas": "Solo borradores (DRAFT); otro estado → 404."
+    },
+    "POST /community/posts/{id}/images": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "caption",
+        "displayOrder",
+        "isCover",
+        "url"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "MEDIA_FILE_REQUIRED",
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_IMAGE_LIMIT",
+        "MEDIA_UPLOAD_FAILED",
+        "MEDIA_STORAGE_NOT_CONFIGURED"
+      ]
+    },
+    "PATCH /community/posts/{id}/images": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_GALLERY_CHANGED"
+      ],
+      "notas": "Hay que mandar TODAS las fotos actuales (ni una más ni una menos)."
+    },
+    "DELETE /community/posts/{id}/images/{imageId}": {
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_IMAGE_NOT_FOUND"
+      ]
+    },
+    "POST /community/posts/{id}/submit": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_NOT_DRAFT",
+        "COMMUNITY_POST_INCOMPLETE"
+      ]
+    },
+    "POST /community/posts/{id}/comments": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "postId",
+        "parentId",
+        "body",
+        "createdAt",
+        "updatedAt",
+        "removedAt",
+        "author",
+        "repliesCount",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND",
+        "COMMUNITY_COMMENT_REPLY_DEPTH",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    },
+    "PATCH /community/posts/{id}/comments/{commentId}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "postId",
+        "parentId",
+        "body",
+        "createdAt",
+        "updatedAt",
+        "removedAt",
+        "author",
+        "repliesCount",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND"
+      ]
+    },
+    "POST /community/posts/{id}/reports": {
+      "data": "objeto",
+      "campos": [
+        "reported"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_REPORT_ALREADY_EXISTS",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    },
+    "POST /community/posts/{id}/comments/{commentId}/reports": {
+      "data": "objeto",
+      "campos": [
+        "reported"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND",
+        "COMMUNITY_REPORT_ALREADY_EXISTS",
+        "RATE_LIMIT_EXCEEDED"
+      ]
+    },
+    "GET /community/posts/{id}/comments/{commentId}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND"
+      ]
+    },
+    "GET /community/posts/{id}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ]
+    },
+    "PUT /community/posts/{id}/comments/{commentId}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND"
+      ],
+      "status": "200|201"
+    },
+    "PUT /community/posts/{id}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ],
+      "status": "200|201"
+    },
+    "DELETE /community/posts/{id}/comments/{commentId}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_COMMENT_NOT_FOUND"
+      ]
+    },
+    "DELETE /community/posts/{id}/like": {
+      "data": "objeto",
+      "campos": [
+        "likedByMe",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ]
+    },
+    "GET /public/provinces": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "name",
+        "slug"
+      ]
+    },
+    "GET /public/celebrations": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "provinceId",
+        "province",
+        "translation",
+        "schedules",
+        "primaryImage",
+        "books",
+        "latitude",
+        "longitude",
+        "status",
+        "isFeatured",
+        "showOnMap",
+        "showOnCalendar",
+        "displayOrder"
+      ],
+      "notas": "Localizado: translation (no translations). primaryImage.media trae storageKey, no url."
+    },
+    "GET /public/celebrations/{celebrationId}/images": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "mediaId",
+        "isPrimary",
+        "displayOrder",
+        "translation",
+        "media"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND"
+      ]
+    },
+    "GET /public/people": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "translation",
+        "images",
+        "contributions",
+        "bookAppearances",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "status"
+      ],
+      "notas": "Localizado: translation. Sin ?locale el valor por defecto es es."
+    },
+    "GET /public/people/featured": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "translation",
+        "images",
+        "contributions",
+        "bookAppearances",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "status"
+      ],
+      "notas": "Localizado: translation. Sin ?locale el valor por defecto es es."
+    },
+    "GET /public/people/holiness": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "translation",
+        "images",
+        "contributions",
+        "bookAppearances",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "status"
+      ],
+      "notas": "Localizado: translation. Sin ?locale el valor por defecto es es."
+    },
+    "GET /public/people/{slug}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "translation",
+        "images",
+        "contributions",
+        "bookAppearances",
+        "isFeatured",
+        "canonizationStage"
+      ],
+      "errores": [
+        "PERSON_NOT_FOUND"
+      ]
+    },
+    "GET /public/timelines": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "code",
+        "displayOrder",
+        "translation",
+        "events"
+      ]
+    },
+    "GET /public/videos": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "provider",
+        "externalId",
+        "durationSeconds",
+        "sourcePublishedAt",
+        "displayOrder",
+        "translation",
+        "watchUrl",
+        "embedUrl"
+      ]
+    },
+    "GET /public/books": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "isbn",
+        "publicationDate",
+        "translation",
+        "images",
+        "contributors",
+        "celebrations",
+        "people"
+      ]
+    },
+    "GET /public/books/{bookId}/news": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "title",
+        "slug",
+        "publishedAt",
+        "coverImage"
+      ],
+      "errores": [
+        "BOOK_NOT_FOUND"
+      ],
+      "notas": "No lee ?locale."
+    },
+    "GET /public/books/{bookId}/news/{slug}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "title",
+        "slug",
+        "publishedAt",
+        "body",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "BOOK_NEWS_NOT_FOUND"
+      ],
+      "notas": "No lee ?locale. images: mediaId, displayOrder, isCover, url."
+    },
+    "GET /public/social-links": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "platform",
+        "url",
+        "displayOrder"
+      ]
+    },
+    "GET /public/products": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "sku",
+        "price",
+        "currency",
+        "stock",
+        "isAvailable",
+        "book"
+      ],
+      "camposCompletos": true,
+      "notas": "book: {id, title, coverImage}. price es string con 2 decimales."
+    },
+    "GET /public/community/posts": {
+      "data": "cursor",
+      "campos": [
+        "items",
+        "nextCursor"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_CURSOR_INVALID"
+      ],
+      "notas": "items: id, slug, title, celebrationId, provinceId, publishedAt, author, coverImage, likesCount."
+    },
+    "GET /public/community/posts/{id}/comments": {
+      "data": "cursor",
+      "campos": [
+        "items",
+        "nextCursor"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_COMMENT_CURSOR_INVALID"
+      ]
+    },
+    "GET /public/community/posts/{slug}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "publishedAt",
+        "author",
+        "body",
+        "yearAttended",
+        "personIds",
+        "images",
+        "likesCount"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ]
+    },
+    "GET /public/community/users/{username}": {
+      "data": "objeto",
+      "campos": [
+        "username",
+        "displayName",
+        "bio",
+        "province",
+        "avatarUrl"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_PROFILE_NOT_FOUND"
+      ],
+      "notas": "No trae id ni createdAt."
+    },
+    "POST /public/checkout": {
+      "data": "objeto",
+      "campos": [
+        "orderId",
+        "orderNumber",
+        "checkoutUrl",
+        "expiresAt"
+      ],
+      "camposCompletos": true,
+      "headersObligatorios": [
+        "Idempotency-Key"
+      ],
+      "errores": [
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "CHECKOUT_EXPIRED",
+        "CHECKOUT_NOT_ACTIVE",
+        "PRODUCT_NOT_FOUND",
+        "PRODUCT_NOT_ACTIVE",
+        "CURRENCY_MISMATCH",
+        "INSUFFICIENT_STOCK",
+        "CHECKOUT_FRONTEND_NOT_CONFIGURED",
+        "MERCADO_PAGO_ERROR",
+        "MERCADO_PAGO_NOT_CONFIGURED"
+      ],
+      "notas": "No hay dirección de envío en el body."
+    },
+    "GET /public/orders/{orderId}/status": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "orderNumber",
+        "status",
+        "total",
+        "currency",
+        "expiresAt",
+        "updatedAt",
+        "payment"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "ORDER_NOT_FOUND"
+      ]
+    },
+    "POST /webhooks/mercado-pago": {
+      "data": "objeto",
+      "campos": [
+        "received"
+      ],
+      "errores": [
+        "WEBHOOK_NOT_CONFIGURED",
+        "INVALID_WEBHOOK_SIGNATURE",
+        "WEBHOOK_ID_MISMATCH",
+        "PAYMENT_NOT_FOUND"
+      ],
+      "notas": "Lo llama Mercado Pago, no el frontend."
+    },
+    "GET /internal/jobs/expire-orders": {
+      "auth": "job",
+      "data": "objeto",
+      "campos": [
+        "examined",
+        "released",
+        "paid",
+        "deferred"
+      ],
+      "errores": [
+        "INVALID_JOB_CREDENTIALS"
+      ],
+      "notas": "Cron: header Authorization con el secreto del job."
+    },
+    "GET /admin/community/posts": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "author"
+      ],
+      "notas": "Solo cola PENDING."
+    },
+    "GET /admin/community/posts/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images",
+        "author",
+        "moderationActions"
+      ],
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND"
+      ]
+    },
+    "POST /admin/community/posts/{id}/approve": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images",
+        "author",
+        "moderationActions"
+      ],
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_NOT_PENDING"
+      ]
+    },
+    "POST /admin/community/posts/{id}/reject": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "slug",
+        "title",
+        "celebrationId",
+        "provinceId",
+        "yearAttended",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "personIds",
+        "images",
+        "author",
+        "moderationActions"
+      ],
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_POST_NOT_PENDING"
+      ]
+    },
+    "GET /admin/community/reports": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "hasMore"
+      ],
+      "campos": [
+        "postId",
+        "postTitle",
+        "commentId",
+        "commentExcerpt",
+        "reportCount",
+        "latestReportAt"
+      ],
+      "notas": "Sin total: pagination.hasMore."
+    },
+    "GET /admin/community/reports/{id}": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "hasMore"
+      ],
+      "campos": [
+        "id",
+        "reason",
+        "createdAt",
+        "reporter"
+      ],
+      "notas": "{id} es el postId; ?commentId para el grupo de un comentario."
+    },
+    "POST /admin/community/reports/{id}/dismiss": {
+      "data": "objeto",
+      "campos": [
+        "postId",
+        "commentId",
+        "resolution",
+        "resolvedAt",
+        "resolvedById",
+        "resolvedCount"
+      ],
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_REPORT_GROUP_NOT_PENDING"
+      ]
+    },
+    "POST /admin/community/reports/{id}/remove-content": {
+      "data": "objeto",
+      "campos": [
+        "postId",
+        "commentId",
+        "resolution",
+        "resolvedAt",
+        "resolvedById",
+        "resolvedCount"
+      ],
+      "errores": [
+        "COMMUNITY_POST_NOT_FOUND",
+        "COMMUNITY_REPORT_GROUP_NOT_PENDING"
+      ]
+    },
+    "GET /admin/community/users": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "status",
+        "suspendedUntil",
+        "canPublishDirectly",
+        "createdAt"
+      ],
+      "notas": "No filtra por estado."
+    },
+    "PATCH /admin/community/users/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "status",
+        "suspendedUntil",
+        "canPublishDirectly",
+        "createdAt"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_USER_NOT_FOUND"
+      ]
+    },
+    "POST /admin/community/users/{id}/suspend": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "status",
+        "suspendedUntil",
+        "canPublishDirectly",
+        "createdAt"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_USER_NOT_FOUND"
+      ]
+    },
+    "POST /admin/community/users/{id}/reactivate": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "email",
+        "username",
+        "displayName",
+        "emailVerifiedAt",
+        "status",
+        "suspendedUntil",
+        "canPublishDirectly",
+        "createdAt"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "COMMUNITY_USER_NOT_FOUND"
+      ]
+    },
+    "GET /admin/celebrations": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "provinceId",
+        "province",
+        "locality",
+        "placeName",
+        "latitude",
+        "longitude",
+        "status",
+        "isFeatured",
+        "showOnMap",
+        "showOnCalendar",
+        "displayOrder",
+        "publishedAt",
+        "translations",
+        "schedules",
+        "images",
+        "books"
+      ]
+    },
+    "GET /admin/celebrations/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "provinceId",
+        "province",
+        "locality",
+        "placeName",
+        "latitude",
+        "longitude",
+        "status",
+        "isFeatured",
+        "showOnMap",
+        "showOnCalendar",
+        "displayOrder",
+        "publishedAt",
+        "translations",
+        "schedules",
+        "images",
+        "books"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND"
+      ]
+    },
+    "POST /admin/celebrations": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "provinceId",
+        "province",
+        "locality",
+        "placeName",
+        "latitude",
+        "longitude",
+        "status",
+        "isFeatured",
+        "showOnMap",
+        "showOnCalendar",
+        "displayOrder",
+        "publishedAt",
+        "translations",
+        "schedules",
+        "images",
+        "books"
+      ],
+      "errores": [
+        "COORDINATES_INCOMPLETE",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "SCHEDULE_REQUIRED",
+        "PRIMARY_IMAGE_REQUIRED",
+        "MAP_COORDINATES_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR",
+        "BOOK_ASSOCIATION_DUPLICATED",
+        "BOOK_NOT_FOUND",
+        "BOOK_MAP_NUMBER_IN_USE"
+      ]
+    },
+    "PATCH /admin/celebrations/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "provinceId",
+        "province",
+        "locality",
+        "placeName",
+        "latitude",
+        "longitude",
+        "status",
+        "isFeatured",
+        "showOnMap",
+        "showOnCalendar",
+        "displayOrder",
+        "publishedAt",
+        "translations",
+        "schedules",
+        "images",
+        "books"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND",
+        "COORDINATES_INCOMPLETE",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "SCHEDULE_REQUIRED",
+        "PRIMARY_IMAGE_REQUIRED",
+        "MAP_COORDINATES_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ],
+      "notas": "translations y schedules REEMPLAZAN; images y bookAssociations no existen en el esquema de update (se descartan)."
+    },
+    "DELETE /admin/celebrations/{id}": {
+      "errores": [
+        "CELEBRATION_NOT_FOUND"
+      ],
+      "notas": "Archiva (status ARCHIVED), no borra."
+    },
+    "POST /admin/celebrations/{celebrationId}/books": {
+      "data": "objeto",
+      "campos": [
+        "celebrationId",
+        "bookId",
+        "mapNumber",
+        "chapterNumber",
+        "pageReference"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND",
+        "BOOK_NOT_FOUND",
+        "BOOK_ASSOCIATION_EXISTS",
+        "BOOK_MAP_NUMBER_IN_USE"
+      ]
+    },
+    "DELETE /admin/celebrations/{celebrationId}/books/{bookId}": {
+      "errores": [
+        "BOOK_ASSOCIATION_NOT_FOUND"
+      ]
+    },
+    "POST /admin/celebrations/{celebrationId}/images": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "celebrationId",
+        "mediaId",
+        "isPrimary",
+        "displayOrder",
+        "translations",
+        "media"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ]
+    },
+    "PATCH /admin/celebrations/{celebrationId}/images/{imageId}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "celebrationId",
+        "mediaId",
+        "isPrimary",
+        "displayOrder",
+        "translations",
+        "media"
+      ],
+      "errores": [
+        "CELEBRATION_NOT_FOUND",
+        "CELEBRATION_IMAGE_NOT_FOUND",
+        "PRIMARY_IMAGE_REQUIRED",
+        "UNIQUE_CONSTRAINT"
+      ]
+    },
+    "DELETE /admin/celebrations/{celebrationId}/images/{imageId}": {
+      "errores": [
+        "CELEBRATION_NOT_FOUND",
+        "CELEBRATION_IMAGE_NOT_FOUND",
+        "PRIMARY_IMAGE_REQUIRED"
+      ]
+    },
+    "GET /admin/people": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "firstName",
+        "lastName",
+        "birthDate",
+        "deathDate",
+        "nationalityCode",
+        "status",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributions",
+        "bookAppearances"
+      ]
+    },
+    "GET /admin/people/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "firstName",
+        "lastName",
+        "birthDate",
+        "deathDate",
+        "nationalityCode",
+        "status",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributions",
+        "bookAppearances"
+      ],
+      "errores": [
+        "PERSON_NOT_FOUND"
+      ]
+    },
+    "POST /admin/people": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "firstName",
+        "lastName",
+        "birthDate",
+        "deathDate",
+        "nationalityCode",
+        "status",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributions",
+        "bookAppearances"
+      ],
+      "errores": [
+        "FEATURED_ORDER_INVALID",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "BOOK_ASSOCIATION_DUPLICATED",
+        "BOOK_NOT_FOUND",
+        "BOOK_DISPLAY_NUMBER_IN_USE",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ]
+    },
+    "PATCH /admin/people/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "firstName",
+        "lastName",
+        "birthDate",
+        "deathDate",
+        "nationalityCode",
+        "status",
+        "isFeatured",
+        "featuredDisplayOrder",
+        "canonizationStage",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributions",
+        "bookAppearances"
+      ],
+      "errores": [
+        "PERSON_NOT_FOUND",
+        "FEATURED_ORDER_INVALID",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ],
+      "notas": "translations e images REEMPLAZAN; bookAssociations no existe en el update (se descarta)."
+    },
+    "DELETE /admin/people/{id}": {
+      "errores": [
+        "PERSON_NOT_FOUND"
+      ],
+      "notas": "Archiva."
+    },
+    "GET /admin/timelines": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "code",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations",
+        "events"
+      ]
+    },
+    "GET /admin/timelines/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "code",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations",
+        "events"
+      ],
+      "errores": [
+        "TIMELINE_NOT_FOUND"
+      ]
+    },
+    "POST /admin/timelines": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "code",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations",
+        "events"
+      ],
+      "errores": [
+        "SPANISH_TRANSLATION_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ]
+    },
+    "PATCH /admin/timelines/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "code",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations",
+        "events"
+      ],
+      "errores": [
+        "TIMELINE_NOT_FOUND",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ],
+      "notas": "translations y events REEMPLAZAN (borra todos los eventos y sus fotos y los crea de nuevo)."
+    },
+    "DELETE /admin/timelines/{id}": {
+      "errores": [
+        "TIMELINE_NOT_FOUND"
+      ],
+      "notas": "Archiva."
+    },
+    "DELETE /admin/timelines/{id}/permanent": {
+      "errores": [
+        "TIMELINE_NOT_FOUND"
+      ],
+      "notas": "Borra de verdad con sus eventos."
+    },
+    "GET /admin/videos": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "provider",
+        "externalId",
+        "durationSeconds",
+        "sourcePublishedAt",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations"
+      ]
+    },
+    "POST /admin/videos": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "provider",
+        "externalId",
+        "durationSeconds",
+        "sourcePublishedAt",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations"
+      ],
+      "errores": [
+        "SPANISH_TRANSLATION_REQUIRED",
+        "UNIQUE_CONSTRAINT"
+      ]
+    },
+    "PATCH /admin/videos/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "provider",
+        "externalId",
+        "durationSeconds",
+        "sourcePublishedAt",
+        "displayOrder",
+        "status",
+        "publishedAt",
+        "translations"
+      ],
+      "errores": [
+        "VIDEO_NOT_FOUND",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "UNIQUE_CONSTRAINT"
+      ],
+      "notas": "translations REEMPLAZA."
+    },
+    "DELETE /admin/videos/{id}": {
+      "errores": [
+        "VIDEO_NOT_FOUND"
+      ],
+      "notas": "Archiva."
+    },
+    "GET /admin/books": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "isbn",
+        "publicationDate",
+        "editionNumber",
+        "pageCount",
+        "publisher",
+        "status",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributors",
+        "celebrations",
+        "people"
+      ]
+    },
+    "POST /admin/books": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "isbn",
+        "publicationDate",
+        "editionNumber",
+        "pageCount",
+        "publisher",
+        "status",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributors",
+        "celebrations",
+        "people"
+      ],
+      "errores": [
+        "SPANISH_TRANSLATION_REQUIRED",
+        "BOOK_COVERS_REQUIRED",
+        "BOOK_ASSOCIATIONS_DUPLICATED",
+        "PERSON_NOT_FOUND",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ]
+    },
+    "PATCH /admin/books/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "isbn",
+        "publicationDate",
+        "editionNumber",
+        "pageCount",
+        "publisher",
+        "status",
+        "publishedAt",
+        "translations",
+        "images",
+        "contributors",
+        "celebrations",
+        "people"
+      ],
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "SPANISH_TRANSLATION_REQUIRED",
+        "BOOK_COVERS_REQUIRED",
+        "UNIQUE_CONSTRAINT",
+        "DATABASE_ERROR"
+      ],
+      "notas": "translations, images, contributors y celebrations REEMPLAZAN; people no existe en el update (se descarta: usar /people)."
+    },
+    "DELETE /admin/books/{id}": {
+      "errores": [
+        "BOOK_NOT_FOUND"
+      ],
+      "notas": "Archiva."
+    },
+    "POST /admin/books/{bookId}/people": {
+      "data": "objeto",
+      "campos": [
+        "bookId",
+        "personId",
+        "displayNumber",
+        "chapterNumber",
+        "pageReference"
+      ],
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "PERSON_NOT_FOUND",
+        "BOOK_PERSON_EXISTS",
+        "BOOK_DISPLAY_NUMBER_IN_USE"
+      ]
+    },
+    "PATCH /admin/books/{bookId}/people/{personId}": {
+      "data": "objeto",
+      "campos": [
+        "bookId",
+        "personId",
+        "displayNumber",
+        "chapterNumber",
+        "pageReference"
+      ],
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "BOOK_PERSON_NOT_FOUND",
+        "BOOK_DISPLAY_NUMBER_IN_USE"
+      ]
+    },
+    "DELETE /admin/books/{bookId}/people/{personId}": {
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "BOOK_PERSON_NOT_FOUND"
+      ]
+    },
+    "GET /admin/books/{bookId}/news": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "bookId",
+        "title",
+        "slug",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "BOOK_NOT_FOUND"
+      ],
+      "notas": "Sin body ni images: pedir el detalle para editar."
+    },
+    "POST /admin/books/{bookId}/news": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "title",
+        "slug",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "BOOK_NEWS_BODY_REQUIRED",
+        "MEDIA_NOT_FOUND"
+      ]
+    },
+    "GET /admin/books/{bookId}/news/{newsId}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "title",
+        "slug",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "BOOK_NEWS_NOT_FOUND"
+      ]
+    },
+    "PATCH /admin/books/{bookId}/news/{newsId}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "title",
+        "slug",
+        "status",
+        "publishedAt",
+        "createdAt",
+        "updatedAt",
+        "body",
+        "images"
+      ],
+      "camposCompletos": true,
+      "errores": [
+        "BOOK_NEWS_NOT_FOUND",
+        "BOOK_NEWS_BODY_REQUIRED",
+        "MEDIA_NOT_FOUND"
+      ],
+      "notas": "gallery REEMPLAZA las fotos. No hay DELETE."
+    },
+    "POST /admin/social-links": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "platform",
+        "url",
+        "displayOrder"
+      ],
+      "errores": [
+        "UNIQUE_CONSTRAINT"
+      ],
+      "notas": "UPSERT por platform (único). displayOrder es UNIQUE global."
+    },
+    "DELETE /admin/social-links/{id}": {
+      "errores": [
+        "SOCIAL_LINK_NOT_FOUND"
+      ]
+    },
+    "GET /admin/media": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "storageKey",
+        "url",
+        "sizeBytes",
+        "mimeType",
+        "width",
+        "height",
+        "originalFilename",
+        "photographer",
+        "takenYear",
+        "rightsHolder",
+        "translations"
+      ]
+    },
+    "POST /admin/media": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "storageKey",
+        "url",
+        "sizeBytes",
+        "mimeType",
+        "width",
+        "height",
+        "originalFilename",
+        "photographer",
+        "takenYear",
+        "rightsHolder",
+        "translations"
+      ],
+      "errores": [
+        "MEDIA_FILES_REQUIRED",
+        "MEDIA_UPLOAD_FAILED",
+        "MEDIA_STORAGE_NOT_CONFIGURED"
+      ],
+      "notas": "Devuelve SIEMPRE una lista (una fila por archivo). title/altText van a la traducción es."
+    },
+    "PATCH /admin/media/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "storageKey",
+        "url",
+        "sizeBytes",
+        "mimeType",
+        "width",
+        "height",
+        "originalFilename",
+        "photographer",
+        "takenYear",
+        "rightsHolder",
+        "translations"
+      ],
+      "errores": [
+        "MEDIA_NOT_FOUND"
+      ]
+    },
+    "DELETE /admin/media/{id}": {
+      "errores": [
+        "MEDIA_NOT_FOUND",
+        "MEDIA_IN_USE",
+        "MEDIA_DELETE_FAILED"
+      ]
+    },
+    "GET /admin/products": {
+      "data": "lista",
+      "campos": [
+        "id",
+        "bookId",
+        "sku",
+        "price",
+        "currency",
+        "isActive",
+        "stock",
+        "weightGrams",
+        "heightCm",
+        "widthCm",
+        "lengthCm",
+        "book",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "POST /admin/products": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "sku",
+        "price",
+        "currency",
+        "isActive",
+        "stock",
+        "weightGrams",
+        "heightCm",
+        "widthCm",
+        "lengthCm",
+        "book",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "BOOK_NOT_FOUND",
+        "UNIQUE_CONSTRAINT"
+      ]
+    },
+    "GET /admin/products/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "sku",
+        "price",
+        "currency",
+        "isActive",
+        "stock",
+        "weightGrams",
+        "heightCm",
+        "widthCm",
+        "lengthCm",
+        "book",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "PRODUCT_NOT_FOUND"
+      ]
+    },
+    "PATCH /admin/products/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "sku",
+        "price",
+        "currency",
+        "isActive",
+        "stock",
+        "weightGrams",
+        "heightCm",
+        "widthCm",
+        "lengthCm",
+        "book",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "PRODUCT_NOT_FOUND",
+        "UNIQUE_CONSTRAINT"
+      ]
+    },
+    "POST /admin/products/{id}/inventory-adjustments": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "bookId",
+        "sku",
+        "price",
+        "currency",
+        "isActive",
+        "stock",
+        "weightGrams",
+        "heightCm",
+        "widthCm",
+        "lengthCm",
+        "book",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "INVALID_STOCK_ADJUSTMENT"
+      ]
+    },
+    "GET /admin/products/{id}/inventory-movements": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "campos": [
+        "id",
+        "productId",
+        "adminId",
+        "type",
+        "quantityDelta",
+        "stockAfter",
+        "reason",
+        "createdAt",
+        "admin"
+      ],
+      "errores": [
+        "PRODUCT_NOT_FOUND"
+      ]
+    },
+    "GET /admin/orders": {
+      "envelope": "data+pagination",
+      "data": "lista",
+      "pagination": [
+        "page",
+        "pageSize",
+        "total"
+      ],
+      "campos": [
+        "id",
+        "orderNumber",
+        "status",
+        "inventoryStatus",
+        "customerEmail",
+        "customerFirstName",
+        "customerLastName",
+        "customerPhone",
+        "subtotal",
+        "discountTotal",
+        "shippingTotal",
+        "total",
+        "currency",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "items",
+        "payment"
+      ]
+    },
+    "GET /admin/orders/{id}": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "orderNumber",
+        "status",
+        "inventoryStatus",
+        "customerEmail",
+        "customerFirstName",
+        "customerLastName",
+        "customerPhone",
+        "subtotal",
+        "discountTotal",
+        "shippingTotal",
+        "total",
+        "currency",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "items",
+        "payment"
+      ],
+      "errores": [
+        "ORDER_NOT_FOUND"
+      ]
+    },
+    "POST /admin/orders/{id}/cancel": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "orderNumber",
+        "status",
+        "inventoryStatus",
+        "customerEmail",
+        "customerFirstName",
+        "customerLastName",
+        "customerPhone",
+        "subtotal",
+        "discountTotal",
+        "shippingTotal",
+        "total",
+        "currency",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "items",
+        "payment"
+      ],
+      "headersObligatorios": [
+        "Idempotency-Key"
+      ],
+      "errores": [
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "ORDER_NOT_FOUND",
+        "ORDER_NOT_CANCELLABLE",
+        "MERCADO_PAGO_ERROR",
+        "MERCADO_PAGO_NOT_CONFIGURED"
+      ]
+    },
+    "POST /admin/orders/{id}/refunds": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "amount",
+        "status",
+        "reason"
+      ],
+      "headersObligatorios": [
+        "Idempotency-Key"
+      ],
+      "errores": [
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "ORDER_NOT_FOUND",
+        "PAYMENT_NOT_REFUNDABLE",
+        "INVALID_REFUND_AMOUNT",
+        "PAYMENT_TRANSACTION_MISSING",
+        "MERCADO_PAGO_ERROR",
+        "MERCADO_PAGO_NOT_CONFIGURED"
+      ]
+    }
+  }
+}
