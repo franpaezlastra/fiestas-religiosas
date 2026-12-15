@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { mediaService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 
 export const fetchAdminMedia = createAsyncThunk(
   "media/fetchAdmin",
@@ -7,7 +8,7 @@ export const fetchAdminMedia = createAsyncThunk(
     try {
       return await mediaService.list();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -21,7 +22,7 @@ export const uploadMedia = createAsyncThunk(
       const metadata = arg?.metadata ?? {};
       return await mediaService.upload(files, metadata);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -32,7 +33,7 @@ export const updateMedia = createAsyncThunk(
     try {
       return await mediaService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -44,7 +45,7 @@ export const removeMedia = createAsyncThunk(
       await mediaService.remove(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

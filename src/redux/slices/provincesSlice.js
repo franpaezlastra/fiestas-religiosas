@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { provincesService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 
 export const fetchProvinces = createAsyncThunk(
   "provinces/fetch",
@@ -7,7 +8,7 @@ export const fetchProvinces = createAsyncThunk(
     try {
       return await provincesService.list();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

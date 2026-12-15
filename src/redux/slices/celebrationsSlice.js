@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
 import { celebrationsService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 import { selectFiestasForUi } from "../../utils/celebrationsAdapter";
 
@@ -10,7 +11,7 @@ export const fetchPublicCelebrations = createAsyncThunk(
       const data = await celebrationsService.publicList(params);
       return Array.isArray(data) ? data : [];
     } catch (error) {
-      return rejectWithValue({ message: error.message, code: error.code });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -27,7 +28,7 @@ export const fetchAdminCelebrations = createAsyncThunk(
     try {
       return await celebrationsService.adminList();
     } catch (error) {
-      return rejectWithValue({ message: error.message, code: error.code, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -38,7 +39,7 @@ export const createCelebration = createAsyncThunk(
     try {
       return await celebrationsService.create(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message, code: error.code, details: error.details });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -49,7 +50,7 @@ export const updateCelebration = createAsyncThunk(
     try {
       return await celebrationsService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message, code: error.code, details: error.details });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -61,7 +62,7 @@ export const archiveCelebration = createAsyncThunk(
       await celebrationsService.archive(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message, code: error.code });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

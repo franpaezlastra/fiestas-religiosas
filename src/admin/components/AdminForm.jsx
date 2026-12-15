@@ -1,3 +1,5 @@
+import { cloneElement, Fragment, isValidElement, useId, useState } from "react";
+
 const inputClass = "admin-input";
 
 export function AdminPageHeader({ title, subtitle, actions }) {
@@ -82,20 +84,154 @@ export function AdminSection({ title, description, children }) {
   );
 }
 
-export function AdminField({ label, hint, required, className = "", children, span = 1 }) {
+/**
+ * Campo con etiqueta. Opcionales (todo lo de antes sigue andando igual):
+ * - `campo`: nombre del dato; marca el contenedor con data-campo para llevar el foco al primer error.
+ * - `error`: mensaje debajo del campo; pone aria-invalid y aria-describedby en el input.
+ * - `max` + `largo`: contador "12/200" (largo = cantidad de caracteres escritos).
+ * `required` muestra el asterisco y pone aria-required en el input.
+ */
+export function AdminField({
+  label,
+  hint,
+  required,
+  className = "",
+  children,
+  span = 1,
+  campo,
+  error,
+  max,
+  largo,
+}) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
+  /* Un solo hijo (el input): le pasamos los aria. Fragments o varios hijos quedan como están. */
+  const conAria = isValidElement(children) && children.type !== Fragment ? children : null;
+  const hijo = conAria
+    ? cloneElement(conAria, {
+        "aria-invalid": error ? "true" : conAria.props["aria-invalid"],
+        "aria-describedby": describedBy || conAria.props["aria-describedby"],
+        "aria-required": required ? "true" : conAria.props["aria-required"],
+      })
+    : children;
+  const mostrarContador = max != null && largo != null;
+
   return (
-    <label className={`${span === 2 ? "sm:col-span-2" : ""} ${className}`}>
-      <span className="text-xs font-medium text-[var(--admin-text)]">
-        {label}
-        {required ? <span className="text-[var(--admin-danger)]"> *</span> : null}
+    <label
+      className={`${span === 2 ? "sm:col-span-2" : ""} ${className}`}
+      data-campo={campo || undefined}
+    >
+      <span className="flex items-baseline justify-between gap-2 text-xs font-medium text-[var(--admin-text)]">
+        <span>
+          {label}
+          {required ? (
+            <span className="text-[var(--admin-danger)]" aria-hidden="true">
+              {" "}
+              *
+            </span>
+          ) : null}
+        </span>
+        {mostrarContador ? (
+          <span
+            className={`text-[11px] font-normal ${
+              largo > max ? "text-[var(--admin-danger)]" : "text-[var(--admin-text-muted)]"
+            }`}
+          >
+            {largo}/{max}
+          </span>
+        ) : null}
       </span>
-      {children}
+      {hijo}
+      {error ? (
+        <span
+          id={errorId}
+          className="mt-1 block text-[11px] font-medium leading-snug text-[var(--admin-danger)]"
+        >
+          {error}
+        </span>
+      ) : null}
       {hint ? (
-        <span className="mt-1 block text-[11px] leading-snug text-[var(--admin-text-muted)]">
+        <span
+          id={hintId}
+          className="mt-1 block text-[11px] leading-snug text-[var(--admin-text-muted)]"
+        >
           {hint}
         </span>
       ) : null}
     </label>
+  );
+}
+
+/**
+ * Resumen arriba del formulario: "Faltan 2 datos: Nombre y Provincia".
+ * `errores` = { campo: mensaje }, `etiquetas` = { campo: "Nombre" }.
+ */
+export function AdminResumenErrores({ errores, etiquetas = {} }) {
+  const campos = Object.keys(errores || {}).filter((k) => errores[k]);
+  if (!campos.length) return null;
+  const nombres = campos.map((c) => etiquetas[c] || c);
+  const lista =
+    nombres.length === 1
+      ? nombres[0]
+      : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
+  const todosFaltan = campos.every((c) => errores[c] === MSJ_FALTA);
+  const titulo = todosFaltan
+    ? campos.length === 1
+      ? "Falta 1 dato"
+      : `Faltan ${campos.length} datos`
+    : campos.length === 1
+      ? "Revisá 1 dato"
+      : `Revisá ${campos.length} datos`;
+  return (
+    <div className="mb-2" role="alert">
+      <AdminAlert type="error">
+        {titulo}: {lista}.
+      </AdminAlert>
+    </div>
+  );
+}
+
+/** Mensaje estándar de dato obligatorio vacío (el resumen lo usa para decir "Faltan"). */
+export const MSJ_FALTA = "Completá este dato.";
+
+/**
+ * AdminOpcionesAvanzadas: sección colapsable "Más opciones" para lo que casi nunca se toca.
+ *
+ * Uso:
+ *   <AdminOpcionesAvanzadas hayErrores={Boolean(errores.lat || errores.lng)}>
+ *     <AdminField …/> …
+ *   </AdminOpcionesAvanzadas>
+ * Arranca cerrada; se abre sola si adentro hay un error (para que el foco llegue al campo).
+ */
+export function AdminOpcionesAvanzadas({
+  titulo = "Más opciones",
+  descripcion,
+  hayErrores = false,
+  children,
+}) {
+  const [abierta, setAbierta] = useState(false);
+  const open = abierta || hayErrores;
+  return (
+    <section className="border-b border-[var(--admin-border)] py-4 last:border-b-0">
+      <button
+        type="button"
+        className="flex w-full items-center gap-2 text-left text-sm font-semibold text-[var(--admin-text)]"
+        aria-expanded={open}
+        onClick={() => setAbierta((v) => !v)}
+      >
+        <span aria-hidden="true" className="inline-block w-3 text-[var(--admin-text-muted)]">
+          {open ? "▾" : "▸"}
+        </span>
+        {titulo}
+      </button>
+      {descripcion && !open ? (
+        <p className="mt-1 pl-5 text-xs text-[var(--admin-text-muted)]">{descripcion}</p>
+      ) : null}
+      {/* Cerrada se oculta con CSS y no se desmonta: los valores y los errores se conservan. */}
+      <div className={`mt-4 grid gap-4 sm:grid-cols-2 ${open ? "" : "hidden"}`}>{children}</div>
+    </section>
   );
 }
 

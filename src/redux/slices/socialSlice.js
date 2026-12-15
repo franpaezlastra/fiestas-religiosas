@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { socialService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 function asList(payload) {
@@ -12,7 +13,7 @@ export const fetchPublicSocial = createAsyncThunk(
     try {
       return asList(await socialService.publicList());
     } catch (error) {
-      return rejectWithValue({ message: error.message, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -29,7 +30,7 @@ export const fetchAdminSocial = createAsyncThunk(
     try {
       return asList(await socialService.adminList());
     } catch (error) {
-      return rejectWithValue({ message: error.message, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -40,7 +41,7 @@ export const upsertSocial = createAsyncThunk(
     try {
       return await socialService.upsert(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -52,7 +53,7 @@ export const removeSocial = createAsyncThunk(
       await socialService.remove(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

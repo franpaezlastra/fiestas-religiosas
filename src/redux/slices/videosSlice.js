@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { videosService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 export const fetchPublicVideos = createAsyncThunk(
@@ -8,7 +9,7 @@ export const fetchPublicVideos = createAsyncThunk(
     try {
       return await videosService.publicList();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -25,7 +26,7 @@ export const fetchAdminVideos = createAsyncThunk(
     try {
       return await videosService.adminList();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -36,7 +37,7 @@ export const createVideo = createAsyncThunk(
     try {
       return await videosService.create(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -47,7 +48,7 @@ export const updateVideo = createAsyncThunk(
     try {
       return await videosService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -59,7 +60,7 @@ export const archiveVideo = createAsyncThunk(
       await videosService.archive(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

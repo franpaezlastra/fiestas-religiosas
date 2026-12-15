@@ -1,8 +1,9 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminShopService, shopService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
-const reject = (error) => ({ message: error.message, code: error.code, details: error.details });
+const reject = payloadDeError;
 
 /* ---------- Público ---------- */
 

@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { booksService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 export const fetchPublicBooks = createAsyncThunk(
@@ -9,7 +10,7 @@ export const fetchPublicBooks = createAsyncThunk(
       const data = await booksService.publicList();
       return Array.isArray(data) ? data : [];
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -26,7 +27,7 @@ export const fetchAdminBooks = createAsyncThunk(
     try {
       return await booksService.adminList();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -37,7 +38,7 @@ export const createBook = createAsyncThunk(
     try {
       return await booksService.create(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -48,7 +49,7 @@ export const updateBook = createAsyncThunk(
     try {
       return await booksService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -60,7 +61,7 @@ export const archiveBook = createAsyncThunk(
       await booksService.archive(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

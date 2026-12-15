@@ -1,10 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminConferenciasService, conferenciasService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 /** Conferencias y recorridos: charlas, visitas, muestras, entrevistas… con fotos. */
 
-const reject = (error) => ({ message: error.message, code: error.code, details: error.details });
+const reject = payloadDeError;
 
 export const fetchConferencias = createAsyncThunk(
   "conferencias/fetchPublic",

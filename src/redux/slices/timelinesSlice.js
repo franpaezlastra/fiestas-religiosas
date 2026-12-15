@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { timelinesService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 export const fetchPublicTimelines = createAsyncThunk(
@@ -9,7 +10,7 @@ export const fetchPublicTimelines = createAsyncThunk(
       const data = await timelinesService.publicList();
       return Array.isArray(data) ? data : [];
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -26,7 +27,7 @@ export const fetchAdminTimelines = createAsyncThunk(
     try {
       return await timelinesService.adminList();
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -37,7 +38,7 @@ export const createTimeline = createAsyncThunk(
     try {
       return await timelinesService.create(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -48,7 +49,7 @@ export const updateTimeline = createAsyncThunk(
     try {
       return await timelinesService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -60,7 +61,7 @@ export const archiveTimeline = createAsyncThunk(
       await timelinesService.archive(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

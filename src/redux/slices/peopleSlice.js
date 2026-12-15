@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { peopleService } from "../../services";
+import { payloadDeError } from "../../services/errores";
 import { shouldFetchPublic } from "../stale";
 
 /**
@@ -18,7 +19,7 @@ export const fetchPublicPeople = createAsyncThunk(
       });
       return { items: data, fromHoliness: true };
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -46,7 +47,7 @@ export const fetchPublicFeatured = createAsyncThunk(
       const list = await peopleService.publicList(params);
       return (Array.isArray(list) ? list : []).filter((p) => p.isFeatured);
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
   {
@@ -63,7 +64,7 @@ export const fetchAdminPeople = createAsyncThunk(
     try {
       return await peopleService.adminList();
     } catch (error) {
-      return rejectWithValue({ message: error.message, status: error.status });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -74,7 +75,7 @@ export const createPerson = createAsyncThunk(
     try {
       return await peopleService.create(body);
     } catch (error) {
-      return rejectWithValue({ message: error.message, details: error.details });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -85,7 +86,7 @@ export const updatePerson = createAsyncThunk(
     try {
       return await peopleService.update(id, body);
     } catch (error) {
-      return rejectWithValue({ message: error.message, details: error.details });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );
@@ -97,7 +98,7 @@ export const archivePerson = createAsyncThunk(
       await peopleService.archive(id);
       return id;
     } catch (error) {
-      return rejectWithValue({ message: error.message });
+      return rejectWithValue(payloadDeError(error));
     }
   },
 );

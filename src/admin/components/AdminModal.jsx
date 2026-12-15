@@ -72,6 +72,15 @@ export function AdminModal({
     }, 30);
 
     function onKey(e) {
+      /* Ctrl/Cmd+S guarda el formulario del modal (si tiene uno) en vez de guardar la página. */
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") {
+        const form = panelRef.current?.querySelector("form");
+        if (!form) return;
+        e.preventDefault();
+        if (layer !== "confirm" && document.querySelectorAll("[role='dialog']").length > 1) return;
+        form.requestSubmit();
+        return;
+      }
       if (e.key !== "Escape") return;
       e.preventDefault();
       requestClose();

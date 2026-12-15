@@ -49,3 +49,16 @@ export function mensajeDeError(code, status, mensajeOriginal) {
     "Algo salió mal. Probá de nuevo."
   );
 }
+
+/**
+ * Lo que guardan los thunks de Redux al fallar: además del mensaje, el código, el estado HTTP y
+ * los `details` del backend, para que el panel marque cada error en su campo.
+ */
+export function payloadDeError(error) {
+  return {
+    message: error?.message,
+    code: error?.code,
+    status: error?.status,
+    details: error?.details,
+  };
+}
