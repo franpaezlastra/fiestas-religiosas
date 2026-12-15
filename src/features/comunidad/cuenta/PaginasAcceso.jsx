@@ -155,6 +155,7 @@ export function PaginaIngresar() {
   const destinoAdmin = vieneDelPanel ? destino : "/admin";
   const destinoUsuario = vieneDelPanel ? "/comunidad" : destino;
   const sinPermiso = Boolean(location.state?.sinPermiso);
+  const sesionVencida = Boolean(location.state?.sesionVencida);
 
   /* Entró con una cuenta común e intentó abrir el panel: se lo explicamos en vez de rebotar. */
   if (sinPermiso && user && user.role !== "ADMIN" && !admin && !enviando) {
@@ -242,7 +243,11 @@ export function PaginaIngresar() {
   return (
     <Marco titulo="Ingresar" kicker="Tu cuenta">
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
-        {sinPermiso && !user ? <Alerta tono="info">Ingresá con una cuenta de administrador para abrir el panel.</Alerta> : null}
+        {sesionVencida ? (
+          <Alerta tono="info">Tu sesión venció. Volvé a ingresar y seguís en la misma pantalla del panel.</Alerta>
+        ) : sinPermiso && !user ? (
+          <Alerta tono="info">Ingresá con una cuenta de administrador para abrir el panel.</Alerta>
+        ) : null}
         {error ? <Alerta>{error}</Alerta> : null}
         <Campo id="email" type="email" label="Email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} error={errores.email} />
         <Campo id="password" type="password" label="Contraseña" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} error={errores.password} />

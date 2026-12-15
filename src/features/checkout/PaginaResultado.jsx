@@ -13,8 +13,13 @@ import { ULTIMO_PEDIDO_KEY, formatPrecio } from "../../utils/tienda";
  * orden: lo que dice la URL es solo un indicio, el estado real lo da el backend.
  */
 
-const POLL_MS = 3000;
-const POLL_MAX_MS = 30000;
+/* Cada 3 s los primeros 30 s, después cada 10 s hasta los 2 minutos: el aviso de Mercado Pago
+   a veces tarda más de medio minuto y antes el comprador quedaba viendo "pendiente". */
+const POLL_RAPIDO_MS = 3000;
+const POLL_LENTO_MS = 10000;
+const POLL_RAPIDO_HASTA_MS = 30000;
+const POLL_MAX_MS = 120000;
+const esperaSiguiente = (transcurrido) => (transcurrido < POLL_RAPIDO_HASTA_MS ? POLL_RAPIDO_MS : POLL_LENTO_MS);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /** Lo que dice la URL antes de confirmar con el backend. */
@@ -67,7 +72,7 @@ export function PaginaResultado() {
   const [consultando, setConsultando] = useState(false);
   const ronda = useRef(0);
 
-  /* Consulta el estado; mientras siga esperando el pago, reintenta cada 3 s hasta 30 s. */
+  /* Consulta el estado; mientras siga esperando el pago, reintenta hasta 2 minutos. */
   const consultarEstado = useCallback(() => {
     if (!token) return () => {};
     const miRonda = ++ronda.current;
@@ -83,7 +88,8 @@ export function PaginaResultado() {
         setOrder(data);
         setError(null);
         if (data.status === "pending_payment") {
-          if (Date.now() - inicio < POLL_MAX_MS) timer = window.setTimeout(consultar, POLL_MS);
+          const transcurrido = Date.now() - inicio;
+          if (transcurrido < POLL_MAX_MS) timer = window.setTimeout(consultar, esperaSiguiente(transcurrido));
           else {
             setAgotado(true);
             setConsultando(false);
@@ -92,7 +98,8 @@ export function PaginaResultado() {
       } catch (err) {
         if (miRonda !== ronda.current) return;
         setError(err);
-        if (err.status !== 404 && Date.now() - inicio < POLL_MAX_MS) timer = window.setTimeout(consultar, POLL_MS);
+        const transcurrido = Date.now() - inicio;
+        if (err.status !== 404 && transcurrido < POLL_MAX_MS) timer = window.setTimeout(consultar, esperaSiguiente(transcurrido));
         else setConsultando(false);
       }
     }
@@ -130,13 +137,13 @@ export function PaginaResultado() {
     texto = "No se hizo ningún cobro. Podés volver a intentarlo con otro medio de pago.";
   } else if (pagado) {
     titulo = "¡Pago confirmado!";
-    texto = order.buyer?.email
-      ? `Gracias por tu compra. Te mandamos la confirmación a ${order.buyer.email}.`
-      : "Gracias por tu compra. Te llega la confirmación por email.";
+    /* El backend todavía no manda un email propio: solo llega el comprobante de Mercado Pago.
+       Por eso se pide guardar el número de pedido y el link de seguimiento. */
+    texto = `Gracias por tu compra. Guardá el número de pedido ${order.number}: Mercado Pago te manda el comprobante por email y te vamos a contactar para coordinar la entrega.`;
   } else if (order?.status === "pending_payment") {
     titulo = "Estamos confirmando tu pago";
     texto = agotado
-      ? "Mercado Pago todavía no nos confirmó el pago. Puede tardar unos minutos: volvé a consultar en un rato."
+      ? `Mercado Pago todavía no nos confirmó el pago. Puede tardar unos minutos. No vuelvas a pagar: guardá el número de pedido ${order.number} y consultá el estado más tarde con el botón "Seguir mi pedido".`
       : "Esperando la confirmación de Mercado Pago. Esta página se actualiza sola.";
   } else if (order?.status === "expired") {
     titulo = "El pedido venció";
@@ -198,7 +205,10 @@ export function PaginaResultado() {
               {consultando ? "Consultando…" : "Consultar estado"}
             </Boton>
           ) : null}
-          {order && SHOP_CAPS.detallePedidoPublico ? <Boton to={`/pedido/${order.publicToken}`}>Ver mi pedido</Boton> : null}
+          {/* /pedido/:token muestra el estado aunque el backend no dé el detalle completo: sirve de link de seguimiento */}
+          {order?.publicToken ? (
+            <Boton to={`/pedido/${order.publicToken}`}>{SHOP_CAPS.detallePedidoPublico ? "Ver mi pedido" : "Seguir mi pedido"}</Boton>
+          ) : null}
           {order?.status === "payment_rejected" ? (
             <Boton to="/checkout" variante="secundario">
               Intentar de nuevo

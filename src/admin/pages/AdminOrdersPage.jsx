@@ -117,8 +117,15 @@ export function AdminOrdersPage() {
   const transiciones =
     selected && SHOP_CAPS.cambioDeEstado ? TRANSICIONES_PEDIDO[selected.status] || [] : [];
   const puedeCancelar = SHOP_CAPS.cancelarPendiente && selected?.status === "pending_payment";
+  /* Mientras Mercado Pago no confirma un reintegro, no se ofrece otro: evita devolver dos veces. */
+  const reintegroEnCurso = (selected?.payment?.refunds || []).some((r) =>
+    ["pending", "processing"].includes(String(r.status).toLowerCase()),
+  );
   const puedeReintegrar =
-    SHOP_CAPS.reintegros && REINTEGRABLES.includes(selected?.status) && selected?.payment?.status !== "refunded";
+    SHOP_CAPS.reintegros &&
+    REINTEGRABLES.includes(selected?.status) &&
+    selected?.payment?.status !== "refunded" &&
+    !reintegroEnCurso;
 
   const count = (st) => items.filter((o) => o.status === st).length;
 
@@ -502,6 +509,12 @@ export function AdminOrdersPage() {
                   ))}
                 </ul>
               </section>
+            ) : null}
+
+            {reintegroEnCurso ? (
+              <p className="text-sm text-[var(--admin-text-muted)]" role="status">
+                Hay un reintegro en proceso. Cuando Mercado Pago lo confirme vas a poder hacer otro si hace falta.
+              </p>
             ) : null}
 
             {puedeCancelar || puedeReintegrar ? (

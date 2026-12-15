@@ -10,7 +10,7 @@ export default [
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
-      globals: { ...globals.browser, ...globals.node },
+      globals: { ...globals.browser, ...globals.node, __DEV_API_ES_PRODUCCION__: "readonly" },
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     plugins: {

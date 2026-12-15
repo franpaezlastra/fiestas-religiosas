@@ -13,7 +13,7 @@ import { fetchUserMe } from "../../redux/slices/userAuthSlice";
  */
 export function RequireAuth() {
   const dispatch = useDispatch();
-  const { admin, checked } = useSelector((state) => state.auth);
+  const { admin, checked, vencida } = useSelector((state) => state.auth);
   const { user, checked: userChecked } = useSelector((state) => state.userAuth);
   const location = useLocation();
   const usuarioAdmin = user?.role === "ADMIN" ? user : null;
@@ -41,7 +41,7 @@ export function RequireAuth() {
       <Navigate
         to="/ingresar"
         replace
-        state={{ from: { pathname: location.pathname, search: location.search }, sinPermiso }}
+        state={{ from: { pathname: location.pathname, search: location.search }, sinPermiso, sesionVencida: vencida }}
       />
     );
   }

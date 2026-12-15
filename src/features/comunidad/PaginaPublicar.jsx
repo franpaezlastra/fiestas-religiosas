@@ -20,26 +20,33 @@ import {
 
 const VACIO = { title: "", body: "", celebration: null, provinceSlug: "", personSlugs: [], yearAttended: "" };
 
-function leerBorrador() {
+/*
+ * El borrador se guarda por usuario: en una compu compartida, otra cuenta no ve lo que escribió
+ * la anterior. La clave vieja sin usuario se borra la primera vez (venía de versiones anteriores).
+ */
+const claveBorrador = (userId) => `${BORRADOR_KEY}:${userId || "anonimo"}`;
+
+function leerBorrador(userId) {
   try {
-    const raw = localStorage.getItem(BORRADOR_KEY);
+    localStorage.removeItem(BORRADOR_KEY);
+    const raw = localStorage.getItem(claveBorrador(userId));
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-function guardarBorrador(data) {
+function guardarBorrador(userId, data) {
   try {
-    localStorage.setItem(BORRADOR_KEY, JSON.stringify(data));
+    localStorage.setItem(claveBorrador(userId), JSON.stringify(data));
   } catch {
     /* ignore */
   }
 }
 
-function borrarBorrador() {
+function borrarBorrador(userId) {
   try {
-    localStorage.removeItem(BORRADOR_KEY);
+    localStorage.removeItem(claveBorrador(userId));
   } catch {
     /* ignore */
   }
@@ -108,7 +115,7 @@ export function PaginaPublicar() {
       setPortada(post.coverUploadId || null);
       return;
     }
-    const borrador = leerBorrador();
+    const borrador = leerBorrador(user?.id);
     const slugFiesta = params.get("fiesta");
     if (borrador) {
       cargado.current = true;
@@ -124,7 +131,7 @@ export function PaginaPublicar() {
     } else {
       cargado.current = true;
     }
-  }, [editando, post, params, fiestas]);
+  }, [editando, post, params, fiestas, user?.id]);
 
   /* Borrador automático (solo publicaciones nuevas) */
   useEffect(() => {
@@ -132,7 +139,7 @@ export function PaginaPublicar() {
     const vacio = !form.title && !form.body && !imagenes.length;
     const t = window.setTimeout(() => {
       if (vacio) return;
-      guardarBorrador({
+      guardarBorrador(user?.id, {
         form,
         /* Las URLs data: (simulación) no se guardan: pesan demasiado para localStorage */
         imagenes: imagenes
@@ -143,7 +150,7 @@ export function PaginaPublicar() {
       });
     }, 600);
     return () => window.clearTimeout(t);
-  }, [form, imagenes, portada, editando, enRevision]);
+  }, [form, imagenes, portada, editando, enRevision, user?.id]);
 
   if (editando && !post?.full) {
     if (entry?.status === "failed") {
@@ -199,7 +206,7 @@ export function PaginaPublicar() {
   }
 
   function empezarDeCero() {
-    borrarBorrador();
+    borrarBorrador(user?.id);
     setForm(VACIO);
     setImagenes([]);
     setPortada(null);
@@ -254,7 +261,7 @@ export function PaginaPublicar() {
       const res = editando
         ? await dispatch(updatePost({ id: post.id, body: payload })).unwrap()
         : await dispatch(createPost(payload)).unwrap();
-      if (!editando) borrarBorrador();
+      if (!editando) borrarBorrador(user?.id);
       if (res.status === "PENDING") setEnRevision(res.slug);
       else navigate(`/comunidad/p/${res.slug}`, { replace: true, state: { publicada: !editando } });
     } catch (err) {

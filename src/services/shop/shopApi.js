@@ -36,6 +36,49 @@ const nuevaClave = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+/**
+ * Idempotency-Key por INTENCIÓN (no por clic). Si se corta la conexión o el servidor falla y el
+ * admin vuelve a tocar el botón, se reusa la misma clave: el backend reconoce el pedido repetido
+ * y no hace un segundo reintegro o cancelación. La clave se guarda en sessionStorage para que
+ * sobreviva a una recarga de la página. Se descarta cuando la operación sale bien o cuando el
+ * backend la rechaza de forma definitiva (4xx): ahí no se creó nada y el próximo intento es otro.
+ */
+const PREFIJO_CLAVE = "fr-idem:";
+
+function claveDeIntencion(intencion) {
+  const k = PREFIJO_CLAVE + intencion;
+  try {
+    const guardada = sessionStorage.getItem(k);
+    if (guardada) return guardada;
+    const nueva = nuevaClave();
+    sessionStorage.setItem(k, nueva);
+    return nueva;
+  } catch {
+    return nuevaClave();
+  }
+}
+
+function olvidarClave(intencion) {
+  try {
+    sessionStorage.removeItem(PREFIJO_CLAVE + intencion);
+  } catch {
+    /* sin sessionStorage no hay nada que borrar */
+  }
+}
+
+async function conClaveDeIntencion(intencion, operacion) {
+  const clave = claveDeIntencion(intencion);
+  try {
+    const res = await operacion(clave);
+    olvidarClave(intencion);
+    return res;
+  } catch (err) {
+    const definitivo = err?.status >= 400 && err?.status < 500 && err?.status !== 408 && err?.status !== 429;
+    if (definitivo) olvidarClave(intencion);
+    throw err;
+  }
+}
+
 /* ---------- Errores: códigos del backend → los que entienden las pantallas ---------- */
 
 const MENSAJES = {
@@ -348,16 +391,20 @@ export const adminOrdersService = {
   },
   get: async (id) => aPedidoAdmin(await llamar(`/admin/orders/${id}`)),
   /** Solo pedidos esperando el pago: libera el stock reservado. */
-  cancel: async (id) =>
-    aPedidoAdmin(await llamar(`/admin/orders/${id}/cancel`, json("POST", {}, { "Idempotency-Key": nuevaClave() }))),
+  cancel: (id) =>
+    conClaveDeIntencion(`cancelar:${id}`, async (clave) =>
+      aPedidoAdmin(await llamar(`/admin/orders/${id}/cancel`, json("POST", {}, { "Idempotency-Key": clave }))),
+    ),
   /** Reintegro total (sin monto) o parcial. Puede quedar en proceso hasta que Mercado Pago confirme. */
-  refund: async (id, { amount, reason } = {}) =>
-    llamar(
-      `/admin/orders/${id}/refunds`,
-      json(
-        "POST",
-        { ...(amount ? { amount: precio(amount) } : {}), ...(reason ? { reason } : {}) },
-        { "Idempotency-Key": nuevaClave() },
+  refund: (id, { amount, reason } = {}) =>
+    conClaveDeIntencion(`reintegro:${id}:${amount ? precio(amount) : "total"}`, (clave) =>
+      llamar(
+        `/admin/orders/${id}/refunds`,
+        json(
+          "POST",
+          { ...(amount ? { amount: precio(amount) } : {}), ...(reason ? { reason } : {}) },
+          { "Idempotency-Key": clave },
+        ),
       ),
     ),
   updateStatus: () => noDisponible("El cambio de estado de pedidos"),

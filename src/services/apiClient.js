@@ -27,6 +27,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Sesión del panel vencida: cualquier 401 en una ruta /admin avisa con un evento global.
+ * AdminLayout lo escucha, limpia la sesión y manda a /ingresar volviendo a la misma pantalla.
+ */
+export const EVENTO_SESION_ADMIN_VENCIDA = "fr:sesion-admin-vencida";
+
+function avisarSiSesionAdminVencio(path, status) {
+  if (status !== 401 || typeof window === "undefined") return;
+  if (!String(path).startsWith("/admin")) return;
+  window.dispatchEvent(new CustomEvent(EVENTO_SESION_ADMIN_VENCIDA));
+}
+
 /** `raw: true` devuelve el body entero (por ejemplo `{ data, pagination }`). */
 export async function api(path, { raw = false, ...options } = {}) {
   const headers = { ...options.headers };
@@ -54,6 +66,7 @@ export async function api(path, { raw = false, ...options } = {}) {
   }
 
   if (!response.ok) {
+    avisarSiSesionAdminVencio(path, response.status);
     throw new ApiError(body?.error || { message: response.statusText }, response.status);
   }
 
@@ -80,7 +93,10 @@ export function uploadWithProgress(path, formData, onProgress) {
         body = { error: { message: xhr.responseText } };
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(body?.data ?? body);
-      else reject(new ApiError(body?.error || { message: xhr.statusText }, xhr.status));
+      else {
+        avisarSiSesionAdminVencio(path, xhr.status);
+        reject(new ApiError(body?.error || { message: xhr.statusText }, xhr.status));
+      }
     };
     xhr.onerror = () =>
       reject(new ApiError({ code: "NETWORK_ERROR", message: "No hay conexión con el servidor." }, 0));

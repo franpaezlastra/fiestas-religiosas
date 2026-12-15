@@ -35,8 +35,17 @@ const authSlice = createSlice({
     /* code y status del último error de login, para mostrar un mensaje claro */
     errorInfo: null,
     checked: false,
+    /* true después de un 401 en el panel: /ingresar muestra "Tu sesión venció" */
+    vencida: false,
   },
   reducers: {
+    /** El backend respondió 401 en una ruta /admin: la sesión ya no vale. */
+    sesionAdminVencida(state) {
+      state.admin = null;
+      state.checked = true;
+      state.status = "idle";
+      state.vencida = true;
+    },
     clearAuthError(state) {
       state.error = null;
       state.errorInfo = null;
@@ -49,6 +58,7 @@ const authSlice = createSlice({
       const u = action.payload;
       state.admin = u ? { id: u.id, email: u.email, name: u.displayName, role: u.role, via: "usuario" } : null;
       state.checked = true;
+      if (u) state.vencida = false;
     },
   },
   extraReducers: (builder) => {
@@ -59,6 +69,7 @@ const authSlice = createSlice({
       })
       .addCase(login.fulfilled, (state, action) => {
         state.status = "succeeded";
+        state.vencida = false;
         state.admin = action.payload?.admin ?? action.payload;
         state.checked = true;
       })
@@ -93,5 +104,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearAuthError, setAdminDesdeUsuario } = authSlice.actions;
+export const { clearAuthError, setAdminDesdeUsuario, sesionAdminVencida } = authSlice.actions;
 export default authSlice.reducer;

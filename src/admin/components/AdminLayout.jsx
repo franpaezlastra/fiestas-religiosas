@@ -1,8 +1,9 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
-import { logout } from "../../redux/slices/authSlice";
-import { logoutUser } from "../../redux/slices/userAuthSlice";
+import { logout, sesionAdminVencida } from "../../redux/slices/authSlice";
+import { fetchUserMe, logoutUser } from "../../redux/slices/userAuthSlice";
+import { EVENTO_SESION_ADMIN_VENCIDA } from "../../services/apiClient";
 import { AdminButton } from "./AdminButton";
 import { AdminToastProvider } from "./AdminToast";
 import "../admin.css";
@@ -45,6 +46,17 @@ export function AdminLayout() {
       /* ignore */
     }
   }, [collapsed]);
+
+  /* Un 401 en cualquier llamada /admin: se limpia la sesión y RequireAuth manda a /ingresar
+     (con la ruta actual en `from`, así al volver a entrar se sigue donde se estaba). */
+  useEffect(() => {
+    function alVencer() {
+      dispatch(sesionAdminVencida());
+      if (admin?.via === "usuario") dispatch(fetchUserMe());
+    }
+    window.addEventListener(EVENTO_SESION_ADMIN_VENCIDA, alVencer);
+    return () => window.removeEventListener(EVENTO_SESION_ADMIN_VENCIDA, alVencer);
+  }, [dispatch, admin?.via]);
 
   /* Cierra las dos sesiones: la del panel y la de la cuenta (ingreso único). */
   async function onLogout() {
@@ -156,6 +168,12 @@ export function AdminLayout() {
                   Salir
                 </AdminButton>
               </div>
+            </div>
+          ) : null}
+
+          {__DEV_API_ES_PRODUCCION__ ? (
+            <div role="alert" className="bg-red-700 px-4 py-2 text-center text-sm font-semibold text-white">
+              ⚠ Estás en desarrollo conectado a la API de PRODUCCIÓN: todo lo que hagas acá es real.
             </div>
           ) : null}
 

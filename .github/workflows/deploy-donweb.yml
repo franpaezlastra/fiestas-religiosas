@@ -94,43 +94,42 @@ jobs:
           print(f"FTP host={host} dir={remote_root} pass_len={len(password)}")
           print("Usuarios a probar:", ", ".join(candidates))
 
+          # TLS con verificación de certificado. Antes se aceptaba cualquier certificado y, si fallaba
+          # el cifrado (auth/prot_p), se seguía igual: alguien en el medio podía leer la contraseña FTP
+          # o cambiar los archivos del sitio. Ahora, si el certificado no es válido para FTP_SERVER o
+          # no se puede cifrar la sesión, el deploy se corta.
+          # Si falla por el certificado: poné en el secreto FTP_SERVER el nombre que figura en el
+          # certificado del servidor (en Ferozo suele ser el host compartido, no el dominio propio).
           ctx = ssl.create_default_context()
-          ctx.check_hostname = False
-          ctx.verify_mode = ssl.CERT_NONE
 
           ftp = None
           last_err = None
           for user in candidates:
-              for port in (21, 990):
-                  try:
-                      print(f"… intento user={user} port={port}")
-                      client = FTP_TLS(context=ctx, timeout=45)
-                      client.connect(host, port)
-                      # En 990 el TLS ya es implícito; auth() puede fallar → ignorar
-                      try:
-                          client.auth()
-                      except Exception as auth_err:
-                          if port == 21:
-                              raise
-                          print(f"  auth() omitido en {port}: {auth_err}")
-                      client.login(user, password)
-                      try:
-                          client.prot_p()
-                      except Exception:
-                          pass
-                      client.set_pasv(True)
-                      ftp = client
-                      print(f"Login OK con user={user} port={port} pwd={client.pwd()}")
-                      break
-                  except Exception as e:
-                      last_err = e
-                      print(f"  FAIL: {e}")
-                      try:
-                          client.close()
-                      except Exception:
-                          pass
-              if ftp is not None:
+              client = None
+              try:
+                  print(f"… intento user={user} port=21 (FTPS explícito)")
+                  client = FTP_TLS(context=ctx, timeout=45)
+                  client.connect(host, 21)
+                  client.auth()        # si el servidor no acepta TLS, se corta acá
+                  client.login(user, password)
+                  client.prot_p()      # canal de datos cifrado: obligatorio
+                  client.set_pasv(True)
+                  ftp = client
+                  print(f"Login OK con user={user} pwd={client.pwd()}")
                   break
+              except ssl.SSLCertVerificationError as e:
+                  raise SystemExit(
+                      f"Certificado TLS inválido para '{host}': {e}. "
+                      "Revisá que el secreto FTP_SERVER sea el nombre del certificado del servidor."
+                  )
+              except Exception as e:
+                  last_err = e
+                  print(f"  FAIL: {e}")
+                  try:
+                      if client is not None:
+                          client.close()
+                  except Exception:
+                      pass
 
           if ftp is None:
               raise SystemExit(f"No se pudo login FTP. Último error: {last_err}")

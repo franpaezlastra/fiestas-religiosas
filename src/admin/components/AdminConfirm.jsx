@@ -76,15 +76,17 @@ export function useAdminConfirm() {
     });
   }, []);
 
+  const { resolve: resolver } = state;
+
   const onConfirm = useCallback(() => {
-    state.resolve?.(true);
+    resolver?.(true);
     setState((s) => ({ ...s, open: false, resolve: null }));
-  }, [state.resolve]);
+  }, [resolver]);
 
   const onCancel = useCallback(() => {
-    state.resolve?.(false);
+    resolver?.(false);
     setState((s) => ({ ...s, open: false, resolve: null }));
-  }, [state.resolve]);
+  }, [resolver]);
 
   const dialog = (
     <AdminConfirmDialog

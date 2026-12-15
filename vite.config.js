@@ -5,13 +5,24 @@ import { visualizer } from "rollup-plugin-visualizer";
 
 /**
  * API_PROXY_TARGET (en .env.development.local, no se sube): a qué backend apunta el proxy
- * de `npm run dev`. Por defecto, producción. Para probar Preview:
- *   API_PROXY_TARGET=https://api-preview.fiestasreligiosas.com
+ * de `npm run dev`. Por defecto, PREVIEW: así probar el panel en local no toca datos reales.
+ * Para apuntar a producción hay que pedirlo a propósito:
+ *   API_PROXY_TARGET=https://api.fiestasreligiosas.com
+ * y el panel muestra un aviso rojo mientras tanto.
  */
+const PROD_API = "https://api.fiestasreligiosas.com";
+const PREVIEW_API = "https://api-preview.fiestasreligiosas.com";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const proxyTarget = env.API_PROXY_TARGET || "https://api.fiestasreligiosas.com";
+  const proxyTarget = (env.API_PROXY_TARGET || PREVIEW_API).replace(/\/+$/, "");
+  const proxyEsProduccion = proxyTarget === PROD_API;
+  if (mode === "development" && proxyEsProduccion) {
+    console.warn("\n⚠  npm run dev apunta a la API de PRODUCCIÓN (" + PROD_API + "). Los cambios del panel son reales.\n");
+  }
   return {
+  define: {
+    __DEV_API_ES_PRODUCCION__: JSON.stringify(mode === "development" && proxyEsProduccion),
+  },
   plugins: [
     react(),
     tailwindcss(),
