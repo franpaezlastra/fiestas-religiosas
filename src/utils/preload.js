@@ -1,13 +1,16 @@
 /**
- * Precarga una lista de URLs de imagen. Resuelve cuando todas cargaron o fallaron.
+ * Precarga una lista de URLs de imagen. Resuelve cuando todas cargaron o fallaron, con la lista
+ * de las que fallaron (para descartarlas de una vez en lugar de una por una).
  * @param {string[]} urls
  * @param {{ timeoutMs?: number }} [opts]
+ * @returns {Promise<string[]>} URLs que no se pudieron cargar
  */
 export function preloadUrls(urls, { timeoutMs = 15000 } = {}) {
   return new Promise((resolve) => {
     const list = [...new Set((urls || []).filter(Boolean))];
+    const fallidas = [];
     if (list.length === 0) {
-      resolve();
+      resolve(fallidas);
       return;
     }
 
@@ -17,7 +20,7 @@ export function preloadUrls(urls, { timeoutMs = 15000 } = {}) {
     const finish = () => {
       if (settled) return;
       settled = true;
-      resolve();
+      resolve(fallidas);
     };
 
     const failsafe = setTimeout(finish, timeoutMs);
@@ -32,7 +35,10 @@ export function preloadUrls(urls, { timeoutMs = 15000 } = {}) {
         }
       };
       img.onload = done;
-      img.onerror = done;
+      img.onerror = () => {
+        fallidas.push(url);
+        done();
+      };
       img.src = url;
     });
   });

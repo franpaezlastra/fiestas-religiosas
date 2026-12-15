@@ -96,13 +96,18 @@ export function SeccionGaleria() {
     return disponibles.length > 1 ? disponibles : MESES;
   }, [conMedia]);
 
-  const filtradas = useMemo(
-    () =>
-      conMedia
-        .filter((f) => coincideFiltro(f, { provincia, mes, q }))
-        .filter((f) => !rotas.has(f.id)),
-    [conMedia, provincia, mes, q, rotas],
+  /* Las que cumplen los filtros (con o sin portada rota) y las que se muestran. La precarga
+     depende de `candidatas`, no de `rotas`: si dependiera de `rotas`, cada portada rota volvía a
+     precargar todas las demás y a montar la grilla (con ~90 rotas, miles de pedidos). */
+  const candidatas = useMemo(
+    () => conMedia.filter((f) => coincideFiltro(f, { provincia, mes, q })),
+    [conMedia, provincia, mes, q],
   );
+  const filtradas = useMemo(() => candidatas.filter((f) => !rotas.has(f.id)), [candidatas, rotas]);
+  const rotasRef = useRef(rotas);
+  useEffect(() => {
+    rotasRef.current = rotas;
+  }, [rotas]);
 
   const hayFiltros = filtrosActivos({ provincia, mes, q });
   const activa = useMemo(
@@ -119,22 +124,34 @@ export function SeccionGaleria() {
       setIndiceListo(false);
       return undefined;
     }
-    if (filtradas.length === 0) {
+    const pendientes = candidatas.filter((f) => !rotasRef.current.has(f.id));
+    if (pendientes.length === 0) {
       setIndiceListo(true);
       return undefined;
     }
 
     let cancelled = false;
     setIndiceListo(false);
-    const urls = filtradas.map((f) => fotoPortada(f));
-    preloadUrls(urls).then(() => {
-      if (!cancelled) setIndiceListo(true);
+    const urls = pendientes.map((f) => fotoPortada(f));
+    preloadUrls(urls).then((fallidas) => {
+      if (cancelled) return;
+      if (fallidas?.length) {
+        const malas = new Set(fallidas);
+        setRotas((prev) => {
+          const next = new Set(prev);
+          pendientes.forEach((f) => {
+            if (malas.has(fotoPortada(f))) next.add(f.id);
+          });
+          return next;
+        });
+      }
+      setIndiceListo(true);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [filtradas, activaId, cargandoFiestas]);
+  }, [candidatas, activaId, cargandoFiestas]);
 
   // Restaurar álbum desde ?fiesta= (después del API; el mock local no tiene fotos)
   useEffect(() => {
