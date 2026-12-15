@@ -231,6 +231,9 @@ export const booksService = {
     api(`/admin/books/${bookId}/people`, { method: "POST", body: JSON.stringify(body) }),
   removePerson: (bookId, personId) =>
     api(`/admin/books/${bookId}/people/${personId}`, { method: "DELETE" }),
+  /** Cambia número, capítulo o páginas sin desvincular (PATCH existe en el backend). */
+  updatePerson: (bookId, personId, body) =>
+    api(`/admin/books/${bookId}/people/${personId}`, { method: "PATCH", body: JSON.stringify(body) }),
 };
 
 export const socialService = {

@@ -36,6 +36,7 @@ export const MENSAJES_POR_CODIGO = {
   BOOK_ASSOCIATION_EXISTS: "Ya está vinculada a ese libro.",
   BOOK_ASSOCIATION_DUPLICATED: "Elegiste el mismo libro dos veces.",
   BOOK_ASSOCIATIONS_DUPLICATED: "Hay vínculos repetidos con el mismo libro o el mismo número.",
+  FEATURED_ORDER_INVALID: "No se pudo ubicar a la persona entre las destacadas. Probá de nuevo.",
   BOOK_PERSON_EXISTS: "Esa persona ya está en ese libro.",
   BOOK_COVERS_REQUIRED: "Para publicar el libro hacen falta la tapa y la contratapa.",
   BOOK_NEWS_BODY_REQUIRED: "Para publicar hace falta el texto de la novedad.",

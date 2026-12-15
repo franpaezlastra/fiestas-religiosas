@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { booksService, peopleService } from "../../services";
 import {
@@ -11,6 +11,11 @@ import { fetchAdminBooks } from "../../redux/slices/booksSlice";
 import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { slugify } from "../../utils/slugify";
 import { cleanLegacyTag } from "../../utils/celebrationsAdapter";
+import { validarSlug } from "../utils/slug";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
+import { AdminSelectorMedia } from "../components/AdminSelectorMedia";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
@@ -25,7 +30,9 @@ import {
   AdminField,
   AdminIconButton,
   AdminInput,
+  AdminOpcionesAvanzadas,
   AdminPageHeader,
+  AdminResumenErrores,
   AdminPagination,
   AdminSearch,
   AdminSection,
@@ -34,7 +41,71 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
+
+/** Países más comunes en el libro. El backend guarda el código de 2 letras. */
+const PAISES = [
+  ["AR", "Argentina"],
+  ["IT", "Italia"],
+  ["ES", "España"],
+  ["UY", "Uruguay"],
+  ["PY", "Paraguay"],
+  ["CL", "Chile"],
+  ["BO", "Bolivia"],
+  ["PE", "Perú"],
+  ["BR", "Brasil"],
+  ["FR", "Francia"],
+  ["DE", "Alemania"],
+  ["PL", "Polonia"],
+  ["PT", "Portugal"],
+  ["IE", "Irlanda"],
+  ["MX", "México"],
+];
+
+const ETIQUETAS = {
+  displayName: "Nombre",
+  slug: "Identificador",
+  firstName: "Nombre de pila",
+  lastName: "Apellido",
+  birthPlace: "Lugar de nacimiento",
+  birthDate: "Fecha de nacimiento",
+  deathDate: "Fecha de fallecimiento",
+  nationalityCode: "Nacionalidad",
+  foto: "Fotos",
+  bookId: "Libro",
+  displayNumber: "Número en el mapa",
+  chapterNumber: "Capítulo",
+  pageReference: "Páginas",
+};
+
+function campoDeRutaPersona(path) {
+  const [a, , c] = path;
+  if (a === "translations")
+    return { displayName: "displayName", slug: "slug", birthPlace: "birthPlace", shortBio: "shortBio", biography: "biography" }[c] || "displayName";
+  if (a === "images") return "foto";
+  if (a === "bookAssociations")
+    return { displayNumber: "displayNumber", chapterNumber: "chapterNumber", pageReference: "pageReference" }[c] || "bookId";
+  if (["firstName", "lastName", "birthDate", "deathDate", "nationalityCode"].includes(a)) return a;
+  return null;
+}
+
+const CODIGOS_A_CAMPO = {
+  BOOK_DISPLAY_NUMBER_IN_USE: "displayNumber",
+  BOOK_PERSON_EXISTS: "bookId",
+  BOOK_ASSOCIATION_DUPLICATED: "bookId",
+};
+
+/** Lo que define el vínculo con el libro, para saber si cambió. */
+function asociacionDe(form) {
+  if (!form.bookId) return null;
+  return {
+    bookId: form.bookId,
+    displayNumber: Number(form.displayNumber),
+    chapterNumber: String(form.chapterNumber).trim() ? Number(form.chapterNumber) : null,
+    pageReference: String(form.pageReference).trim() || null,
+  };
+}
 
 const emptyForm = {
   displayName: "",
@@ -143,6 +214,7 @@ function buildTranslations(form) {
 }
 
 function serializeImages(images, displayName = "") {
+  const hayPrincipal = (images || []).some((img) => img.isPrimary);
   return (images || []).map((img, index) => {
     const mediaId = img.mediaId || img.media?.id;
     const trs =
@@ -156,13 +228,14 @@ function serializeImages(images, displayName = "") {
             {
               locale: "es",
               caption: null,
-              altText: displayName || null,
+              altText: displayName ? `Foto de ${displayName}`.slice(0, 300) : null,
             },
           ];
     return {
       mediaId,
-      isPrimary: Boolean(img.isPrimary) || index === 0,
-      displayOrder: img.displayOrder ?? index,
+      /* Una sola principal: la marcada, o la primera si no hay ninguna marcada */
+      isPrimary: hayPrincipal ? Boolean(img.isPrimary) : index === 0,
+      displayOrder: index,
       translations: trs,
     };
   });
@@ -184,7 +257,6 @@ export function AdminPeoplePage() {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [personImages, setPersonImages] = useState([]);
-  const [selectedMediaId, setSelectedMediaId] = useState("");
   const [imagesDirty, setImagesDirty] = useState(false);
   const [formDirty, setFormDirty] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
@@ -194,6 +266,10 @@ export function AdminPeoplePage() {
   const [saving, setSaving] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
+  const [errores, setErrores] = useState({});
+  /* Vínculo con el libro tal como estaba al abrir (para saber si hay que cambiarlo) */
+  const [asociacionOriginal, setAsociacionOriginal] = useState(null);
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminPeople());
@@ -223,9 +299,9 @@ export function AdminPeoplePage() {
 
   function setField(key, value) {
     setFormDirty(true);
+    setErrores((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
     setForm((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === "displayName" && !editingId) next.slug = slugify(value);
       if (key === "nationalityCode") {
         next.nationalityCode = String(value)
           .replace(/[^a-zA-Z]/g, "")
@@ -238,9 +314,10 @@ export function AdminPeoplePage() {
 
   function openCreate() {
     setEditingId(null);
+    setErrores({});
+    setAsociacionOriginal(null);
     setForm(emptyForm);
     setPersonImages([]);
-    setSelectedMediaId("");
     setImagesDirty(false);
     setFormDirty(false);
     setMessage("");
@@ -255,16 +332,19 @@ export function AdminPeoplePage() {
     setLoadingDetail(true);
     setModalOpen(true);
     setEditingId(item.id);
-    setSelectedMediaId("");
     setImagesDirty(false);
     setFormDirty(false);
+    setErrores({});
     try {
       const detail = await peopleService.adminGet(item.id);
-      setForm(formFromDetail(detail));
+      const inicial = formFromDetail(detail);
+      setForm(inicial);
+      setAsociacionOriginal(asociacionDe(inicial));
       setPersonImages(detail.images || []);
     } catch (err) {
       setError(err.message || "No se pudo cargar la persona");
       setForm(formFromDetail(item));
+      setAsociacionOriginal(asociacionDe(formFromDetail(item)));
       setPersonImages(item.images || []);
     } finally {
       setLoadingDetail(false);
@@ -276,13 +356,13 @@ export function AdminPeoplePage() {
     setEditingId(null);
     setForm(emptyForm);
     setPersonImages([]);
-    setSelectedMediaId("");
     setImagesDirty(false);
     setFormDirty(false);
     setError("");
     setMessage("");
     setLoadingDetail(false);
     setImageBusy(false);
+    setErrores({});
   }
 
   function buildScalarBody() {
@@ -323,156 +403,136 @@ export function AdminPeoplePage() {
     return [assoc];
   }
 
-  /** POST /admin/books/{bookId}/people — relación displayNumber (no shortBio). */
-  async function syncBookAppearance(personId, previousBookId = null) {
-    const assocs = buildBookAssociations();
-    if (!personId || assocs.length === 0) return;
-    const a = assocs[0];
-    if (previousBookId && previousBookId !== a.bookId) {
-      try {
-        await booksService.removePerson(previousBookId, personId);
-      } catch {
-        /* puede no existir */
-      }
-    }
+  /**
+   * Al editar, el vínculo con el libro se maneja con sus propios endpoints:
+   * mismo libro → PATCH; otro libro → se quita el viejo y se agrega el nuevo; sin libro → se quita.
+   * Si nada cambió, no se toca. Devuelve un mensaje de error o null.
+   */
+  async function sincronizarLibro(personId) {
+    const nueva = asociacionDe(form);
+    const vieja = asociacionOriginal;
+    const igual =
+      JSON.stringify(nueva) === JSON.stringify(vieja);
+    if (igual) return null;
     try {
-      if (previousBookId === a.bookId) {
-        try {
-          await booksService.removePerson(a.bookId, personId);
-        } catch {
-          /* ok */
-        }
+      if (vieja && nueva && vieja.bookId === nueva.bookId) {
+        await booksService.updatePerson(nueva.bookId, personId, {
+          displayNumber: nueva.displayNumber,
+          chapterNumber: nueva.chapterNumber,
+          pageReference: nueva.pageReference,
+        });
+        return null;
       }
-      await booksService.addPerson(a.bookId, {
-        personId,
-        displayNumber: a.displayNumber,
-        chapterNumber: a.chapterNumber ?? null,
-        pageReference: a.pageReference ?? null,
-      });
+      if (vieja) await booksService.removePerson(vieja.bookId, personId);
+      if (nueva) {
+        await booksService.addPerson(nueva.bookId, {
+          personId,
+          displayNumber: nueva.displayNumber,
+          chapterNumber: nueva.chapterNumber,
+          pageReference: nueva.pageReference,
+        });
+      }
+      return null;
     } catch (err) {
-      console.warn("[people] book appearance:", err.message);
+      return `Se guardó la persona, pero no el vínculo con el libro: ${err.message}`;
     }
   }
 
-  async function onAddImage() {
-    if (!selectedMediaId) return;
-
-    const already = personImages.some(
-      (img) => (img.mediaId || img.media?.id) === selectedMediaId,
-    );
-    if (already) {
-      setError("Esa imagen ya está asociada a esta persona.");
-      return;
-    }
-
-    const nextImages = [
-      ...personImages,
+  /* Las fotos se arman acá y se guardan con «Guardar» (crear o editar, igual). */
+  function onAddImage(mediaId) {
+    if (!mediaId) return;
+    if (personImages.some((img) => (img.mediaId || img.media?.id) === mediaId)) return;
+    setPersonImages((prev) => [
+      ...prev,
       {
-        mediaId: selectedMediaId,
-        isPrimary: personImages.length === 0,
-        displayOrder: personImages.length,
+        mediaId,
+        isPrimary: prev.length === 0,
+        displayOrder: prev.length,
         translations: [
           {
             locale: "es",
             caption: null,
-            altText: form.displayName || null,
+            altText: form.displayName.trim() ? `Foto de ${form.displayName.trim()}`.slice(0, 300) : null,
           },
         ],
-        media: media.find((m) => m.id === selectedMediaId),
+        media: media.find((m) => m.id === mediaId),
       },
-    ];
-
-    // Create: solo estado local; se envía en el POST.
-    if (!editingId) {
-      setPersonImages(nextImages);
-      setSelectedMediaId("");
-      setImagesDirty(true);
-      return;
-    }
-
-    setImageBusy(true);
-    setError("");
-    try {
-      const body = {
-        ...buildScalarBody(),
-        images: serializeImages(nextImages, form.displayName),
-      };
-      const updated = await peopleService.update(editingId, body);
-      setPersonImages(updated.images || nextImages);
-      setSelectedMediaId("");
-      setImagesDirty(false);
-      setMessage("Imagen agregada.");
-      toast.push({ type: "success", message: "Imagen agregada." });
-      dispatch(fetchAdminPeople());
-    } catch (err) {
-      setError(err.message || "No se pudo agregar la imagen");
-    } finally {
-      setImageBusy(false);
-    }
+    ]);
+    setImagesDirty(true);
+    setErrores((prev) => (prev.foto ? { ...prev, foto: null } : prev));
   }
 
-  async function onRemoveImage(mediaId) {
-    const normalized = personImages
-      .filter((img) => (img.mediaId || img.media?.id) !== mediaId)
-      .map((img, index) => ({
+  function onRemoveImage(mediaId) {
+    setPersonImages((prev) => {
+      const quedan = prev.filter((img) => (img.mediaId || img.media?.id) !== mediaId);
+      const hayPrincipal = quedan.some((img) => img.isPrimary);
+      return quedan.map((img, index) => ({
         ...img,
-        isPrimary: index === 0,
+        isPrimary: hayPrincipal ? img.isPrimary : index === 0,
         displayOrder: index,
       }));
+    });
+    setImagesDirty(true);
+  }
 
-    if (!editingId) {
-      setPersonImages(normalized);
-      setImagesDirty(true);
-      return;
-    }
+  function onHacerPrincipal(mediaId) {
+    setPersonImages((prev) =>
+      prev.map((img) => ({ ...img, isPrimary: (img.mediaId || img.media?.id) === mediaId })),
+    );
+    setImagesDirty(true);
+  }
 
-    setImageBusy(true);
-    setError("");
-    try {
-      const body = {
-        ...buildScalarBody(),
-        images: serializeImages(normalized, form.displayName),
-      };
-      const updated = await peopleService.update(editingId, body);
-      setPersonImages(updated.images || normalized);
-      setImagesDirty(false);
-      setMessage("Imagen quitada.");
-      toast.push({ type: "success", message: "Imagen quitada." });
-      dispatch(fetchAdminPeople());
-    } catch (err) {
-      setError(err.message || "No se pudo quitar la imagen");
-    } finally {
-      setImageBusy(false);
+  function validar(f) {
+    const e = {};
+    const nombre = f.displayName.trim();
+    if (!nombre) e.displayName = MSJ_FALTA;
+    else if (nombre.length > 250) e.displayName = "Puede tener hasta 250 caracteres.";
+    const slug = f.slug || slugify(f.displayName);
+    if (nombre) {
+      const err = validarSlug(slug);
+      if (err) e.slug = err;
+      else if (slug.length > 270) e.slug = "Puede tener hasta 270 caracteres.";
     }
+    if (f.firstName.trim().length > 120) e.firstName = "Puede tener hasta 120 caracteres.";
+    if (f.lastName.trim().length > 120) e.lastName = "Puede tener hasta 120 caracteres.";
+    if (f.birthPlace.trim().length > 250) e.birthPlace = "Puede tener hasta 250 caracteres.";
+    if (f.birthDate && f.deathDate && f.deathDate < f.birthDate)
+      e.deathDate = "No puede ser anterior a la fecha de nacimiento.";
+    if (f.nationalityCode && f.nationalityCode.length !== 2) e.nationalityCode = "Son 2 letras, por ejemplo AR.";
+    if (f.bookId) {
+      const n = String(f.displayNumber).trim();
+      if (!n) e.displayNumber = MSJ_FALTA;
+      else if (!/^\d+$/.test(n) || Number(n) < 1) e.displayNumber = "Tiene que ser un número entero, 1 o más.";
+      const c = String(f.chapterNumber).trim();
+      if (c && (!/^\d+$/.test(c) || Number(c) < 1)) e.chapterNumber = "Tiene que ser un número entero, 1 o más.";
+      if (String(f.pageReference).trim().length > 100) e.pageReference = "Puede tener hasta 100 caracteres.";
+    }
+    return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
   }
 
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
     setMessage("");
+    const encontrados = validar(form);
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
+      return;
+    }
+    setErrores({});
     setSaving(true);
 
     const body = buildScalarBody();
-    let linkedBookBefore = null;
-
     if (!editingId) {
-      body.images = serializeImages(personImages, form.displayName);
+      body.images = serializeImages(personImages, form.displayName.trim());
       body.bookAssociations = buildBookAssociations();
     } else if (imagesDirty) {
-      body.images = serializeImages(personImages, form.displayName);
-    }
-
-    if (editingId) {
-      try {
-        const detail = await peopleService.adminGet(editingId);
-        const prev =
-          detail.bookAppearances?.[0] ||
-          detail.bookAssociations?.[0] ||
-          detail.books?.[0];
-        linkedBookBefore = prev?.bookId || prev?.book?.id || null;
-      } catch {
-        linkedBookBefore = null;
-      }
+      body.images = serializeImages(personImages, form.displayName.trim());
     }
 
     const action = editingId
@@ -481,31 +541,36 @@ export function AdminPeoplePage() {
 
     if (action.meta.requestStatus === "rejected") {
       setSaving(false);
-      setError(action.payload?.message || "No se pudo guardar la persona");
+      const { errores: delServidor, general } = erroresDeApi(action.payload, campoDeRutaPersona, {
+        codigos: CODIGOS_A_CAMPO,
+      });
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
 
-    const saved = action.payload;
-    const personId = editingId || saved?.id;
-    if (personId && form.bookId && form.displayNumber.trim()) {
-      await syncBookAppearance(personId, linkedBookBefore);
-    }
+    /* Al crear, el vínculo va en el mismo POST. Al editar, con sus endpoints. */
+    const problemaLibro = editingId ? await sincronizarLibro(editingId) : null;
 
     setSaving(false);
-    const successMsg = editingId ? "Persona actualizada." : "Persona creada.";
-    setMessage(successMsg);
-    toast.push({ type: "success", message: successMsg });
     setImagesDirty(false);
     setFormDirty(false);
     dispatch(fetchAdminPeople());
     dispatch(fetchAdminMedia());
-    setTimeout(() => closeModal(), 450);
+    if (problemaLibro) {
+      setError(problemaLibro);
+      toast.push({ type: "error", message: problemaLibro });
+      return;
+    }
+    const successMsg = editingId ? "Persona guardada." : "Persona creada.";
+    toast.push({ type: "success", message: successMsg });
+    closeModal();
   }
 
   async function onArchive(item) {
     const ok = await confirm.ask({
       title: "Archivar persona",
-      message: `¿Archivar «${nameOf(item)}»? Dejará de aparecer en el sitio público.`,
+      message: `¿Archivar «${nameOf(item)}»? Deja de verse en el sitio. No se borra: la encontrás eligiendo «Archivadas» en el filtro y la recuperás cambiando su estado.`,
       confirmLabel: "Archivar",
     });
     if (!ok) return;
@@ -530,9 +595,6 @@ export function AdminPeoplePage() {
     });
   }
 
-  const mediaOptions = media.filter(
-    (m) => !personImages.some((img) => (img.mediaId || img.media?.id) === m.id),
-  );
 
   const columns = [
     {
@@ -596,7 +658,7 @@ export function AdminPeoplePage() {
 
       <AdminPageHeader
         title="Personas"
-        subtitle="Santos, beatos y figuras destacadas. Datos desde GET /admin/people."
+        subtitle="Santos, beatos, escritores y figuras destacadas."
         actions={
           <AdminButton tamano="sm" onClick={openCreate}>
             + Nueva persona
@@ -605,7 +667,7 @@ export function AdminPeoplePage() {
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <AdminStatCard label="Total personas" value={stats.total} hint="En el panel admin" />
+        <AdminStatCard label="Total personas" value={stats.total} hint="Incluye borradores y archivadas" />
         <AdminStatCard
           label="Publicadas"
           value={stats.published}
@@ -637,10 +699,10 @@ export function AdminPeoplePage() {
           }}
           aria-label="Filtrar por estado"
         >
-          <option value="">Todos</option>
-          <option value="PUBLISHED">PUBLISHED</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="ARCHIVED">ARCHIVED</option>
+          <option value="">Todas</option>
+          <option value="PUBLISHED">Publicadas</option>
+          <option value="DRAFT">Borradores</option>
+          <option value="ARCHIVED">Archivadas</option>
         </AdminSelect>
       </AdminToolbar>
 
@@ -667,7 +729,7 @@ export function AdminPeoplePage() {
         open={modalOpen}
         onClose={closeModal}
         title={editingId ? "Editar persona" : "Nueva persona"}
-        subtitle="Swagger PersonInput: canonizationStage, isFeatured, images, bookAssociations."
+        subtitle={editingId ? undefined : "Con el nombre alcanza para empezar. Lo demás se puede cargar después."}
         size="lg"
         dirty={formDirty || imagesDirty}
         footer={
@@ -675,7 +737,7 @@ export function AdminPeoplePage() {
             formId="person-form"
             onCancel={closeModal}
             saving={saving || loadingDetail}
-            submitLabel="Guardar"
+            submitLabel={editingId ? "Guardar cambios" : "Crear persona"}
             dirty={formDirty || imagesDirty}
           />
         }
@@ -685,216 +747,111 @@ export function AdminPeoplePage() {
             Cargando persona…
           </p>
         ) : (
-          <form id="person-form" onSubmit={onSubmit}>
-            <AdminSection title="Identidad">
-              <AdminField label="Nombre para mostrar" required span={2}>
-                <AdminInput
-                  required
-                  value={form.displayName}
-                  onChange={(e) => setField("displayName", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Slug" required>
-                <AdminInput
-                  required
-                  value={form.slug}
-                  onChange={(e) => setField("slug", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Nombre">
-                <AdminInput
-                  value={form.firstName}
-                  onChange={(e) => setField("firstName", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Apellido">
-                <AdminInput
-                  value={form.lastName}
-                  onChange={(e) => setField("lastName", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Lugar de nacimiento">
-                <AdminInput
-                  value={form.birthPlace}
-                  onChange={(e) => setField("birthPlace", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Fecha de nacimiento">
-                <AdminInput
-                  type="date"
-                  value={form.birthDate}
-                  onChange={(e) => setField("birthDate", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Fecha de fallecimiento">
-                <AdminInput
-                  type="date"
-                  value={form.deathDate}
-                  onChange={(e) => setField("deathDate", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Nacionalidad (código ISO, 2 letras)">
-                <AdminInput
-                  value={form.nationalityCode}
-                  maxLength={2}
-                  placeholder="AR"
-                  onChange={(e) => setField("nationalityCode", e.target.value)}
-                />
-              </AdminField>
-            </AdminSection>
+          <form id="person-form" ref={formRef} onSubmit={onSubmit} noValidate>
+            <AdminResumenErrores errores={errores} etiquetas={ETIQUETAS} />
 
-            <AdminSection title="Canonización y visibilidad">
+            <AdminSection title="Lo básico">
+              <AdminField
+                label="Nombre"
+                required
+                span={2}
+                campo="displayName"
+                error={errores.displayName}
+                max={250}
+                largo={form.displayName.length}
+                hint="Como se ve en el sitio. Ej.: Santo Cura Brochero."
+              >
+                <AdminInput value={form.displayName} onChange={(e) => setField("displayName", e.target.value)} />
+              </AdminField>
+              <AdminSlugField
+                valor={form.slug}
+                onChange={(slug) => setField("slug", slug)}
+                fuente={form.displayName}
+                esNuevo={!editingId}
+                error={errores.slug}
+                conflicto={errores.slug === MSJ_SLUG_REPETIDO}
+              />
               <AdminField
                 label="Etapa de canonización"
-                hint="canonizationStage (reemplaza roles SAINT/BLESSED)."
                 span={2}
+                hint="Solo para santos, beatos y causas abiertas. Dejalo vacío para el resto."
               >
-                <AdminSelect
-                  value={form.canonizationStage}
-                  onChange={(e) => setField("canonizationStage", e.target.value)}
-                >
-                  <option value="">Sin etapa</option>
+                <AdminSelect value={form.canonizationStage} onChange={(e) => setField("canonizationStage", e.target.value)}>
+                  <option value="">No corresponde</option>
                   <option value="SAINT">Santo</option>
                   <option value="BLESSED">Beato</option>
                   <option value="VENERABLE">Venerable</option>
                   <option value="SERVANT_OF_GOD">Siervo de Dios</option>
-                  <option value="PRE_CAUSE">Pre-causa</option>
+                  <option value="PRE_CAUSE">Causa todavía no abierta</option>
                 </AdminSelect>
               </AdminField>
-              <AdminField label="Estado" required>
-                <AdminSelect
-                  value={form.status}
-                  onChange={(e) => setField("status", e.target.value)}
-                >
-                  <option value="DRAFT">Borrador</option>
-                  <option value="PUBLISHED">Publicado</option>
-                  <option value="ARCHIVED">Archivado</option>
-                </AdminSelect>
-              </AdminField>
-              <AdminField
-                label="Orden destacado"
-                hint="Se asigna solo si es destacada. Para cambiar el orden de imágenes, arrastrá abajo."
-              >
-                <p className="py-2 text-sm text-[var(--admin-text)]">
-                  {form.isFeatured
-                    ? form.featuredDisplayOrder.trim() !== ""
-                      ? form.featuredDisplayOrder
-                      : nextDisplayOrder(
-                          (Array.isArray(items) ? items : []).filter((p) => p.isFeatured),
-                          "featuredDisplayOrder",
-                        )
-                    : "—"}
-                </p>
-              </AdminField>
-              <div className="sm:col-span-2">
-                <AdminCheckbox
-                  label="Destacada (isFeatured)"
-                  checked={form.isFeatured}
-                  onChange={(e) => setField("isFeatured", e.target.checked)}
-                />
-              </div>
-            </AdminSection>
-
-            <AdminSection
-              title="Asociación a libro"
-              description={
-                editingId
-                  ? "POST /admin/books/{bookId}/people — displayNumber es el nº del mapa de santos (no va en shortBio)."
-                  : "Al crear: bookAssociations en el body, o el mismo endpoint de libros."
-              }
-            >
-              <AdminField label="Libro" span={2}>
-                <AdminSelect
-                  value={form.bookId}
-                  onChange={(e) => setField("bookId", e.target.value)}
-                >
-                  <option value="">Sin libro</option>
-                  {books.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {bookTitle(b)}
-                    </option>
-                  ))}
-                </AdminSelect>
-              </AdminField>
-              <AdminField
-                label="Nº visible"
-                hint="displayNumber (mapa de santos)"
-                required={Boolean(form.bookId)}
-              >
-                <AdminInput
-                  type="number"
-                  min={1}
-                  required={Boolean(form.bookId)}
-                  value={form.displayNumber}
-                  onChange={(e) => setField("displayNumber", e.target.value)}
-                  placeholder="ej. 12"
-                />
-              </AdminField>
-              <AdminField label="Capítulo">
-                <AdminInput
-                  type="number"
-                  min={1}
-                  value={form.chapterNumber}
-                  onChange={(e) => setField("chapterNumber", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Páginas" span={2}>
-                <AdminInput
-                  value={form.pageReference}
-                  onChange={(e) => setField("pageReference", e.target.value)}
-                  placeholder='ej. "40-41"'
-                />
-              </AdminField>
+              <AdminEstadoPublicacion valor={form.status} onChange={(v) => setField("status", v)} />
             </AdminSection>
 
             <AdminSection title="Biografía">
               <AdminField
-                label="Bio corta"
-                hint="Texto legible. No uses legacySantosId ni números de mapa acá."
+                label="Resumen"
                 span={2}
+                hint="Dos o tres líneas que se ven en la tarjeta de la persona."
               >
-                <AdminTextarea
-                  rows={3}
-                  value={form.shortBio}
-                  onChange={(e) => setField("shortBio", e.target.value)}
-                />
+                <AdminTextarea rows={3} value={form.shortBio} onChange={(e) => setField("shortBio", e.target.value)} />
               </AdminField>
               <AdminField label="Biografía completa" span={2}>
-                <AdminTextarea
-                  rows={6}
-                  value={form.biography}
-                  onChange={(e) => setField("biography", e.target.value)}
+                <AdminTextarea rows={6} value={form.biography} onChange={(e) => setField("biography", e.target.value)} />
+              </AdminField>
+            </AdminSection>
+
+            <AdminSection title="Fechas y lugar">
+              <AdminField label="Fecha de nacimiento" campo="birthDate" error={errores.birthDate}>
+                <AdminInput type="date" value={form.birthDate} onChange={(e) => setField("birthDate", e.target.value)} />
+              </AdminField>
+              <AdminField label="Fecha de fallecimiento" campo="deathDate" error={errores.deathDate}>
+                <AdminInput
+                  type="date"
+                  min={form.birthDate || undefined}
+                  value={form.deathDate}
+                  onChange={(e) => setField("deathDate", e.target.value)}
                 />
+              </AdminField>
+              <AdminField label="Lugar de nacimiento" campo="birthPlace" error={errores.birthPlace} hint="Ej.: Villa Santa Rosa, Córdoba.">
+                <AdminInput value={form.birthPlace} onChange={(e) => setField("birthPlace", e.target.value)} />
+              </AdminField>
+              <AdminField label="Nacionalidad" campo="nationalityCode" error={errores.nationalityCode}>
+                <AdminSelect
+                  value={PAISES.some(([c]) => c === form.nationalityCode) || !form.nationalityCode ? form.nationalityCode : "__otro"}
+                  onChange={(e) => setField("nationalityCode", e.target.value === "__otro" ? "" : e.target.value)}
+                >
+                  <option value="">Sin dato</option>
+                  {PAISES.map(([codigo, nombre]) => (
+                    <option key={codigo} value={codigo}>
+                      {nombre}
+                    </option>
+                  ))}
+                  {form.nationalityCode && !PAISES.some(([c]) => c === form.nationalityCode) ? (
+                    <option value="__otro">Otro ({form.nationalityCode})</option>
+                  ) : null}
+                </AdminSelect>
               </AdminField>
             </AdminSection>
 
             <AdminSection
-              title="Imágenes"
-              description={
-                editingId
-                  ? "People no tiene endpoints de imagen: agregar/quitar hace PATCH con el array completo (roles + translations + images). Guardar ficha sin tocar imágenes omite la clave images."
-                  : "Opcional al crear. Si no elegís ninguna, se envía images: []."
-              }
+              title="Fotos"
+              description="La principal es la que se ve en la tarjeta. Arrastrá para cambiar el orden. Los cambios se guardan con «Guardar»."
             >
-              <div className="sm:col-span-2 space-y-3">
+              <div className="sm:col-span-2 space-y-3" data-campo="foto">
+                {errores.foto ? (
+                  <p className="text-[11px] font-medium text-[var(--admin-danger)]">{errores.foto}</p>
+                ) : null}
                 {personImages.length === 0 ? (
-                  <p className="text-sm text-[var(--admin-text-muted)]">
-                    Todavía no hay imágenes asociadas.
-                  </p>
+                  <p className="text-sm text-[var(--admin-text-muted)]">Todavía no tiene fotos.</p>
                 ) : (
                   <AdminSortableList
                     items={personImages}
                     getId={(img) => img.id || img.mediaId || img.media?.id}
                     busy={imageBusy}
-                    empty="Todavía no hay imágenes asociadas."
+                    empty="Todavía no tiene fotos."
                     onReorder={(_ids, reordered) => {
-                      setPersonImages(
-                        reordered.map((img, index) => ({
-                          ...img,
-                          displayOrder: index,
-                          isPrimary: index === 0,
-                        })),
-                      );
+                      setPersonImages(reordered.map((img, index) => ({ ...img, displayOrder: index })));
                       setImagesDirty(true);
                     }}
                     renderItem={(img) => {
@@ -917,16 +874,22 @@ export function AdminPeoplePage() {
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm text-[var(--admin-text)]">
-                              {img.isPrimary ? "Primaria · " : ""}
-                              {imageCaption(img) || mid || "Imagen"}
-                            </p>
+                            {img.isPrimary ? (
+                              <span className="admin-badge admin-badge--published">Principal</span>
+                            ) : null}
+                            {imageCaption(img) ? (
+                              <p className="truncate text-xs text-[var(--admin-text-muted)]">{imageCaption(img)}</p>
+                            ) : null}
                           </div>
+                          {!img.isPrimary ? (
+                            <AdminButton variante="secondary" tamano="sm" type="button" onClick={() => onHacerPrincipal(mid)}>
+                              Hacer principal
+                            </AdminButton>
+                          ) : null}
                           <AdminButton
                             variante="danger"
                             tamano="sm"
                             type="button"
-                            disabled={imageBusy}
                             onClick={(e) => {
                               e.stopPropagation();
                               onRemoveImage(mid);
@@ -939,34 +902,84 @@ export function AdminPeoplePage() {
                     }}
                   />
                 )}
-
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                  <AdminField label="Media de la biblioteca" className="min-w-0 flex-1">
-                    <AdminSelect
-                      value={selectedMediaId}
-                      onChange={(e) => setSelectedMediaId(e.target.value)}
-                      disabled={imageBusy}
-                    >
-                      <option value="">Elegí una imagen…</option>
-                      {mediaOptions.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.originalFilename || m.id}
-                        </option>
-                      ))}
-                    </AdminSelect>
-                  </AdminField>
-                  <AdminButton
-                    variante="secondary"
-                    tamano="sm"
-                    type="button"
-                    disabled={!selectedMediaId || imageBusy}
-                    onClick={onAddImage}
-                  >
-                    Agregar imagen
-                  </AdminButton>
-                </div>
+                <AdminSelectorMedia
+                  boton="+ Agregar foto"
+                  media={media}
+                  excluir={personImages.map((img) => img.mediaId || img.media?.id)}
+                  onChange={onAddImage}
+                  altSugerido={form.displayName.trim() ? `Foto de ${form.displayName.trim()}` : undefined}
+                />
               </div>
             </AdminSection>
+
+            <AdminSection title="En el libro" description="Si la persona aparece en el libro, con qué número y en qué páginas.">
+              <AdminField label="Libro" span={2} campo="bookId" error={errores.bookId}>
+                <AdminSelect value={form.bookId} onChange={(e) => setField("bookId", e.target.value)}>
+                  <option value="">No aparece en ningún libro</option>
+                  {books.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {bookTitle(b)}
+                    </option>
+                  ))}
+                </AdminSelect>
+              </AdminField>
+              {form.bookId ? (
+                <>
+                  <AdminField
+                    label="Número en el mapa de santos"
+                    required
+                    campo="displayNumber"
+                    error={errores.displayNumber}
+                    hint="El número con el que aparece en el mapa del libro."
+                  >
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={form.displayNumber}
+                      onChange={(e) => setField("displayNumber", e.target.value)}
+                      placeholder="Ej.: 12"
+                    />
+                  </AdminField>
+                  <AdminField label="Capítulo" campo="chapterNumber" error={errores.chapterNumber}>
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={form.chapterNumber}
+                      onChange={(e) => setField("chapterNumber", e.target.value)}
+                    />
+                  </AdminField>
+                  <AdminField label="Páginas" span={2} campo="pageReference" error={errores.pageReference}>
+                    <AdminInput
+                      value={form.pageReference}
+                      onChange={(e) => setField("pageReference", e.target.value)}
+                      placeholder="Ej.: 40-41"
+                    />
+                  </AdminField>
+                </>
+              ) : null}
+            </AdminSection>
+
+            <AdminOpcionesAvanzadas
+              descripcion="Destacada, nombre y apellido por separado."
+              hayErrores={Boolean(errores.firstName || errores.lastName)}
+            >
+              <div className="sm:col-span-2">
+                <AdminCheckbox
+                  label="Destacada"
+                  hint="Aparece en la sección de personas destacadas del sitio. Se agrega al final de esa lista."
+                  checked={form.isFeatured}
+                  onChange={(e) => setField("isFeatured", e.target.checked)}
+                />
+              </div>
+              <AdminField label="Nombre de pila" campo="firstName" error={errores.firstName} hint="Para ordenar por apellido. Opcional.">
+                <AdminInput value={form.firstName} onChange={(e) => setField("firstName", e.target.value)} />
+              </AdminField>
+              <AdminField label="Apellido" campo="lastName" error={errores.lastName}>
+                <AdminInput value={form.lastName} onChange={(e) => setField("lastName", e.target.value)} />
+              </AdminField>
+            </AdminOpcionesAvanzadas>
 
             <div className="space-y-2 py-3">
               {error ? <AdminAlert type="error">{error}</AdminAlert> : null}
