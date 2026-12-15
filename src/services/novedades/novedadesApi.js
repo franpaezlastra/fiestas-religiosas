@@ -76,10 +76,10 @@ const imagen = (i, titulo) => ({
   isCover: Boolean(i.isCover),
 });
 
-function aNovedad(n) {
+/** Lo común a las respuestas públicas y del panel. `extra` trae lo que solo da el panel. */
+function aNovedadBase(n, extra) {
   const images = (n.images || []).map((i) => imagen(i, n.title)).sort((a, b) => a.displayOrder - b.displayOrder);
   const portada = n.coverImage ? imagen(n.coverImage, n.title) : images.find((i) => i.isCover) || images[0] || null;
-  const fecha = (n.publishedAt || n.updatedAt || n.createdAt || "").slice(0, 10);
   return {
     id: n.id,
     slug: n.slug,
@@ -87,7 +87,7 @@ function aNovedad(n) {
     title: n.title,
     summary: "",
     body: n.body || "",
-    date: fecha,
+    date: (extra.fecha || "").slice(0, 10),
     place: null,
     city: null,
     province: null,
@@ -96,12 +96,30 @@ function aNovedad(n) {
     cover: portada ? { url: portada.url, width: null, height: null, alt: n.title } : null,
     coverImageId: portada?.id || null,
     publishedAt: n.publishedAt || null,
-    status: n.status,
-    createdAt: n.createdAt,
-    updatedAt: n.updatedAt,
+    status: extra.status,
+    ...(extra.admin ? { createdAt: extra.createdAt, updatedAt: extra.updatedAt } : {}),
     /* El listado del admin no trae texto ni fotos: hay que pedir el detalle para editar. */
     resumenSinDetalle: n.images === undefined && n.coverImage === undefined,
   };
+}
+
+/** Panel: /admin/books/{id}/news trae estado y fechas de creación y edición. */
+function aNovedad(n) {
+  return aNovedadBase(n, {
+    admin: true,
+    status: n.status,
+    fecha: n.publishedAt || n.updatedAt || n.createdAt,
+    createdAt: n.createdAt,
+    updatedAt: n.updatedAt,
+  });
+}
+
+/**
+ * Sitio: /public/books/{id}/news(/{slug}) trae solo publicadas y sin status, createdAt ni
+ * updatedAt (book-news.repository.ts, publicNewsSummary). La fecha es la de publicación.
+ */
+function aNovedadPublica(n) {
+  return aNovedadBase(n, { status: "PUBLISHED", fecha: n.publishedAt });
 }
 
 /** Body del formulario del frontend → body del backend. */
@@ -122,11 +140,11 @@ function aBody(body) {
 export const novedadesService = {
   list: async () => {
     const id = await libroId();
-    return (await llamar(`/public/books/${id}/news?locale=es`)).map(aNovedad);
+    return (await llamar(`/public/books/${id}/news`)).map(aNovedadPublica);
   },
   get: async (slug) => {
     const id = await libroId();
-    return aNovedad(await llamar(`/public/books/${id}/news/${encodeURIComponent(slug)}?locale=es`));
+    return aNovedadPublica(await llamar(`/public/books/${id}/news/${encodeURIComponent(slug)}`));
   },
 };
 

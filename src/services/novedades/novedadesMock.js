@@ -61,7 +61,9 @@ function toNovedad(n, { admin = false } = {}) {
     coverImageId: cover?.id || null,
     publishedAt: n.publishedAt,
   };
+  /* Como novedadesApi.js: lo público trae solo publicadas, sin fechas de creación ni edición. */
   if (admin) Object.assign(out, { status: n.status, createdAt: n.createdAt, updatedAt: n.updatedAt });
+  else out.status = "PUBLISHED";
   return out;
 }
 
