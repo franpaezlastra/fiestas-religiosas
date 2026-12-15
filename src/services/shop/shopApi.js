@@ -211,9 +211,13 @@ export const shippingService = {
 
 /* ---------- Pedidos ---------- */
 
-/** Estado del backend (MAYÚSCULAS) → estado del frontend. */
+/**
+ * Estado del backend (MAYÚSCULAS) → estado del frontend.
+ * Un pago rechazado deja el pedido CANCELLED con el pago REJECTED (backend-preview
+ * commerce.service.ts:265-270, mapProviderStatus "failed"): eso es "Pago rechazado".
+ */
 function aEstado(status, payment) {
-  if (status === "PENDING_PAYMENT" && payment?.status === "REJECTED") return "payment_rejected";
+  if ((status === "PENDING_PAYMENT" || status === "CANCELLED") && payment?.status === "REJECTED") return "payment_rejected";
   return String(status || "").toLowerCase();
 }
 
@@ -393,7 +397,9 @@ export const adminOrdersService = {
   /** Paginado en el servidor: página pedida + total (antes se cortaba en los primeros 100). */
   list: async ({ status, q, page = 1, pageSize = 20 } = {}) => {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
-    if (status && FILTRO_ESTADO[status]) params.set("status", FILTRO_ESTADO[status]);
+    /* "Pago rechazado" no es un estado del pedido: se filtra por el estado del pago. */
+    if (status === "payment_rejected") params.set("paymentStatus", "REJECTED");
+    else if (status && FILTRO_ESTADO[status]) params.set("status", FILTRO_ESTADO[status]);
     const busqueda = String(q || "").trim();
     if (busqueda) params.set(busqueda.includes("@") ? "customerEmail" : "orderNumber", busqueda);
     const res = await llamar(`/admin/orders?${params}`, { raw: true });
