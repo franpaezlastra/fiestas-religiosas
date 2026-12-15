@@ -1,3 +1,5 @@
+import { CONFERENCIAS_CAPS } from "../services";
+
 export const NAV_PRINCIPAL = [
   {
     to: "/mapa",
@@ -43,7 +45,7 @@ export const NAV_PRINCIPAL = [
   },
 ];
 
-export const NAV_LIBRO = [
+const NAV_LIBRO_TODO = [
   {
     to: "/novedades",
     label: "Novedades",
@@ -81,5 +83,8 @@ export const NAV_LIBRO = [
     resumen: "Créditos, agradecimientos y ficha catalográfica.",
   },
 ];
+
+/** Conferencias se esconde mientras el backend no la tenga (CONFERENCIAS_CAPS.disponible). */
+export const NAV_LIBRO = NAV_LIBRO_TODO.filter((l) => l.to !== "/conferencias" || CONFERENCIAS_CAPS.disponible);
 
 export const NAV_TODAS = [...NAV_PRINCIPAL, ...NAV_LIBRO];

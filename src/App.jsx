@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 import { PageLoader } from "./components/ui/SectionLoader";
 import { Inicio } from "./pages/Inicio";
-import { USE_MOCKS } from "./services";
+import { CONFERENCIAS_CAPS, USE_MOCKS } from "./services";
 import { RequiereUsuario } from "./components/comunidad/Cuenta";
 
 function lazyPage(factory) {
@@ -201,7 +201,11 @@ export default function App() {
             <Route path="tienda" element={<AdminShopProductsPage />} />
             <Route path="comunidad" element={<AdminCommunityPage />} />
             <Route path="novedades" element={<AdminNovedadesPage />} />
-            <Route path="conferencias" element={<AdminConferenciasPage />} />
+            {/* Sin backend de conferencias la ruta vuelve a Inicio sin pedir nada. */}
+            <Route
+              path="conferencias"
+              element={CONFERENCIAS_CAPS.disponible ? <AdminConferenciasPage /> : <Navigate to="/admin" replace />}
+            />
           </Route>
         </Route>
 
@@ -218,8 +222,15 @@ export default function App() {
           <Route path="creditos" element={<PaginaCreditos />} />
           <Route path="novedades" element={<PaginaNovedades />} />
           <Route path="novedades/:slug" element={<PaginaNovedad />} />
-          <Route path="conferencias" element={<PaginaConferencias />} />
-          <Route path="conferencias/:slug" element={<PaginaConferencia />} />
+          {/* Sin backend de conferencias, /conferencias lleva a Novedades sin pedir nada. */}
+          <Route
+            path="conferencias"
+            element={CONFERENCIAS_CAPS.disponible ? <PaginaConferencias /> : <Navigate to="/novedades" replace />}
+          />
+          <Route
+            path="conferencias/:slug"
+            element={CONFERENCIAS_CAPS.disponible ? <PaginaConferencia /> : <Navigate to="/novedades" replace />}
+          />
           <Route path="el-libro" element={<Navigate to="/creditos" replace />} />
           <Route path="tienda" element={<PaginaTienda />} />
           <Route path="tienda/:slug" element={<PaginaProducto />} />

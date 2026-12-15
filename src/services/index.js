@@ -52,6 +52,8 @@ const conferencias = CONFERENCIAS_MOCKS ? conferenciasMock : conferenciasApi;
 export const conferenciasService = conferencias.conferenciasService;
 export const adminConferenciasService = conferencias.adminConferenciasService;
 export const conferenciasMockControls = conferencias.conferenciasMockControls;
+/** Si el backend que se está usando tiene Conferencias. Sin esto la sección no aparece ni pide nada. */
+export const CONFERENCIAS_CAPS = conferencias.capacidades;
 
 export const authService = {
   login: (email, password) =>

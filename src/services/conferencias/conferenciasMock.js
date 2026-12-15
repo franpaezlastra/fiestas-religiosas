@@ -6,6 +6,11 @@ import { loadDb, removeImage, resetDb, resolveUrl, saveDb, saveImage } from "./m
 
 /** Conferencias simuladas. Mismas firmas y respuestas que conferenciasApi.js (docs/CONFERENCIAS_API_CONTRATO.md). */
 
+/** La simulación tiene la sección completa (en conferenciasApi.js depende del backend). */
+export const capacidades = {
+  disponible: true,
+};
+
 function delay(ms = 200 + Math.random() * 300) {
   return new Promise((r) => window.setTimeout(r, ms));
 }

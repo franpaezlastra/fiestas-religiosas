@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { logout, sesionAdminVencida } from "../../redux/slices/authSlice";
 import { fetchUserMe, logoutUser } from "../../redux/slices/userAuthSlice";
 import { EVENTO_SESION_ADMIN_VENCIDA } from "../../services/apiClient";
+import { CONFERENCIAS_CAPS } from "../../services";
 import { AdminButton } from "./AdminButton";
 import { AdminToastProvider } from "./AdminToast";
 import "../admin.css";
 
-const LINKS = [
+const TODOS_LOS_LINKS = [
   { to: "/admin", end: true, label: "Inicio", icon: "⌂" },
   { to: "/admin/celebraciones", label: "Fiestas", icon: "◎" },
   { to: "/admin/personas", label: "Personas", icon: "☺" },
@@ -23,6 +24,8 @@ const LINKS = [
   { to: "/admin/tienda", label: "Tienda", icon: "◫" },
   { to: "/admin/comunidad", label: "Comunidad", icon: "✎" },
 ];
+/** Conferencias se esconde mientras el backend no la tenga (CONFERENCIAS_CAPS.disponible). */
+const LINKS = TODOS_LOS_LINKS.filter((l) => l.to !== "/admin/conferencias" || CONFERENCIAS_CAPS.disponible);
 
 const COLLAPSE_KEY = "fr-admin-sidebar-collapsed";
 
