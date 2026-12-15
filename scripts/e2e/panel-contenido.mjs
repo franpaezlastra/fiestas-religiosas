@@ -292,7 +292,7 @@ await paso("Redes: editar una red (antes fallaba siempre)", async () => {
   await guardar();
   const post = ultimo(await log(), "POST", /\/admin\/social-links$/);
   assert(post?.status === 201, `POST ${post?.status} ${post?.code || ""} ${JSON.stringify(post?.details || "")}`);
-  assert(post.body.url.startsWith("https://www."), `url ${post.body.url}`);
+  assert(/^https:\/\/(www\.)?[a-z]+\.com\/(@)?peregrinos\.prueba$/.test(post.body.url), `url ${post.body.url}`);
   return `${plataforma}: ${post.body.url}`;
 });
 
