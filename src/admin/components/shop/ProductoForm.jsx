@@ -251,7 +251,7 @@ function TarjetaCombinacion({ v, index, conOpciones, isNew, digital, bundle, onC
       <AdminField label="Precio anterior ($)" hint="Opcional. Se muestra tachado.">
         <AdminInput type="number" min="1" value={v.compareAtPrice} onChange={(e) => onChange("compareAtPrice", e.target.value)} />
       </AdminField>
-      <AdminField label="SKU" hint="Tu código interno.">
+      <AdminField label="Código del producto" hint="Tu código interno. No se repite.">
         <AdminInput value={v.sku} onChange={(e) => onChange("sku", e.target.value)} />
       </AdminField>
       <AdminField label={bundle ? "Código de barras" : "ISBN / código de barras"} hint="Opcional. 8 a 14 números.">
@@ -564,7 +564,7 @@ export function ProductoForm({
       </AdminSection>
 
       <AdminSection title="2. Fotos" description="La primera es la principal: es la que se ve en la tienda y en el checkout de Mercado Pago.">
-        <AdminField label="Imágenes" span={2} hint="Una URL por línea. Con backend se eligen de la biblioteca de Imágenes.">
+        <AdminField label="Imágenes" span={2} hint="La dirección de cada foto, una por renglón. La primera es la principal.">
           <AdminTextarea rows={3} value={form.images} onChange={(e) => set("images", e.target.value)} />
         </AdminField>
       </AdminSection>
@@ -603,9 +603,9 @@ export function ProductoForm({
 
       <AdminSection
         title="5. Mercado Pago"
-        description="Con estos datos el backend arma el ítem del pago. La categoría ayuda a que Mercado Pago apruebe más pagos."
+        description="Con estos datos se arma el pago en Mercado Pago. La categoría ayuda a que Mercado Pago apruebe más pagos."
       >
-        <AdminField label="Categoría para Mercado Pago" hint="items.category_id">
+        <AdminField label="Categoría para Mercado Pago" hint="Elegí la que más se parezca al producto.">
           <AdminSelect value={form.mpCategory} onChange={(e) => set("mpCategory", e.target.value)}>
             {Object.entries(CATEGORIAS_MP).map(([k, label]) => (
               <option key={k} value={k}>
@@ -620,7 +620,7 @@ export function ProductoForm({
             {tituloLargo ? " Es demasiado largo." : ""}
           </p>
           <p>
-            <strong>Precio:</strong> en pesos (ARS), el de cada combinación. El total lo calcula el backend.
+            <strong>Precio:</strong> en pesos, el de cada combinación. El total se calcula solo.
           </p>
           <p>
             <strong>Foto:</strong> la primera de la lista.
