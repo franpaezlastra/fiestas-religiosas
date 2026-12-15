@@ -86,14 +86,15 @@ Recorridos: `scripts/e2e/panel-contenido.mjs` (22/22) y `scripts/e2e/panel-simul
 
 ## Fase 3: listados y navegación
 
-- [ ] Listados: búsqueda, filtro, "Actualizado", "Ver en el sitio"
-- [ ] Inicio del panel con accesos directos
-- [ ] Modales en mobile
-- [ ] Accesibilidad básica
+- [x] Listados: búsqueda, filtro, "Actualizado", "Ver en el sitio"
+- [x] Inicio del panel con accesos directos
+- [x] Modales en mobile
+- [x] Accesibilidad básica
 
 ## Fase 4: refactor
 
-- [ ] (solo si 1 a 3 están terminadas)
+- [x] Piloto: `useAdminCrud` + `ModoOrdenar` en Videos; `ModoOrdenar` en Fiestas y Cronologías
+- [ ] `useAdminCrud` en las páginas grandes y `GaleriaDesdeMedia` (pendiente, ver informe)
 
 ## Decisiones
 
@@ -121,3 +122,9 @@ Recorridos: `scripts/e2e/panel-contenido.mjs` (22/22) y `scripts/e2e/panel-simul
 | `GET /admin/social-links` | Listar redes en el panel (hoy usa el público) | Redes (B17) |
 | Poder vaciar `takenYear` en `PATCH /admin/media/:id` (aceptar `null`) | Borrar un año mal cargado | Imágenes (hoy avisa que no se puede) |
 | Sesión de admin en la simulación | El login simulado (`admin@prueba.com`) no crea sesión en ningún backend: las pantallas de contenido quedan vacías | Todo el panel de contenido en simulación |
+
+## Fase 5: cierre
+
+- [x] `npm run lint` y `npm run build` OK.
+- [x] Recorridos: `panel-contenido.mjs` 22/22 y `panel-simulacion.mjs` 5/5, sin errores de consola. Sitio público en simulación: 11 páginas cargan sin errores.
+- [x] `INFORME-NOCHE.md` (pedidos al backend nuevos: B21 a B23).
