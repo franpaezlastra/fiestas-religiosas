@@ -49,6 +49,19 @@ Probado **en simulación con el backend falso** (`scripts/e2e/backend-falso.mjs`
 | Cronologías: reordenar | 🔧 | `displayOrder @unique`: respaldo en dos pasadas. |
 | Videos: crear desde URL / editar / reordenar / archivar | 🔧 | La fecha de YouTube perdía la hora al editar. |
 | Redes: crear / editar / borrar / reordenar | 🔧 | Editar fallaba siempre (faltaba `displayOrder`). |
+| Libros: crear / editar / archivar | 🔧 | Llamaba a `GET /admin/books/:id` (no existe). Las personas del libro mandadas en el PATCH se perdían (el esquema de update las saca): ahora van por `/books/:id/people`. Se borraban el inglés y los epígrafes de las fotos. Orden de fotos y autores repetido por rol. |
+| Libros: personas del libro (agregar / cambiar número / quitar) | 🔧 | Intercambiar dos números chocaba con `@@unique(bookId, displayNumber)`: pasa por un número provisorio. |
+| Imágenes: subir / editar / borrar | 🔧 | No se podía borrar un texto; el año inválido viajaba como NaN; el aviso decía 15 MB por foto (son 4 MB por subida). Borrar el año no lo permite el backend (ver abajo). |
+| Novedades (simulación): crear / publicar / quitar | 🔧 | Publicar sin texto lo rechaza el backend real (`BOOK_NEWS_BODY_REQUIRED`): ahora se avisa antes. |
+| Conferencias (simulación): crear / publicar / quitar | ✅ | Solo mejoras de formulario. |
+| Tienda (simulación): stock sumar/restar con motivo | ✅ | `scripts/e2e/panel-simulacion.mjs`. |
+| Tienda (simulación): editar producto | ✅ | |
+| Tienda (backend real): producto de libro | 🔧 | No se pudo probar en pantalla (sin admin de preview; el backend falso no tiene tienda). Se probó el parser de precios. |
+| Pedidos (simulación) | ✅ | Carga; queda vacío hasta que se compra en la tienda simulada. No se cambió el estado de ningún pedido ni se canceló/devolvió nada. |
+| Comunidad (simulación): cola → aprobar | ✅ | |
+| Comunidad (simulación): denuncias, usuarios, palabras | ✅ | Solo se abrieron. |
+
+Recorridos: `scripts/e2e/panel-contenido.mjs` (22/22) y `scripts/e2e/panel-simulacion.mjs` (5/5), sin errores de consola.
 
 ## Fase 1: componentes compartidos
 
@@ -64,12 +77,12 @@ Probado **en simulación con el backend falso** (`scripts/e2e/backend-falso.mjs`
 - [x] Personas
 - [x] Cronologías
 - [x] Videos
-- [ ] Libros
-- [ ] Media
-- [ ] Novedades
-- [ ] Tienda (producto)
+- [x] Libros
+- [x] Media
+- [x] Novedades
+- [x] Tienda (producto)
 - [x] Redes
-- [ ] Conferencias
+- [x] Conferencias
 
 ## Fase 3: listados y navegación
 
@@ -92,6 +105,11 @@ Probado **en simulación con el backend falso** (`scripts/e2e/backend-falso.mjs`
 - Fotos de Personas y de hitos se guardan con "Guardar" (antes, agregar una foto en Personas guardaba toda la ficha al instante).
 - El código interno de una cronología sale de la dirección (así, si la dirección está repetida y se usa "-2", el código también cambia).
 - Nuevo `AdminSelectorMedia` (no estaba pedido como tal): reemplaza las listas de nombres de archivo en 5 pantallas.
+- Nuevo `AdminSelectBuscable` para elegir personas y fiestas en Libros (pueden ser cientos). En Fiestas/Personas el selector de libro sigue siendo un desplegable común (hay 2 libros).
+- Libros: el libro no tiene dirección web (el backend no tiene slug), así que no hay "Ver en el sitio" ni campo de dirección. Publicar sin tapa/contratapa ahora marca los campos; antes ofrecía guardarlo como borrador sin que quede claro.
+- Imágenes: si se sube una sola foto, se abre para ponerle título y descripción. El título y la descripción no se piden al subir varias (serían iguales para todas).
+- Tienda: el precio se escribe como en Argentina (15.000,50) y se manda como texto decimal ("15000.50"), igual que antes. El código (SKU) se arma con el título del libro: `LIBRO-<TITULO>`.
+- Novedades/Conferencias: no se cambió nada del contrato de los mocks; solo cómo se muestran y validan los errores.
 
 ## Falta en el backend
 
@@ -101,4 +119,5 @@ Probado **en simulación con el backend falso** (`scripts/e2e/backend-falso.mjs`
 | `GET /admin/books/:id` | Detalle de un libro | Libros (hoy usa el listado) |
 | `PUT /admin/{celebrations,timelines,videos,social-links}/reorder` y `.../images/reorder` | Reordenar en un paso (hoy N PATCH en dos pasadas) | Reordenar en cada listado (ya está B16 en PEDIDOS-AL-BACKEND) |
 | `GET /admin/social-links` | Listar redes en el panel (hoy usa el público) | Redes (B17) |
+| Poder vaciar `takenYear` en `PATCH /admin/media/:id` (aceptar `null`) | Borrar un año mal cargado | Imágenes (hoy avisa que no se puede) |
 | Sesión de admin en la simulación | El login simulado (`admin@prueba.com`) no crea sesión en ningún backend: las pantallas de contenido quedan vacías | Todo el panel de contenido en simulación |
