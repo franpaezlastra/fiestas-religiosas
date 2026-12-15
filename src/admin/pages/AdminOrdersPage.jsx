@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import {
   createOrderShipment,
   fetchAdminOrders,
@@ -93,7 +94,9 @@ export function AdminOrdersPage() {
   const toast = useAdminToast();
   const confirm = useAdminConfirm();
 
-  const [filtroEstado, setFiltroEstado] = useState("");
+  /* El inicio enlaza con ?estado=paid ("Pedidos para preparar") */
+  const [params] = useSearchParams();
+  const [filtroEstado, setFiltroEstado] = useState(() => params.get("estado") || "");
   const [selectedId, setSelectedId] = useState(null);
   const [nuevoEstado, setNuevoEstado] = useState("");
   const [busy, setBusy] = useState(null);

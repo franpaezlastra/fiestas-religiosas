@@ -19,6 +19,7 @@ import { AdminSelectorMedia } from "../components/AdminSelectorMedia";
 import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
+import { AdminActualizado, AdminVerEnSitio } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
@@ -647,15 +648,17 @@ export function AdminPeoplePage() {
       label: "Estado",
       render: (row) => <AdminBadge status={row.status} />,
     },
+    { key: "updatedAt", label: "Actualizado", render: (row) => <AdminActualizado fecha={row.updatedAt} /> },
     {
       key: "actions",
       label: "",
       render: (row) => (
         <div className="flex justify-end gap-1 whitespace-nowrap">
-          <AdminIconButton label="Editar" onClick={() => openEdit(row)}>
+          <AdminVerEnSitio href={row.status === "PUBLISHED" ? "/santos" : null} nombre={nameOf(row)} />
+          <AdminIconButton label={`Editar ${nameOf(row)}`} onClick={() => openEdit(row)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label="Archivar" danger onClick={() => onArchive(row)}>
+          <AdminIconButton label={`Archivar ${nameOf(row)}`} danger onClick={() => onArchive(row)}>
             ⌫
           </AdminIconButton>
         </div>

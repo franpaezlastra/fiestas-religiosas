@@ -18,6 +18,7 @@ import { AdminSelectorMedia, nombreDeMedia } from "../components/AdminSelectorMe
 import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
+import { AdminActualizado } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
@@ -559,15 +560,16 @@ export function AdminTimelinesPage() {
       label: "Estado",
       render: (row) => <AdminBadge status={row.status} />,
     },
+    { key: "updatedAt", label: "Actualizado", render: (row) => <AdminActualizado fecha={row.updatedAt} /> },
     {
       key: "actions",
       label: "",
       render: (row) => (
         <div className="flex justify-end gap-1">
-          <AdminIconButton label="Editar" onClick={() => openEdit(row)}>
+          <AdminIconButton label={`Editar ${titleOf(row)}`} onClick={() => openEdit(row)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label="Archivar" danger onClick={() => onArchive(row)}>
+          <AdminIconButton label={`Archivar ${titleOf(row)}`} danger onClick={() => onArchive(row)}>
             ⌫
           </AdminIconButton>
         </div>

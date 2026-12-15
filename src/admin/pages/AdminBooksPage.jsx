@@ -15,6 +15,7 @@ import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import { conOtrosIdiomas } from "../utils/traducciones";
 import { mediaUrl } from "../utils/mediaUrl";
 import { AdminButton } from "../components/AdminButton";
+import { AdminActualizado } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
@@ -622,6 +623,7 @@ export function AdminBooksPage() {
       ),
     },
     { key: "status", label: "Estado", render: (row) => <AdminBadge status={row.status} /> },
+    { key: "updatedAt", label: "Actualizado", render: (row) => <AdminActualizado fecha={row.updatedAt} /> },
     {
       key: "actions",
       label: "",

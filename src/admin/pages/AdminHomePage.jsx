@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { AdminPageHeader, AdminStatCard } from "../components/AdminForm";
+import { AdminAlert, AdminPageHeader, AdminStatCard } from "../components/AdminForm";
+import { AdminButton } from "../components/AdminButton";
+import { fetchOrderCounts } from "../../redux/slices/ordersSlice";
 import { fetchAdminCelebrations } from "../../redux/slices/celebrationsSlice";
 import { fetchAdminPeople } from "../../redux/slices/peopleSlice";
 import { fetchAdminTimelines } from "../../redux/slices/timelinesSlice";
@@ -15,7 +17,7 @@ const CARDS = [
   {
     to: "/admin/celebraciones",
     title: "Fiestas",
-    text: "Nombre, ubicación, fechas, mapa, calendario e imagen.",
+    text: "Cada fiesta con su fecha, su lugar en el mapa y sus fotos.",
     key: "celebrations",
   },
   {
@@ -27,19 +29,19 @@ const CARDS = [
   {
     to: "/admin/cronologias",
     title: "Cronologías",
-    text: "Líneas de tiempo (Francisco y otras).",
+    text: "Las líneas de tiempo (Francisco y otras).",
     key: "timelines",
   },
   {
     to: "/admin/videos",
     title: "Videos",
-    text: "IDs de YouTube del sitio.",
+    text: "Los videos de YouTube que se ven en el sitio.",
     key: "videos",
   },
   {
     to: "/admin/libros",
     title: "Libros",
-    text: "ISBN, título, editorial y estado.",
+    text: "El libro, su tapa y lo que aparece en él.",
     key: "books",
   },
   {
@@ -51,7 +53,7 @@ const CARDS = [
   {
     to: "/admin/media",
     title: "Imágenes",
-    text: "Biblioteca Cloudinary.",
+    text: "Todas las fotos del sitio, para usar en fiestas, personas y libros.",
     key: "media",
   },
 ];
@@ -67,9 +69,13 @@ export function AdminHomePage() {
   const media = useSelector((s) => s.media.items);
 
   const communityStats = useSelector((s) => s.communityAdmin.stats);
+  const orderCounts = useSelector((s) => s.orders.counts);
+  const contenidoStatus = useSelector((s) => s.celebrations.adminStatus);
+  const contenidoError = useSelector((s) => s.celebrations.error);
 
   useEffect(() => {
     dispatch(fetchCommunityStats());
+    dispatch(fetchOrderCounts(["paid"]));
     dispatch(fetchAdminCelebrations());
     dispatch(fetchAdminPeople());
     dispatch(fetchAdminTimelines());
@@ -90,17 +96,39 @@ export function AdminHomePage() {
   };
 
   const publishedFiestas = celebrations.filter((c) => c.status === "PUBLISHED").length;
+  const pendientes = communityStats?.pendingPosts ?? null;
+  const paraPreparar = orderCounts?.paid ?? null;
 
   return (
     <div>
       <AdminPageHeader
-        title="Dashboard"
-        subtitle="Contenido conectado al backend (docs API). Lo publicado alimenta el sitio público."
+        title="Inicio"
+        subtitle="Lo que cargues y publiques acá se ve en el sitio."
       />
+
+      {contenidoStatus === "failed" ? (
+        <div className="mb-6">
+          <AdminAlert type="error">
+            No se pudo leer el contenido del sitio ({contenidoError || "el servidor no respondió"}). Las
+            listas de fiestas, personas, libros y fotos van a aparecer vacías hasta que vuelva la conexión.
+            Si estás en modo simulación, el contenido necesita el servidor real o el de prueba.
+          </AdminAlert>
+        </div>
+      ) : null}
+
+      <nav aria-label="Accesos directos" className="mb-8 flex flex-wrap gap-2">
+        <AdminButton to="/admin/celebraciones?nueva=1">+ Cargar una fiesta</AdminButton>
+        <AdminButton variante="secondary" to="/admin/comunidad">
+          Moderar comunidad{pendientes != null ? ` (${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"})` : ""}
+        </AdminButton>
+        <AdminButton variante="secondary" to="/admin/pedidos?estado=paid">
+          Pedidos para preparar{paraPreparar != null ? ` (${paraPreparar})` : ""}
+        </AdminButton>
+      </nav>
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <AdminStatCard
-          label="Total fiestas"
+          label="Fiestas"
           value={counts.celebrations}
           hint={`${publishedFiestas} publicadas`}
         />

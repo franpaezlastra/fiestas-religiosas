@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { celebrationsService } from "../../services";
 import {
   archiveCelebration,
@@ -21,6 +22,7 @@ import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { cleanLegacyTag } from "../../utils/celebrationsAdapter";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
+import { AdminActualizado, AdminVerEnSitio } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
@@ -265,6 +267,15 @@ export function AdminCelebrationsPage() {
     dispatch(fetchAdminMedia());
     dispatch(fetchAdminBooks());
   }, [dispatch]);
+
+  /* "+ Cargar una fiesta" del inicio llega con ?nueva=1: se abre el formulario vacío */
+  const [params, setParams] = useSearchParams();
+  const pideNueva = params.get("nueva") === "1";
+  useEffect(() => {
+    if (!pideNueva) return;
+    openCreate();
+    setParams({}, { replace: true });
+  }, [pideNueva, setParams]);
 
   const statusFiltered = useMemo(() => {
     if (!statusFilter) return items;
@@ -810,6 +821,7 @@ export function AdminCelebrationsPage() {
       label: "Estado",
       render: (row) => <AdminBadge status={row.status} />,
     },
+    { key: "updatedAt", label: "Actualizado", render: (row) => <AdminActualizado fecha={row.updatedAt} /> },
     {
       key: "flags",
       label: "Visibilidad",
@@ -834,10 +846,11 @@ export function AdminCelebrationsPage() {
       label: "",
       render: (row) => (
         <div className="flex justify-end gap-1 whitespace-nowrap">
-          <AdminIconButton label="Editar" onClick={() => openEdit(row)}>
+          <AdminVerEnSitio href={row.status === "PUBLISHED" ? `/galeria?fiesta=${row.id}` : null} nombre={translationName(row)} />
+          <AdminIconButton label={`Editar ${translationName(row)}`} onClick={() => openEdit(row)}>
             ✎
           </AdminIconButton>
-          <AdminIconButton label="Archivar" danger onClick={() => onArchive(row)}>
+          <AdminIconButton label={`Archivar ${translationName(row)}`} danger onClick={() => onArchive(row)}>
             ⌫
           </AdminIconButton>
         </div>
