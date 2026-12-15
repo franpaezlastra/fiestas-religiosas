@@ -32,3 +32,6 @@ dist-donweb.zip
 *.njsproj
 *.sln
 *.sw?
+
+# Backend falso para pruebas locales (zod + esquemas copiados)
+scripts/e2e/.deps/
