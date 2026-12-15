@@ -24,9 +24,11 @@ export function AdminCommunityPage() {
   const [params, setParams] = useSearchParams();
   const activa = TABS.find((t) => t.id === params.get("tab")) || TABS[0];
 
+  /* Una vez al entrar (con la caché del panel), no en cada pestaña: aprobar, rechazar y resolver
+     denuncias ya ajustan los números en el reducer. */
   useEffect(() => {
     dispatch(fetchCommunityStats());
-  }, [dispatch, activa.id]);
+  }, [dispatch]);
 
   function elegir(id) {
     setParams(id === TABS[0].id ? {} : { tab: id }, { replace: true });

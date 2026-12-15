@@ -709,12 +709,26 @@ function aUsuarioAdmin(u) {
 
 const ACCION_LOG = { APPROVE_POST: "APPROVE_POST", REJECT_POST: "REJECT_POST" };
 
+/**
+ * Estadísticas y la pestaña Denuncias piden la misma página de denuncias al entrar: si ya hay un
+ * pedido en curso, se usa ese (solo mientras está en curso, así después de moderar se pide de nuevo).
+ */
+let denunciasEnCurso = null;
+function paginaDeDenuncias() {
+  if (!denunciasEnCurso) {
+    denunciasEnCurso = llamar(`/admin/community/reports${qs({ page: 1, pageSize: 100 })}`, { raw: true }).finally(() => {
+      denunciasEnCurso = null;
+    });
+  }
+  return denunciasEnCurso;
+}
+
 export const communityAdminService = {
   /** No hay endpoint de estadísticas: se cuentan con los listados. */
   stats: async () => {
     const [posts, reports, users] = await Promise.all([
       llamar(`/admin/community/posts${qs({ page: 1, pageSize: 1 })}`, { raw: true }).catch(() => null),
-      llamar(`/admin/community/reports${qs({ page: 1, pageSize: 100 })}`, { raw: true }).catch(() => null),
+      paginaDeDenuncias().catch(() => null),
       llamar(`/admin/community/users${qs({ page: 1, pageSize: 100 })}`, { raw: true }).catch(() => null),
     ]);
     const semana = Date.now() - 7 * 86400000;
@@ -776,7 +790,7 @@ export const communityAdminService = {
    */
   listReports: async ({ status = "OPEN", targetType } = {}) => {
     if (status && status !== "OPEN") return { items: [], total: 0, nextCursor: null };
-    const res = await llamar(`/admin/community/reports${qs({ page: 1, pageSize: 100 })}`, { raw: true });
+    const res = await paginaDeDenuncias();
     const items = lista(res)
       .filter((g) => !targetType || (targetType === "COMMENT" ? g.commentId : !g.commentId))
       .map((g) => ({

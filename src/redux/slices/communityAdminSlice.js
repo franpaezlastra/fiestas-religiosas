@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { communityAdminService } from "../../services";
+import { condicionAdmin, registrarCacheAdmin } from "../stale";
 
 /**
  * Moderación de la Comunidad (panel admin, sesión del admin).
@@ -18,7 +19,18 @@ function thunk(type, fn) {
   });
 }
 
-export const fetchCommunityStats = thunk("stats", () => communityAdminService.stats());
+/** Las estadísticas se cuentan con tres listados: misma caché que los listados del panel. */
+export const fetchCommunityStats = createAsyncThunk(
+  "communityAdmin/stats",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await communityAdminService.stats();
+    } catch (error) {
+      return rejectWithValue(reject(error));
+    }
+  },
+  { condition: condicionAdmin((state) => state.communityAdmin) },
+);
 export const fetchModerationPosts = thunk("posts", (params) => communityAdminService.listPosts(params));
 export const fetchAdminPostDetail = thunk("postDetail", (id) => communityAdminService.getPost(id));
 export const approvePost = thunk("approve", (id) => communityAdminService.approve(id));
@@ -78,6 +90,11 @@ const communityAdminSlice = createSlice({
           state[key].status = "succeeded";
           state[key].items = action.payload.items;
           state[key].total = action.payload.total ?? action.payload.items.length;
+          /* Las denuncias abiertas sin filtro son el mismo dato que stats.openReports. */
+          const params = action.meta.arg || {};
+          if (key === "reportes" && state.stats && (params.status || "OPEN") === "OPEN" && !params.targetType) {
+            state.stats.openReports = state[key].total;
+          }
         })
         .addCase(t.rejected, (state, action) => {
           state[key].status = "failed";
@@ -135,6 +152,7 @@ const communityAdminSlice = createSlice({
     for (const t of [suspendCommunityUser, reactivateCommunityUser, setUserTrusted]) {
       builder.addCase(t.fulfilled, (state, action) => reemplazarUsuario(state, action.payload));
     }
+    registrarCacheAdmin(builder, fetchCommunityStats);
   },
 });
 
