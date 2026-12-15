@@ -1,0 +1,44 @@
+# Contrato con el backend: lint, build y verificación de las llamadas del frontend
+# contra docs/revision/contrato-api.json (generado desde backend-preview con
+# scripts/contrato/generar.mjs). No despliega nada y no usa secretos.
+# Cómo actualizar el contrato: docs/revision/COMO-ACTUALIZAR-CONTRATO.md
+
+name: Contrato
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: contrato-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
+
+      - name: Build
+        run: npm run build
+
+      - name: Contrato
+        run: npm run contrato:verificar
