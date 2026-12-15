@@ -81,8 +81,19 @@ function envioResumen(order) {
   return order.shipping.type === "branch" ? "Sucursal" : "Domicilio";
 }
 
+/* Estados que el backend nunca asigna si no hay cambio de estado (backend-preview: PREPARING,
+   SHIPPED y DELIVERED existen en el enum pero nada los pone). Sin esa capacidad no se ofrecen. */
+const SOLO_CON_CAMBIO_DE_ESTADO = ["preparing", "shipped", "delivered"];
+const estadoVisible = (st) => SHOP_CAPS.cambioDeEstado || !SOLO_CON_CAMBIO_DE_ESTADO.includes(st);
+
 /* Estados que se muestran en las tarjetas de arriba */
-const ESTADOS_TARJETAS = ["pending_payment", "paid", "preparing", "shipped"];
+const TARJETAS = [
+  { estado: "pending_payment", label: "Esperando pago" },
+  { estado: "paid", label: "Para preparar", hint: "Pagos aprobados" },
+  { estado: "preparing", label: "En preparación" },
+  { estado: "shipped", label: "Enviados" },
+].filter((t) => estadoVisible(t.estado));
+const ESTADOS_TARJETAS = TARJETAS.map((t) => t.estado);
 
 export function AdminOrdersPage() {
   const dispatch = useDispatch();
@@ -105,14 +116,24 @@ export function AdminOrdersPage() {
   const servidor = useServerPagination();
   const { page, pageSize, search, resetPage } = servidor;
 
-  const cargar = useCallback(() => {
+  const cargarLista = useCallback(() => {
     dispatch(fetchAdminOrders({ status: filtroEstado || undefined, q: search, page, pageSize }));
-    dispatch(fetchOrderCounts(ESTADOS_TARJETAS));
   }, [dispatch, filtroEstado, search, page, pageSize]);
 
+  /* Después de una acción o con "Actualizar": la página y las tarjetas (el pedido puede cambiar de estado). */
+  const cargar = useCallback(() => {
+    cargarLista();
+    dispatch(fetchOrderCounts(ESTADOS_TARJETAS));
+  }, [dispatch, cargarLista]);
+
+  /* Cambiar de página, filtro o búsqueda pide solo la lista; los conteos, una vez al entrar. */
   useEffect(() => {
-    cargar();
-  }, [cargar]);
+    cargarLista();
+  }, [cargarLista]);
+
+  useEffect(() => {
+    dispatch(fetchOrderCounts(ESTADOS_TARJETAS));
+  }, [dispatch]);
   const selected = items.find((o) => o.id === selectedId) || null;
   const transiciones =
     selected && SHOP_CAPS.cambioDeEstado ? TRANSICIONES_PEDIDO[selected.status] || [] : [];
@@ -306,11 +327,10 @@ export function AdminOrdersPage() {
         </div>
       ) : null}
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <AdminStatCard label="Esperando pago" value={count("pending_payment")} />
-        <AdminStatCard label="Para preparar" value={count("paid")} hint="Pagos aprobados" />
-        <AdminStatCard label="En preparación" value={count("preparing")} />
-        <AdminStatCard label="Enviados" value={count("shipped")} />
+      <div className={`mb-6 grid gap-3 sm:grid-cols-2 ${TARJETAS.length > 2 ? "lg:grid-cols-4" : ""}`}>
+        {TARJETAS.map((t) => (
+          <AdminStatCard key={t.estado} label={t.label} value={count(t.estado)} hint={t.hint} />
+        ))}
       </div>
 
       {error && status === "failed" ? (
@@ -338,11 +358,13 @@ export function AdminOrdersPage() {
           className="!w-auto"
         >
           <option value="">Todos los estados</option>
-          {Object.entries(ESTADOS_PEDIDO).map(([key, { label }]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
+          {Object.entries(ESTADOS_PEDIDO)
+            .filter(([key]) => estadoVisible(key))
+            .map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
         </AdminSelect>
       </AdminToolbar>
 
