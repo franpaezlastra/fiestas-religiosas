@@ -22,6 +22,7 @@ import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { cleanLegacyTag } from "../../utils/celebrationsAdapter";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
+import { ModoOrdenarBoton, ModoOrdenarLista, useModoOrdenar } from "../components/ModoOrdenar";
 import { AdminActualizado, AdminVerEnSitio } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
@@ -251,8 +252,12 @@ export function AdminCelebrationsPage() {
   const [saving, setSaving] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
-  const [modoOrdenar, setModoOrdenar] = useState(false);
-  const [reorderBusy, setReorderBusy] = useState(false);
+  const orden = useModoOrdenar({
+    guardar: (ids) => celebrationsService.reorder(ids),
+    recargar: () => dispatch(fetchAdminCelebrations()),
+    mensaje: "Orden de fiestas actualizado.",
+    mensajeError: "No se pudo reordenar las fiestas",
+  });
   const [errores, setErrores] = useState({});
   const [dirty, setDirty] = useState(false);
   /* El texto de la fecha se arma solo hasta que la persona lo escribe a mano */
@@ -535,22 +540,6 @@ export function AdminCelebrationsPage() {
       }
     } finally {
       setGalleryBusy(false);
-    }
-  }
-
-  async function onReorderCelebrations(ids) {
-    setReorderBusy(true);
-    try {
-      await celebrationsService.reorder(ids);
-      toast.push({ type: "success", message: "Orden de fiestas actualizado." });
-      dispatch(fetchAdminCelebrations());
-    } catch (err) {
-      toast.push({
-        type: "error",
-        message: err.message || "No se pudo reordenar las fiestas",
-      });
-    } finally {
-      setReorderBusy(false);
     }
   }
 
@@ -871,14 +860,8 @@ export function AdminCelebrationsPage() {
         subtitle="Las fiestas del mapa y del calendario."
         actions={
           <div className="flex flex-wrap gap-2">
-            <AdminButton
-              tamano="sm"
-              variante="secondary"
-              onClick={() => setModoOrdenar((v) => !v)}
-            >
-              {modoOrdenar ? "Salir de ordenar" : "Reordenar"}
-            </AdminButton>
-            {!modoOrdenar ? (
+            <ModoOrdenarBoton orden={orden} etiquetaSalir="Salir de ordenar" />
+            {!orden.activo ? (
               <AdminButton tamano="sm" onClick={openCreate}>
                 + Nueva fiesta
               </AdminButton>
@@ -905,7 +888,7 @@ export function AdminCelebrationsPage() {
 
       <AdminToolbar
         search={
-          modoOrdenar ? null : (
+          orden.activo ? null : (
             <AdminSearch
               value={pager.query}
               onChange={pager.setQuery}
@@ -929,16 +912,11 @@ export function AdminCelebrationsPage() {
         </AdminSelect>
       </AdminToolbar>
 
-      {modoOrdenar ? (
-        <div className="space-y-3">
-          <p className="text-sm text-[var(--admin-text-muted)]">
-            Arrastrá para cambiar el orden. Se guarda al soltar.
-          </p>
-          <AdminSortableList
-            items={sortableItems}
-            busy={reorderBusy}
-            empty="No hay fiestas para reordenar."
-            onReorder={onReorderCelebrations}
+      {orden.activo ? (
+        <ModoOrdenarLista
+          orden={orden}
+          items={sortableItems}
+          vacio="No hay fiestas para reordenar."
             renderItem={(item) => {
               const src = thumbUrl(item);
               return (
@@ -972,7 +950,6 @@ export function AdminCelebrationsPage() {
               );
             }}
           />
-        </div>
       ) : (
         <>
           <AdminTable

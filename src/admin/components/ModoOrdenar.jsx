@@ -11,7 +11,7 @@ import { AdminButton } from "./AdminButton";
 import { AdminSortableList } from "./AdminSortableList";
 import { useAdminToast } from "./AdminToast";
 
-export function useModoOrdenar({ guardar, recargar, mensaje = "Orden guardado." }) {
+export function useModoOrdenar({ guardar, recargar, mensaje = "Orden guardado.", mensajeError = "No se pudo reordenar" }) {
   const toast = useAdminToast();
   const [activo, setActivo] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,12 +24,12 @@ export function useModoOrdenar({ guardar, recargar, mensaje = "Orden guardado." 
         toast.push({ type: "success", message: mensaje });
         recargar?.();
       } catch (err) {
-        toast.push({ type: "error", message: err.message || "No se pudo reordenar" });
+        toast.push({ type: "error", message: err.message || mensajeError });
       } finally {
         setBusy(false);
       }
     },
-    [guardar, recargar, mensaje, toast],
+    [guardar, recargar, mensaje, mensajeError, toast],
   );
 
   return { activo, setActivo, busy, onReorder };

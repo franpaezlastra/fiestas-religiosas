@@ -18,6 +18,7 @@ import { AdminSelectorMedia, nombreDeMedia } from "../components/AdminSelectorMe
 import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
+import { ModoOrdenarBoton, ModoOrdenarLista, useModoOrdenar } from "../components/ModoOrdenar";
 import { AdminActualizado } from "../components/AdminListado";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
@@ -196,8 +197,12 @@ export function AdminTimelinesPage() {
   const [saving, setSaving] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
-  const [modoOrdenar, setModoOrdenar] = useState(false);
-  const [reorderBusy, setReorderBusy] = useState(false);
+  const orden = useModoOrdenar({
+    guardar: (ids) => timelinesService.reorder(ids),
+    recargar: () => dispatch(fetchAdminTimelines()),
+    mensaje: "Orden de cronologías actualizado.",
+    mensajeError: "No se pudo reordenar",
+  });
   const [errores, setErrores] = useState({});
   const [formDirty, setFormDirty] = useState(false);
   const [traduccionesOriginales, setTraduccionesOriginales] = useState(null);
@@ -233,22 +238,6 @@ export function AdminTimelinesPage() {
       [...items].sort((a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999)),
     [items],
   );
-
-  async function onReorderTimelines(ids) {
-    setReorderBusy(true);
-    try {
-      await timelinesService.reorder(ids);
-      toast.push({ type: "success", message: "Orden de cronologías actualizado." });
-      dispatch(fetchAdminTimelines());
-    } catch (err) {
-      toast.push({
-        type: "error",
-        message: err.message || "No se pudo reordenar",
-      });
-    } finally {
-      setReorderBusy(false);
-    }
-  }
 
   async function onArchive(row) {
     const ok = await confirm.ask({
@@ -585,14 +574,8 @@ export function AdminTimelinesPage() {
         subtitle="Líneas de tiempo con sus hitos y fotos."
         actions={
           <div className="flex flex-wrap gap-2">
-            <AdminButton
-              tamano="sm"
-              variante="secondary"
-              onClick={() => setModoOrdenar((v) => !v)}
-            >
-              {modoOrdenar ? "Salir" : "Reordenar"}
-            </AdminButton>
-            {!modoOrdenar ? (
+            <ModoOrdenarBoton orden={orden} />
+            {!orden.activo ? (
               <AdminButton tamano="sm" onClick={openCreate}>
                 + Nueva cronología
               </AdminButton>
@@ -605,16 +588,11 @@ export function AdminTimelinesPage() {
         <AdminStatCard label="Total cronologías" value={items.length} />
       </div>
 
-      {modoOrdenar ? (
-        <div className="mb-6">
-          <p className="mb-3 text-sm text-[var(--admin-text-muted)]">
-            Arrastrá para cambiar el orden. Se guarda al soltar.
-          </p>
-          <AdminSortableList
-            items={sortableItems}
-            busy={reorderBusy}
-            empty="No hay cronologías para ordenar."
-            onReorder={onReorderTimelines}
+      {orden.activo ? (
+        <ModoOrdenarLista
+          orden={orden}
+          items={sortableItems}
+          vacio="No hay cronologías para ordenar."
             renderItem={(item) => (
               <div>
                 <p className="font-medium text-[var(--admin-text)]">{titleOf(item)}</p>
@@ -624,7 +602,6 @@ export function AdminTimelinesPage() {
               </div>
             )}
           />
-        </div>
       ) : (
         <>
           <AdminToolbar
