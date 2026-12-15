@@ -18,8 +18,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:184",
-      "transporte": "src/services/index.js:184",
+      "ubicacion": "src/services/index.js:200",
+      "transporte": "src/services/index.js:200",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -308,11 +308,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:185",
-      "transporte": "src/services/index.js:185",
+      "ubicacion": "src/services/index.js:201",
+      "transporte": "src/services/index.js:201",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:40 ← src/admin/pages/AdminBooksPage.jsx:530"
+        "src/redux/slices/booksSlice.js:40 ← src/admin/pages/AdminBooksPage.jsx:541"
       ],
       "lecturas": []
     },
@@ -326,8 +326,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:188",
-      "transporte": "src/services/index.js:188",
+      "ubicacion": "src/services/index.js:204",
+      "transporte": "src/services/index.js:204",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -582,11 +582,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:187",
-      "transporte": "src/services/index.js:187",
+      "ubicacion": "src/services/index.js:203",
+      "transporte": "src/services/index.js:203",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:529"
+        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:540"
       ],
       "lecturas": []
     },
@@ -617,11 +617,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:187",
-      "transporte": "src/services/index.js:187",
+      "ubicacion": "src/services/index.js:203",
+      "transporte": "src/services/index.js:203",
       "flag": null,
       "origenes": [
-        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:591 ← src/admin/pages/AdminBooksPage.jsx:641"
+        "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:602 ← src/admin/pages/AdminBooksPage.jsx:652"
       ],
       "lecturas": []
     },
@@ -1154,11 +1154,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:190",
-      "transporte": "src/services/index.js:190",
+      "ubicacion": "src/services/index.js:206",
+      "transporte": "src/services/index.js:206",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminPeoplePage.jsx:444 ← src/admin/pages/AdminPeoplePage.jsx:570"
+        "src/admin/pages/AdminPeoplePage.jsx:447 ← src/admin/pages/AdminPeoplePage.jsx:573"
       ],
       "lecturas": []
     },
@@ -1205,11 +1205,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:190",
-      "transporte": "src/services/index.js:190",
+      "ubicacion": "src/services/index.js:206",
+      "transporte": "src/services/index.js:206",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminBooksPage.jsx:482"
+        "src/admin/pages/AdminBooksPage.jsx:493"
       ],
       "lecturas": []
     },
@@ -1223,8 +1223,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:192",
-      "transporte": "src/services/index.js:192",
+      "ubicacion": "src/services/index.js:208",
+      "transporte": "src/services/index.js:208",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1268,12 +1268,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:195",
-      "transporte": "src/services/index.js:195",
+      "ubicacion": "src/services/index.js:211",
+      "transporte": "src/services/index.js:211",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminBooksPage.jsx:481",
-        "src/admin/pages/AdminPeoplePage.jsx:435"
+        "src/admin/pages/AdminBooksPage.jsx:492",
+        "src/admin/pages/AdminPeoplePage.jsx:438"
       ],
       "lecturas": []
     },
@@ -1294,11 +1294,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:195",
-      "transporte": "src/services/index.js:195",
+      "ubicacion": "src/services/index.js:211",
+      "transporte": "src/services/index.js:211",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminBooksPage.jsx:477"
+        "src/admin/pages/AdminBooksPage.jsx:488"
       ],
       "lecturas": []
     },
@@ -1313,8 +1313,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:86",
-      "transporte": "src/services/index.js:86",
+      "ubicacion": "src/services/index.js:93",
+      "transporte": "src/services/index.js:93",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1658,11 +1658,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:88",
-      "transporte": "src/services/index.js:88",
+      "ubicacion": "src/services/index.js:95",
+      "transporte": "src/services/index.js:95",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:717"
+        "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:721"
       ],
       "lecturas": []
     },
@@ -1676,8 +1676,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:91",
-      "transporte": "src/services/index.js:91",
+      "ubicacion": "src/services/index.js:98",
+      "transporte": "src/services/index.js:98",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1693,8 +1693,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:87",
-      "transporte": "src/services/index.js:87",
+      "ubicacion": "src/services/index.js:94",
+      "transporte": "src/services/index.js:94",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -1813,13 +1813,13 @@
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:441"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:443"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:469"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:473"
         }
       ]
     },
@@ -2094,11 +2094,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:90",
-      "transporte": "src/services/index.js:90",
+      "ubicacion": "src/services/index.js:97",
+      "transporte": "src/services/index.js:97",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:716"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:720"
       ],
       "lecturas": []
     },
@@ -2129,11 +2129,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:90",
-      "transporte": "src/services/index.js:90",
+      "ubicacion": "src/services/index.js:97",
+      "transporte": "src/services/index.js:97",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:760 ← src/admin/pages/AdminCelebrationsPage.jsx:846"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:764 ← src/admin/pages/AdminCelebrationsPage.jsx:850"
       ],
       "lecturas": []
     },
@@ -2155,8 +2155,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:95",
-      "transporte": "src/services/index.js:95",
+      "ubicacion": "src/services/index.js:102",
+      "transporte": "src/services/index.js:102",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2188,11 +2188,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:120",
-      "transporte": "src/services/index.js:120",
+      "ubicacion": "src/services/index.js:130",
+      "transporte": "src/services/index.js:130",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:566"
+        "src/admin/pages/AdminCelebrationsPage.jsx:570"
       ],
       "lecturas": []
     },
@@ -2206,8 +2206,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:125",
-      "transporte": "src/services/index.js:125",
+      "ubicacion": "src/services/index.js:135",
+      "transporte": "src/services/index.js:135",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2262,11 +2262,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:103",
-      "transporte": "src/services/index.js:103",
+      "ubicacion": "src/services/index.js:110",
+      "transporte": "src/services/index.js:110",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:481 ← src/admin/pages/AdminCelebrationsPage.jsx:1326"
+        "src/admin/pages/AdminCelebrationsPage.jsx:485 ← src/admin/pages/AdminCelebrationsPage.jsx:1330"
       ],
       "lecturas": []
     },
@@ -2280,8 +2280,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:118",
-      "transporte": "src/services/index.js:118",
+      "ubicacion": "src/services/index.js:128",
+      "transporte": "src/services/index.js:128",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2304,11 +2304,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:105",
-      "transporte": "src/services/index.js:105",
+      "ubicacion": "src/services/index.js:112",
+      "transporte": "src/services/index.js:112",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:504"
+        "src/admin/pages/AdminCelebrationsPage.jsx:508"
       ],
       "lecturas": []
     },
@@ -2330,8 +2330,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:112",
-      "transporte": "src/services/index.js:112",
+      "ubicacion": "src/services/index.js:121",
+      "transporte": "src/services/index.js:121",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3187,8 +3187,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:243",
-      "transporte": "src/services/index.js:243",
+      "ubicacion": "src/services/index.js:259",
+      "transporte": "src/services/index.js:259",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3207,15 +3207,15 @@
       },
       "headers": [],
       "raw": false,
-      "ubicacion": "src/admin/components/AdminSubirImagenes.jsx:60",
-      "transporte": "src/admin/components/AdminSubirImagenes.jsx:60",
+      "ubicacion": "src/admin/components/AdminSubirImagenes.jsx:62",
+      "transporte": "src/admin/components/AdminSubirImagenes.jsx:62",
       "flag": null,
       "origenes": [],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/admin/components/AdminSubirImagenes.jsx:61"
+          "en": "src/admin/components/AdminSubirImagenes.jsx:63"
         }
       ]
     },
@@ -3305,8 +3305,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:247",
-      "transporte": "src/services/index.js:247",
+      "ubicacion": "src/services/index.js:263",
+      "transporte": "src/services/index.js:263",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3329,8 +3329,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:246",
-      "transporte": "src/services/index.js:246",
+      "ubicacion": "src/services/index.js:262",
+      "transporte": "src/services/index.js:262",
       "flag": null,
       "origenes": [
         "src/redux/slices/mediaSlice.js:36 ← src/admin/pages/AdminMediaPage.jsx:195"
@@ -3345,6 +3345,7 @@
         "claves": [
           "page",
           "pageSize",
+          "paymentStatus",
           "status"
         ],
         "abierta": true
@@ -3353,39 +3354,39 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/shop/shopApi.js:399",
+      "ubicacion": "src/services/shop/shopApi.js:405",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:399"
+        "src/services/shop/shopApi.js:405"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:400"
+          "en": "src/services/shop/shopApi.js:406"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:400"
+          "en": "src/services/shop/shopApi.js:406"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:401"
+          "en": "src/services/shop/shopApi.js:407"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:401"
+          "en": "src/services/shop/shopApi.js:407"
         },
         {
           "campo": "pagination",
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:401"
+          "en": "src/services/shop/shopApi.js:407"
         }
       ]
     },
@@ -3404,11 +3405,11 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/shop/shopApi.js:409",
+      "ubicacion": "src/services/shop/shopApi.js:415",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:409"
+        "src/services/shop/shopApi.js:415"
       ],
       "lecturas": [
         {
@@ -3416,7 +3417,7 @@
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:410"
+          "en": "src/services/shop/shopApi.js:416"
         }
       ]
     },
@@ -3431,148 +3432,148 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:415",
+      "ubicacion": "src/services/shop/shopApi.js:421",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:415"
+        "src/services/shop/shopApi.js:421"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:240"
+          "en": "src/services/shop/shopApi.js:244"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:241"
+          "en": "src/services/shop/shopApi.js:245"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:242"
+          "en": "src/services/shop/shopApi.js:246"
         },
         {
           "campo": "payment",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:243"
+          "en": "src/services/shop/shopApi.js:247"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:243"
+          "en": "src/services/shop/shopApi.js:247"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:244"
+          "en": "src/services/shop/shopApi.js:248"
         },
         {
           "campo": "payment",
           "sub": "approvedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:245"
+          "en": "src/services/shop/shopApi.js:249"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:246"
+          "en": "src/services/shop/shopApi.js:250"
         },
         {
           "campo": "customerFirstName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:248"
+          "en": "src/services/shop/shopApi.js:252"
         },
         {
           "campo": "customerLastName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:249"
+          "en": "src/services/shop/shopApi.js:253"
         },
         {
           "campo": "customerEmail",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:250"
+          "en": "src/services/shop/shopApi.js:254"
         },
         {
           "campo": "customerPhone",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:251"
+          "en": "src/services/shop/shopApi.js:255"
         },
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:254"
+          "en": "src/services/shop/shopApi.js:258"
         },
         {
           "campo": "subtotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:267"
+          "en": "src/services/shop/shopApi.js:271"
         },
         {
           "campo": "discountTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:268"
+          "en": "src/services/shop/shopApi.js:272"
         },
         {
           "campo": "shippingTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:269"
+          "en": "src/services/shop/shopApi.js:273"
         },
         {
           "campo": "total",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:270"
+          "en": "src/services/shop/shopApi.js:274"
         },
         {
           "campo": "currency",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:271"
+          "en": "src/services/shop/shopApi.js:275"
         },
         {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:272"
+          "en": "src/services/shop/shopApi.js:276"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:274"
+          "en": "src/services/shop/shopApi.js:278"
         },
         {
           "campo": "payment",
           "sub": "providerStatus",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:275"
+          "en": "src/services/shop/shopApi.js:279"
         },
         {
           "campo": "payment",
           "sub": "providerStatusDetail",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:276"
+          "en": "src/services/shop/shopApi.js:280"
         },
         {
           "campo": "payment",
           "sub": "amount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:277"
+          "en": "src/services/shop/shopApi.js:281"
         },
         {
           "campo": "payment",
           "sub": "paidAmount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:278"
+          "en": "src/services/shop/shopApi.js:282"
         },
         {
           "campo": "payment",
           "sub": "refunds",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:279"
+          "en": "src/services/shop/shopApi.js:283"
         }
       ]
     },
@@ -3591,148 +3592,148 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:419",
+      "ubicacion": "src/services/shop/shopApi.js:425",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:419"
+        "src/services/shop/shopApi.js:425"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:240"
+          "en": "src/services/shop/shopApi.js:244"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:241"
+          "en": "src/services/shop/shopApi.js:245"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:242"
+          "en": "src/services/shop/shopApi.js:246"
         },
         {
           "campo": "payment",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:243"
+          "en": "src/services/shop/shopApi.js:247"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:243"
+          "en": "src/services/shop/shopApi.js:247"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:244"
+          "en": "src/services/shop/shopApi.js:248"
         },
         {
           "campo": "payment",
           "sub": "approvedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:245"
+          "en": "src/services/shop/shopApi.js:249"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:246"
+          "en": "src/services/shop/shopApi.js:250"
         },
         {
           "campo": "customerFirstName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:248"
+          "en": "src/services/shop/shopApi.js:252"
         },
         {
           "campo": "customerLastName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:249"
+          "en": "src/services/shop/shopApi.js:253"
         },
         {
           "campo": "customerEmail",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:250"
+          "en": "src/services/shop/shopApi.js:254"
         },
         {
           "campo": "customerPhone",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:251"
+          "en": "src/services/shop/shopApi.js:255"
         },
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:254"
+          "en": "src/services/shop/shopApi.js:258"
         },
         {
           "campo": "subtotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:267"
+          "en": "src/services/shop/shopApi.js:271"
         },
         {
           "campo": "discountTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:268"
+          "en": "src/services/shop/shopApi.js:272"
         },
         {
           "campo": "shippingTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:269"
+          "en": "src/services/shop/shopApi.js:273"
         },
         {
           "campo": "total",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:270"
+          "en": "src/services/shop/shopApi.js:274"
         },
         {
           "campo": "currency",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:271"
+          "en": "src/services/shop/shopApi.js:275"
         },
         {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:272"
+          "en": "src/services/shop/shopApi.js:276"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:274"
+          "en": "src/services/shop/shopApi.js:278"
         },
         {
           "campo": "payment",
           "sub": "providerStatus",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:275"
+          "en": "src/services/shop/shopApi.js:279"
         },
         {
           "campo": "payment",
           "sub": "providerStatusDetail",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:276"
+          "en": "src/services/shop/shopApi.js:280"
         },
         {
           "campo": "payment",
           "sub": "amount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:277"
+          "en": "src/services/shop/shopApi.js:281"
         },
         {
           "campo": "payment",
           "sub": "paidAmount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:278"
+          "en": "src/services/shop/shopApi.js:282"
         },
         {
           "campo": "payment",
           "sub": "refunds",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:279"
+          "en": "src/services/shop/shopApi.js:283"
         }
       ]
     },
@@ -3761,11 +3762,11 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:425",
+      "ubicacion": "src/services/shop/shopApi.js:431",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:424 ← src/admin/pages/AdminOrdersPage.jsx:243"
+        "src/services/shop/shopApi.js:430 ← src/admin/pages/AdminOrdersPage.jsx:243"
       ],
       "lecturas": []
     },
@@ -3780,8 +3781,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:145",
-      "transporte": "src/services/index.js:145",
+      "ubicacion": "src/services/index.js:155",
+      "transporte": "src/services/index.js:155",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4069,11 +4070,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:147",
-      "transporte": "src/services/index.js:147",
+      "ubicacion": "src/services/index.js:157",
+      "transporte": "src/services/index.js:157",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:77 ← src/admin/pages/AdminPeoplePage.jsx:556"
+        "src/redux/slices/peopleSlice.js:77 ← src/admin/pages/AdminPeoplePage.jsx:559"
       ],
       "lecturas": []
     },
@@ -4087,8 +4088,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:150",
-      "transporte": "src/services/index.js:150",
+      "ubicacion": "src/services/index.js:160",
+      "transporte": "src/services/index.js:160",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4104,8 +4105,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:146",
-      "transporte": "src/services/index.js:146",
+      "ubicacion": "src/services/index.js:156",
+      "transporte": "src/services/index.js:156",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -4183,13 +4184,13 @@
           "campo": "translations",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminPeoplePage.jsx:350"
+          "en": "src/admin/pages/AdminPeoplePage.jsx:352"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminPeoplePage.jsx:353"
+          "en": "src/admin/pages/AdminPeoplePage.jsx:355"
         }
       ]
     },
@@ -4447,11 +4448,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:149",
-      "transporte": "src/services/index.js:149",
+      "ubicacion": "src/services/index.js:159",
+      "transporte": "src/services/index.js:159",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:555"
+        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:558"
       ],
       "lecturas": []
     },
@@ -4482,11 +4483,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:149",
-      "transporte": "src/services/index.js:149",
+      "ubicacion": "src/services/index.js:159",
+      "transporte": "src/services/index.js:159",
       "flag": null,
       "origenes": [
-        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:610 ← src/admin/pages/AdminPeoplePage.jsx:667"
+        "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:613 ← src/admin/pages/AdminPeoplePage.jsx:670"
       ],
       "lecturas": []
     },
@@ -4501,17 +4502,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:342",
+      "ubicacion": "src/services/shop/shopApi.js:346",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:342"
+        "src/services/shop/shopApi.js:346"
       ],
       "lecturas": [
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:342"
+          "en": "src/services/shop/shopApi.js:346"
         }
       ]
     },
@@ -4598,11 +4599,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:345",
+      "ubicacion": "src/services/shop/shopApi.js:349",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:345 ← src/redux/slices/shopSlice.js:99 ← src/admin/pages/AdminShopProductsPage.jsx:346"
+        "src/services/shop/shopApi.js:349 ← src/redux/slices/shopSlice.js:99 ← src/admin/pages/AdminShopProductsPage.jsx:346"
       ],
       "lecturas": [
         {
@@ -4800,11 +4801,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:348",
+      "ubicacion": "src/services/shop/shopApi.js:352",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:348 ← src/redux/slices/shopSlice.js:110 ← src/admin/pages/AdminShopProductsPage.jsx:347"
+        "src/services/shop/shopApi.js:352 ← src/redux/slices/shopSlice.js:110 ← src/admin/pages/AdminShopProductsPage.jsx:347"
       ],
       "lecturas": [
         {
@@ -4936,11 +4937,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:352",
+      "ubicacion": "src/services/shop/shopApi.js:356",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:352"
+        "src/services/shop/shopApi.js:356"
       ],
       "lecturas": []
     },
@@ -4973,11 +4974,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:358",
+      "ubicacion": "src/services/shop/shopApi.js:362",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:357"
+        "src/services/shop/shopApi.js:361"
       ],
       "lecturas": [
         {
@@ -5105,27 +5106,27 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:363",
+      "ubicacion": "src/services/shop/shopApi.js:367",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:363"
+        "src/services/shop/shopApi.js:367"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:364"
+          "en": "src/services/shop/shopApi.js:368"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:364"
+          "en": "src/services/shop/shopApi.js:368"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:364"
+          "en": "src/services/shop/shopApi.js:368"
         }
       ]
     },
@@ -5176,8 +5177,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:206",
-      "transporte": "src/services/index.js:206",
+      "ubicacion": "src/services/index.js:222",
+      "transporte": "src/services/index.js:222",
       "flag": null,
       "origenes": [
         "src/redux/slices/socialSlice.js:43 ← src/admin/pages/AdminSocialPage.jsx:150"
@@ -5210,8 +5211,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:215",
-      "transporte": "src/services/index.js:215",
+      "ubicacion": "src/services/index.js:231",
+      "transporte": "src/services/index.js:231",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5242,8 +5243,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:225",
-      "transporte": "src/services/index.js:225",
+      "ubicacion": "src/services/index.js:241",
+      "transporte": "src/services/index.js:241",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5258,8 +5259,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:207",
-      "transporte": "src/services/index.js:207",
+      "ubicacion": "src/services/index.js:223",
+      "transporte": "src/services/index.js:223",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5275,8 +5276,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:155",
-      "transporte": "src/services/index.js:155",
+      "ubicacion": "src/services/index.js:165",
+      "transporte": "src/services/index.js:165",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5504,11 +5505,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:157",
-      "transporte": "src/services/index.js:157",
+      "ubicacion": "src/services/index.js:167",
+      "transporte": "src/services/index.js:167",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:40 ← src/admin/pages/AdminTimelinesPage.jsx:518"
+        "src/redux/slices/timelinesSlice.js:40 ← src/admin/pages/AdminTimelinesPage.jsx:521"
       ],
       "lecturas": []
     },
@@ -5522,8 +5523,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:160",
-      "transporte": "src/services/index.js:160",
+      "ubicacion": "src/services/index.js:170",
+      "transporte": "src/services/index.js:170",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5539,8 +5540,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:156",
-      "transporte": "src/services/index.js:156",
+      "ubicacion": "src/services/index.js:166",
+      "transporte": "src/services/index.js:166",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -5548,42 +5549,42 @@
           "campo": "translations",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:296"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:298"
         },
         {
           "campo": "translations",
           "sub": "find",
           "defensiva": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:298"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:300"
         },
         {
           "campo": "translations",
           "defensiva": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:298"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:300"
         },
         {
           "campo": "code",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:300"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:302"
         },
         {
           "campo": "displayOrder",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:304"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:306"
         },
         {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:305"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:307"
         },
         {
           "campo": "events",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminTimelinesPage.jsx:307"
+          "en": "src/admin/pages/AdminTimelinesPage.jsx:309"
         }
       ]
     },
@@ -5811,11 +5812,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:159",
-      "transporte": "src/services/index.js:159",
+      "ubicacion": "src/services/index.js:169",
+      "transporte": "src/services/index.js:169",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:517"
+        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:520"
       ],
       "lecturas": []
     },
@@ -5846,11 +5847,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:159",
-      "transporte": "src/services/index.js:159",
+      "ubicacion": "src/services/index.js:169",
+      "transporte": "src/services/index.js:169",
       "flag": null,
       "origenes": [
-        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:266 ← src/admin/pages/AdminTimelinesPage.jsx:563"
+        "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:266 ← src/admin/pages/AdminTimelinesPage.jsx:566"
       ],
       "lecturas": []
     },
@@ -5872,8 +5873,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:164",
-      "transporte": "src/services/index.js:164",
+      "ubicacion": "src/services/index.js:176",
+      "transporte": "src/services/index.js:176",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5889,8 +5890,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:170",
-      "transporte": "src/services/index.js:170",
+      "ubicacion": "src/services/index.js:183",
+      "transporte": "src/services/index.js:183",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6005,8 +6006,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:171",
-      "transporte": "src/services/index.js:171",
+      "ubicacion": "src/services/index.js:184",
+      "transporte": "src/services/index.js:184",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:39 ← src/admin/pages/AdminVideosPage.jsx:269"
@@ -6023,8 +6024,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:174",
-      "transporte": "src/services/index.js:174",
+      "ubicacion": "src/services/index.js:187",
+      "transporte": "src/services/index.js:187",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6136,8 +6137,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:173",
-      "transporte": "src/services/index.js:173",
+      "ubicacion": "src/services/index.js:186",
+      "transporte": "src/services/index.js:186",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:268"
@@ -6162,8 +6163,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:173",
-      "transporte": "src/services/index.js:173",
+      "ubicacion": "src/services/index.js:186",
+      "transporte": "src/services/index.js:186",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:123"
@@ -6188,8 +6189,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:178",
-      "transporte": "src/services/index.js:178",
+      "ubicacion": "src/services/index.js:193",
+      "transporte": "src/services/index.js:193",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -7484,8 +7485,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:183",
-      "transporte": "src/services/index.js:183",
+      "ubicacion": "src/services/index.js:199",
+      "transporte": "src/services/index.js:199",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -7684,11 +7685,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:82",
+      "ubicacion": "src/services/index.js:89",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:82"
+        "src/services/index.js:89"
       ],
       "lecturas": [
         {
@@ -7711,8 +7712,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:85",
-      "transporte": "src/services/index.js:85",
+      "ubicacion": "src/services/index.js:92",
+      "transporte": "src/services/index.js:92",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -7772,37 +7773,37 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:294",
+      "ubicacion": "src/services/shop/shopApi.js:298",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:293 ← src/features/checkout/PaginaCheckout.jsx:109"
+        "src/services/shop/shopApi.js:297 ← src/features/checkout/PaginaCheckout.jsx:109"
       ],
       "lecturas": [
         {
           "campo": "orderId",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:310"
+          "en": "src/services/shop/shopApi.js:314"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:311"
+          "en": "src/services/shop/shopApi.js:315"
         },
         {
           "campo": "orderId",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:312"
+          "en": "src/services/shop/shopApi.js:316"
         },
         {
           "campo": "checkoutUrl",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:314"
+          "en": "src/services/shop/shopApi.js:318"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:315"
+          "en": "src/services/shop/shopApi.js:319"
         }
       ]
     },
@@ -8192,69 +8193,69 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:318",
+      "ubicacion": "src/services/shop/shopApi.js:322",
       "transporte": "src/services/shop/shopApi.js:102",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:318"
+        "src/services/shop/shopApi.js:322"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:222"
+          "en": "src/services/shop/shopApi.js:226"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:223"
+          "en": "src/services/shop/shopApi.js:227"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:224"
-        },
-        {
-          "campo": "payment",
-          "defensiva": false,
-          "en": "src/services/shop/shopApi.js:225"
-        },
-        {
-          "campo": "status",
-          "defensiva": false,
-          "en": "src/services/shop/shopApi.js:225"
-        },
-        {
-          "campo": "total",
-          "defensiva": false,
-          "en": "src/services/shop/shopApi.js:226"
-        },
-        {
-          "campo": "currency",
-          "defensiva": false,
-          "en": "src/services/shop/shopApi.js:227"
-        },
-        {
-          "campo": "expiresAt",
-          "defensiva": false,
           "en": "src/services/shop/shopApi.js:228"
         },
         {
-          "campo": "updatedAt",
+          "campo": "payment",
           "defensiva": false,
           "en": "src/services/shop/shopApi.js:229"
         },
         {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:229"
+        },
+        {
+          "campo": "total",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:230"
+        },
+        {
+          "campo": "currency",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:231"
+        },
+        {
+          "campo": "expiresAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:232"
+        },
+        {
+          "campo": "updatedAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:233"
+        },
+        {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:230"
+          "en": "src/services/shop/shopApi.js:234"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:230"
+          "en": "src/services/shop/shopApi.js:234"
         }
       ]
     },
@@ -8270,8 +8271,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:133",
-      "transporte": "src/services/index.js:133",
+      "ubicacion": "src/services/index.js:143",
+      "transporte": "src/services/index.js:143",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8300,8 +8301,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:143",
-      "transporte": "src/services/index.js:143",
+      "ubicacion": "src/services/index.js:153",
+      "transporte": "src/services/index.js:153",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8351,11 +8352,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:138",
+      "ubicacion": "src/services/index.js:148",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:138"
+        "src/services/index.js:148"
       ],
       "lecturas": [
         {
@@ -8427,11 +8428,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:239",
+      "ubicacion": "src/services/index.js:255",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:239"
+        "src/services/index.js:255"
       ],
       "lecturas": []
     },
@@ -8446,8 +8447,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:199",
-      "transporte": "src/services/index.js:199",
+      "ubicacion": "src/services/index.js:215",
+      "transporte": "src/services/index.js:215",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8469,8 +8470,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:202",
-      "transporte": "src/services/index.js:202",
+      "ubicacion": "src/services/index.js:218",
+      "transporte": "src/services/index.js:218",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8482,7 +8483,7 @@
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/index.js:203"
+          "en": "src/services/index.js:219"
         }
       ]
     },
@@ -8497,8 +8498,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:154",
-      "transporte": "src/services/index.js:154",
+      "ubicacion": "src/services/index.js:164",
+      "transporte": "src/services/index.js:164",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8522,8 +8523,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:169",
-      "transporte": "src/services/index.js:169",
+      "ubicacion": "src/services/index.js:182",
+      "transporte": "src/services/index.js:182",
       "flag": null,
       "origenes": [],
       "lecturas": []

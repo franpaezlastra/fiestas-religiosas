@@ -40,8 +40,10 @@ Fase 3: commit `8115864`. Problemas P1-P10 en PEDIDOS-REPETIDOS.md. Media 3× y 
 - [x] `docs/revision/FALTA-EN-BACKEND.md`
 - [x] `contrato:verificar` exit 0 (0 diferencias, 11 detrás de flag) y medición "después" en `docs/revision/pedidos/despues-*.json` (0 repeticiones dentro de un paso, 0 no-GET abortados).
 
-## Fase 5 — revisión de commits anteriores (revisor independiente)
-- [ ] `docs/revision/REVISION-COMMITS.md`
+## Fase 5 — revisión de commits anteriores (revisor independiente, hecha 15/12/2026)
+- [x] `docs/revision/REVISION-COMMITS.md`: 58 commits → 49 CONSERVAR, 9 CORREGIR, 0 REVERTIR.
+- [x] Correcciones: `13b4063` (SmallInt en personas de libros, 144e37a), `94e52d8` (traducciones de otro registro, e6b55ae), `0e63acf` (base provisoria de reordenar + recarga, b9b2215/6705c3f/4f0f6d1), `3bfe901` (deshacer archivar, 725617a), `70b75f6` (margen 4 MB, 642be40), `1c526d5` ("Pago rechazado", 9276813), `8bda7de` (reintegro FAILED, aeda952).
+- [x] Después de las correcciones: lint 0/0, build OK, `contrato:verificar` exit 0; e2e `panel-contenido` 22/22 y `panel-simulacion` 5/5 con el backend falso; ingreso único en simulación probado.
 
 ## Fase 6 — que no vuelva a pasar
 - [ ] `.github/workflows/contrato.yml`
