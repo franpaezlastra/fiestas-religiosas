@@ -215,7 +215,13 @@ export function PaginaIngresar() {
           await dispatch(login(credenciales)).unwrap();
           navigate(destinoAdmin, { replace: true });
           return;
-        } catch {
+        } catch (errAdmin) {
+          /* Demasiados intentos en el login de admin: decirlo, no "contraseña incorrecta". */
+          if (errAdmin?.status === 429 || errAdmin?.code === "RATE_LIMIT_EXCEEDED") {
+            setEnviando(false);
+            setError(errAdmin.message || "Demasiados intentos seguidos. Esperá un momento y probá de nuevo.");
+            return;
+          }
           /* tampoco es admin: se muestra el error de credenciales */
         }
       }

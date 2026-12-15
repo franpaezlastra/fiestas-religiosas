@@ -31,13 +31,21 @@ export class ApiError extends Error {
   }
 }
 
-/** Arma el ApiError de una respuesta con error, con el mensaje ya en castellano. */
+/**
+ * Arma el ApiError de una respuesta con error, con el mensaje ya en castellano.
+ * No todas las respuestas traen `{ error: { code, message } }`: el 429 del login de admin llega
+ * como texto plano de express-rate-limit (auth.routes.ts, adminLoginLimiter). Sin código, un 429
+ * queda como RATE_LIMIT_EXCEEDED para que las pantallas lo distingan de un error de credenciales.
+ */
 function errorDeRespuesta(bodyError, status, statusText) {
-  const original = bodyError?.message || statusText || "";
+  const error = bodyError && typeof bodyError === "object" ? bodyError : { message: typeof bodyError === "string" ? bodyError : "" };
+  const code = error.code || (status === 429 ? "RATE_LIMIT_EXCEEDED" : undefined);
+  const original = error.message || statusText || "";
   return new ApiError(
     {
-      ...bodyError,
-      message: mensajeDeError(bodyError?.code, status, original),
+      ...error,
+      code,
+      message: mensajeDeError(code, status, original),
       originalMessage: original,
     },
     status,
