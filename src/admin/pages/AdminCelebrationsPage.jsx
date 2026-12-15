@@ -431,6 +431,8 @@ export function AdminCelebrationsPage() {
     setEditingId(item.id);
     setErrores({});
     setDirty(false);
+    /* Las traducciones que se reenvían (conOtrosIdiomas) tienen que ser de ESTA fiesta. */
+    setDetalle(null);
     try {
       const detail = await celebrationsService.adminGet(item.id);
       setDetalle(detail);
@@ -442,6 +444,8 @@ export function AdminCelebrationsPage() {
       setBookAssociations(normalizeBookAssociations(detail));
     } catch (err) {
       setError(err.message || "No se pudo cargar la fiesta");
+      /* El listado del panel trae las traducciones y las fechas: sin ellas se borraría el inglés. */
+      setDetalle(item);
       setForm(formFromDetail(item));
       setGalleryImages(item.images || []);
       setBookAssociations(normalizeBookAssociations(item));

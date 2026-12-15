@@ -344,6 +344,8 @@ export function AdminPeoplePage() {
     setImagesDirty(false);
     setFormDirty(false);
     setErrores({});
+    /* Las traducciones que se reenvían (conOtrosIdiomas) tienen que ser de ESTA persona. */
+    setTraduccionesOriginales(null);
     try {
       const detail = await peopleService.adminGet(item.id);
       const inicial = formFromDetail(detail);
@@ -353,6 +355,7 @@ export function AdminPeoplePage() {
       setPersonImages(detail.images || []);
     } catch (err) {
       setError(err.message || "No se pudo cargar la persona");
+      setTraduccionesOriginales(item.translations || null);
       setForm(formFromDetail(item));
       setAsociacionOriginal(asociacionDe(formFromDetail(item)));
       setPersonImages(item.images || []);

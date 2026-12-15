@@ -291,6 +291,8 @@ export function AdminTimelinesPage() {
     setLoadingDetail(true);
     setModalOpen(true);
     setEditingId(item.id);
+    /* Las traducciones que se reenvían (conOtrosIdiomas) tienen que ser de ESTA cronología. */
+    setTraduccionesOriginales(null);
     try {
       const detail = await timelinesService.adminGet(item.id);
       setTraduccionesOriginales(detail.translations || null);
@@ -311,6 +313,7 @@ export function AdminTimelinesPage() {
       setEventsDirty(false);
     } catch (err) {
       setError(err.message || "No se pudo cargar la cronología");
+      setTraduccionesOriginales(item.translations || null);
       const tr = item.translations?.find((t) => t.locale === "es") || item.translations?.[0];
       setForm({
         code: item.code || "",
