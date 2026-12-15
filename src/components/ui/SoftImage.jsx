@@ -3,7 +3,9 @@ import { alternateCloudinaryUrl } from "../../utils/cloudinary";
 
 /**
  * Imagen con fondo placeholder hasta onLoad (evita cajas vacías).
- * Si Cloudinary responde 404 en una cuenta, reintenta en la otra.
+ * Si Cloudinary responde 404 en una cuenta, reintenta UNA vez en la otra. Si tampoco está ahí,
+ * se da por rota: antes volvía a la primera y alternaba sin fin (cientos de GET 404 por segundo
+ * con una foto borrada de las dos cuentas).
  */
 export function SoftImage({
   src,
@@ -17,11 +19,13 @@ export function SoftImage({
   const [currentSrc, setCurrentSrc] = useState(src);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [yaProboOtraCuenta, setYaProboOtraCuenta] = useState(false);
 
   useEffect(() => {
     setCurrentSrc(src);
     setLoaded(false);
     setFailed(false);
+    setYaProboOtraCuenta(false);
   }, [src]);
 
   useEffect(() => {
@@ -42,8 +46,9 @@ export function SoftImage({
         className={imgClassName}
         onLoad={() => setLoaded(true)}
         onError={(e) => {
-          const next = alternateCloudinaryUrl(currentSrc);
+          const next = yaProboOtraCuenta ? null : alternateCloudinaryUrl(currentSrc);
           if (next && next !== currentSrc) {
+            setYaProboOtraCuenta(true);
             setCurrentSrc(next);
             setLoaded(false);
             return;
