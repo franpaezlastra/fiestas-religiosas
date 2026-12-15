@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { adminShopService, shopService } from "../../services";
 import { payloadDeError } from "../../services/errores";
-import { shouldFetchPublic } from "../stale";
+import { isFresh, shouldFetchPublic } from "../stale";
 
 const reject = payloadDeError;
 
@@ -25,26 +25,45 @@ export const fetchShopCategories = createAsyncThunk(
   },
 );
 
+/**
+ * El catálogo entero, una vez (el backend no filtra: la búsqueda y la categoría se aplican en
+ * PaginaTienda). Con caché como el resto de lo público (redux/stale.js).
+ */
 export const fetchShopProducts = createAsyncThunk(
   "shop/fetchProducts",
-  async (params = {}, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const data = await shopService.listProducts(params);
+      const data = await shopService.listProducts();
       return Array.isArray(data) ? data : [];
     } catch (error) {
       return rejectWithValue(reject(error));
     }
   },
+  {
+    condition: (_, { getState }) => {
+      const { productsStatus, productsFetchedAt } = getState().shop;
+      return shouldFetchPublic(productsStatus, productsFetchedAt);
+    },
+  },
 );
 
+/** Si el producto ya está en el catálogo cargado (y fresco), no se vuelve a pedir la lista. */
 export const fetchShopProduct = createAsyncThunk(
   "shop/fetchProduct",
-  async (slug, { rejectWithValue }) => {
+  async (slug, { getState, rejectWithValue }) => {
+    const { products, productsStatus, productsFetchedAt } = getState().shop;
+    if (productsStatus === "succeeded" && isFresh(productsFetchedAt)) {
+      const enCatalogo = products.find((p) => p.slug === slug);
+      if (enCatalogo) return enCatalogo;
+    }
     try {
       return await shopService.getProduct(slug);
     } catch (error) {
       return rejectWithValue(reject(error));
     }
+  },
+  {
+    condition: (slug, { getState }) => getState().shop.bySlug[slug]?.status !== "loading",
   },
 );
 
@@ -140,6 +159,7 @@ const shopSlice = createSlice({
     categoriesFetchedAt: null,
     products: [],
     productsStatus: "idle",
+    productsFetchedAt: null,
     productsError: null,
     bySlug: {},
     adminItems: [],
@@ -168,6 +188,7 @@ const shopSlice = createSlice({
       .addCase(fetchShopProducts.fulfilled, (state, action) => {
         state.products = action.payload;
         state.productsStatus = "succeeded";
+        state.productsFetchedAt = Date.now();
       })
       .addCase(fetchShopProducts.rejected, (state, action) => {
         state.productsStatus = "failed";
@@ -201,17 +222,22 @@ const shopSlice = createSlice({
       .addCase(fetchAdminShopCategories.fulfilled, (state, action) => {
         state.adminCategories = action.payload;
       })
+      /* Un cambio en el panel deja viejo el catálogo público: la próxima visita lo vuelve a pedir. */
       .addCase(createShopProduct.fulfilled, (state, action) => {
         state.adminItems = [action.payload, ...state.adminItems];
+        state.productsFetchedAt = null;
       })
       .addCase(updateShopProduct.fulfilled, (state, action) => {
         replaceProduct(state, action.payload);
+        state.productsFetchedAt = null;
       })
       .addCase(adjustVariantStock.fulfilled, (state, action) => {
         replaceProduct(state, action.payload);
+        state.productsFetchedAt = null;
       })
       .addCase(archiveShopProduct.fulfilled, (state, action) => {
         state.adminItems = state.adminItems.filter((p) => p.id !== action.payload);
+        state.productsFetchedAt = null;
       })
       .addCase(createShopCategory.fulfilled, (state, action) => {
         state.adminCategories = [...state.adminCategories, action.payload];

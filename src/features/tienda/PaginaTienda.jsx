@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { fetchShopCategories, fetchShopProducts } from "../../redux/slices/shopSlice";
@@ -18,7 +18,7 @@ export function PaginaTienda() {
   const [busqueda, setBusqueda] = useState(q);
 
   const categories = useSelector((s) => s.shop.categories);
-  const products = useSelector((s) => s.shop.products);
+  const catalogo = useSelector((s) => s.shop.products);
   const status = useSelector((s) => s.shop.productsStatus);
   const error = useSelector((s) => s.shop.productsError);
 
@@ -26,9 +26,22 @@ export function PaginaTienda() {
     dispatch(fetchShopCategories());
   }, [dispatch]);
 
+  /* El catálogo se pide una vez (con caché); buscar o elegir categoría filtra acá, sin pedir de nuevo. */
   useEffect(() => {
-    dispatch(fetchShopProducts({ category: categoria, q }));
-  }, [dispatch, categoria, q]);
+    dispatch(fetchShopProducts());
+  }, [dispatch]);
+
+  const products = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return catalogo
+      .filter((p) => !categoria || p.category?.slug === categoria)
+      .filter(
+        (p) =>
+          !query ||
+          String(p.name || "").toLowerCase().includes(query) ||
+          String(p.shortDescription || "").toLowerCase().includes(query),
+      );
+  }, [catalogo, categoria, q]);
 
   /* Búsqueda con pequeña espera para no pedir en cada tecla */
   useEffect(() => {
@@ -107,7 +120,7 @@ export function PaginaTienda() {
               titulo="No pudimos cargar la tienda"
               texto={error}
               accion={
-                <Boton onClick={() => dispatch(fetchShopProducts({ category: categoria, q }))}>
+                <Boton onClick={() => dispatch(fetchShopProducts())}>
                   Reintentar
                 </Boton>
               }
