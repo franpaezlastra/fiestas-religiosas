@@ -11,11 +11,10 @@ import {
   resetPassword,
   verifyEmail,
 } from "../../../redux/slices/userAuthSlice";
-import { COMMUNITY_CAPS, COMMUNITY_MOCKS, emailDeRegistro, userAuthService } from "../../../services";
+import { COMMUNITY_CAPS, COMMUNITY_MOCKS, emailDeRegistro } from "../../../services";
 import { Boton } from "../../../components/ui/Boton";
 import { Campo, EncabezadoTienda } from "../../../components/tienda/TiendaUI";
 import { Captcha } from "../../../components/comunidad/AccesoExterno";
-import { useDebounce } from "../../../hooks/useComunidad";
 import { useMetaPagina } from "../../../hooks/useMetaPagina";
 import {
   EDAD_MINIMA,
@@ -290,25 +289,10 @@ export function PaginaRegistro() {
   const [error, setError] = useState(null);
   const [intentado, setIntentado] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [disponible, setDisponible] = useState(null); // null | "checking" | true | false
 
-  const usernameDebounced = useDebounce(form.username, 450);
-
-  useEffect(() => {
-    if (validarUsername(usernameDebounced)) {
-      setDisponible(null);
-      return undefined;
-    }
-    let vigente = true;
-    setDisponible("checking");
-    userAuthService
-      .checkUsername(usernameDebounced)
-      .then((r) => vigente && setDisponible(Boolean(r.available)))
-      .catch(() => vigente && setDisponible(null));
-    return () => {
-      vigente = false;
-    };
-  }, [usernameDebounced]);
+  /* El nombre de usuario se valida recién al crear la cuenta: si está tomado, el backend responde
+     USERNAME_TAKEN y se marca el campo. Antes se consultaba el perfil público mientras se escribía,
+     y cada nombre libre dejaba un 404 en la consola. */
 
   if (user && !enviando) return <Navigate to={destino} replace />;
 
@@ -326,7 +310,7 @@ export function PaginaRegistro() {
     setError(null);
     const errs = {
       displayName: validarDisplayName(form.displayName),
-      username: validarUsername(form.username) || (disponible === false ? "Ese nombre de usuario ya está en uso." : null),
+      username: validarUsername(form.username),
       email: validarEmail(form.email),
       password: validarPassword(form.password),
       captcha: captcha ? null : "Completá la verificación.",
@@ -362,9 +346,6 @@ export function PaginaRegistro() {
     }
   }
 
-  const estadoUsername =
-    disponible === "checking" ? "Comprobando…" : disponible === true ? "✓ Disponible" : disponible === false ? "No disponible" : null;
-
   return (
     <Marco titulo="Crear cuenta">
         <>
@@ -386,11 +367,6 @@ export function PaginaRegistro() {
                 error={errores.username}
                 hint={`Tu perfil: /comunidad/u/${form.username || `tu${SEPARADOR_USUARIO}usuario`}. Minúsculas, números y ${SEPARADOR_USUARIO === "_" ? "guion bajo" : "guiones"}.`}
               />
-              {estadoUsername && !errores.username ? (
-                <p className={`mt-1 text-xs ${disponible === false ? "text-[#b42318]" : disponible === true ? "text-[#166534]" : ""}`} aria-live="polite">
-                  {estadoUsername}
-                </p>
-              ) : null}
             </div>
             <Campo id="email" type="email" label="Email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} error={errores.email} />
             <div>
