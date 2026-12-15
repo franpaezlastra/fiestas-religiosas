@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   archiveNovedad,
@@ -12,6 +12,8 @@ import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import {
   AdminAlert,
   AdminBadge,
@@ -20,6 +22,7 @@ import {
   AdminInput,
   AdminPageHeader,
   AdminPagination,
+  AdminResumenErrores,
   AdminSearch,
   AdminSection,
   AdminSelect,
@@ -27,12 +30,21 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
 import { CargadorImagenes } from "../../components/comunidad/Formulario";
-import { PROVINCIAS_REF, erroresDeCampos, plural } from "../../utils/comunidad";
+import { PROVINCIAS_REF, plural } from "../../utils/comunidad";
 import { LIMITES_NOVEDAD, TIPOS_NOVEDAD, formatFechaNovedad, hoyISO } from "../../utils/novedades";
 
 const FORM_ID = "novedad-form";
+const ETIQUETAS = {
+  title: "Título",
+  date: "Fecha del evento",
+  summary: "Resumen",
+  body: "Texto completo",
+  externalUrl: "Link externo",
+  imagenes: "Fotos",
+};
 
 const vacio = () => ({
   type: "PRESENTATION",
@@ -84,6 +96,7 @@ export function AdminNovedadesPage() {
   const [errores, setErrores] = useState({});
   const [errorForm, setErrorForm] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminNovedades());
@@ -121,6 +134,12 @@ export function AdminNovedadesPage() {
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
     setDirty(true);
+    setErrores((prev) => (prev[campo] ? { ...prev, [campo]: null } : prev));
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
   }
 
   function setImagenesDirty(updater) {
@@ -132,11 +151,15 @@ export function AdminNovedadesPage() {
     e?.preventDefault();
     const errs = {};
     const title = form.title.trim();
-    if (title.length < LIMITES_NOVEDAD.titleMin || title.length > LIMITES_NOVEDAD.titleMax) {
-      errs.title = `Entre ${LIMITES_NOVEDAD.titleMin} y ${LIMITES_NOVEDAD.titleMax} caracteres.`;
+    const estadoFinal = estadoForzado || form.status;
+    if (!title) errs.title = MSJ_FALTA;
+    else if (title.length < LIMITES_NOVEDAD.titleMin || title.length > LIMITES_NOVEDAD.titleMax) {
+      errs.title = `Tiene que tener entre ${LIMITES_NOVEDAD.titleMin} y ${LIMITES_NOVEDAD.titleMax} caracteres.`;
     }
-    if (CAPS.fechaEvento && !form.date) errs.date = "Elegí la fecha.";
-    if (form.summary.length > LIMITES_NOVEDAD.summaryMax) errs.summary = `Máximo ${LIMITES_NOVEDAD.summaryMax} caracteres.`;
+    if (CAPS.fechaEvento && !form.date) errs.date = MSJ_FALTA;
+    if (form.summary.length > LIMITES_NOVEDAD.summaryMax) errs.summary = `Puede tener hasta ${LIMITES_NOVEDAD.summaryMax} caracteres.`;
+    /* El backend no deja publicar sin texto (BOOK_NEWS_BODY_REQUIRED): se avisa antes */
+    if (estadoFinal === "PUBLISHED" && !form.body.trim()) errs.body = "Para publicar hace falta el texto.";
     if (form.externalUrl && !/^https?:\/\/\S+\.\S+/.test(form.externalUrl.trim())) {
       errs.externalUrl = "Tiene que empezar con http:// o https://";
     }
@@ -147,17 +170,18 @@ export function AdminNovedadesPage() {
       if (CAPS.descripcionFotos && i.estado === "listo" && !i.alt.trim()) imgErr[i.key] = "Describí la foto en pocas palabras.";
     });
     if (Object.keys(imgErr).length) errs.imagenes = imgErr;
-    setErrores(errs);
+    setErrorForm(null);
     if (Object.keys(errs).length) {
-      setErrorForm("Revisá los campos marcados.");
+      mostrarErrores(errs);
       return;
     }
+    setErrores({});
 
     const listas = imagenes.filter((i) => i.estado === "listo");
     const cover = listas.find((i) => i.key === portada) || listas[0];
     const body = {
       type: form.type,
-      status: estadoForzado || form.status,
+      status: estadoFinal,
       title,
       summary: form.summary.trim(),
       body: form.body.trim(),
@@ -178,11 +202,17 @@ export function AdminNovedadesPage() {
       toast.push({
         type: "success",
         message: body.status === "PUBLISHED" ? "Novedad publicada: ya se ve en el sitio." : "Guardada como borrador.",
+        link: body.status === "PUBLISHED" ? { href: "/novedades", label: "Ver en el sitio" } : null,
       });
       setEditando(null);
     } catch (err) {
-      if (err.code === "INVALID_REQUEST") setErrores(erroresDeCampos(err));
-      setErrorForm(err.message);
+      const { errores: delServidor, general } = erroresDeApi(
+        err,
+        (path) => ({ title: "title", body: "body", summary: "summary", date: "date", externalUrl: "externalUrl", gallery: "imagenes", images: "imagenes" })[path[0]] || null,
+        { campoSlug: null, codigos: { BOOK_NEWS_BODY_REQUIRED: "body" } },
+      );
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      setErrorForm(general);
     } finally {
       setGuardando(false);
     }
@@ -338,8 +368,12 @@ export function AdminNovedadesPage() {
           </div>
         }
       >
-        <form id={FORM_ID} onSubmit={guardar} noValidate>
+        <form id={FORM_ID} ref={formRef} onSubmit={guardar} noValidate>
           {errorForm ? <AdminAlert type="error">{errorForm}</AdminAlert> : null}
+          <AdminResumenErrores
+            errores={{ ...errores, imagenes: errores.imagenes ? "Revisá las fotos." : null }}
+            etiquetas={ETIQUETAS}
+          />
 
           <AdminSection title={CAPS.tipo ? "Qué y cuándo" : "Novedad"}>
             {CAPS.tipo ? (
@@ -353,20 +387,19 @@ export function AdminNovedadesPage() {
               </AdminSelect>
             </AdminField>
             ) : null}
-            <AdminField label="Estado">
-              <AdminSelect value={form.status} onChange={(e) => set("status", e.target.value)}>
-                <option value="DRAFT">Borrador (no se ve)</option>
-                <option value="PUBLISHED">Publicada</option>
-              </AdminSelect>
-            </AdminField>
-            <AdminField label="Título" required span={2} hint={errores.title}>
-              <AdminInput value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={LIMITES_NOVEDAD.titleMax + 10} aria-invalid={errores.title ? "true" : undefined} />
+            <AdminField label="Título" required span={2} campo="title" error={errores.title} max={LIMITES_NOVEDAD.titleMax} largo={form.title.length}>
+              <AdminInput value={form.title} onChange={(e) => set("title", e.target.value)} />
             </AdminField>
             {CAPS.fechaEvento ? (
-            <AdminField label="Fecha del evento" required hint={errores.date || "Ordena el blog: la más reciente aparece primero."}>
-              <AdminInput type="date" value={form.date} onChange={(e) => set("date", e.target.value)} aria-invalid={errores.date ? "true" : undefined} />
+            <AdminField label="Fecha del evento" required campo="date" error={errores.date} hint="Ordena el blog: la más reciente aparece primero.">
+              <AdminInput type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
             </AdminField>
             ) : null}
+            <AdminEstadoPublicacion
+              valor={form.status}
+              onChange={(v) => set("status", v)}
+              textos={{ PUBLISHED: "Se ve en el sitio, en El libro → Novedades." }}
+            />
           </AdminSection>
 
           {CAPS.lugar ? (
@@ -392,22 +425,22 @@ export function AdminNovedadesPage() {
 
           <AdminSection title="Texto" description={CAPS.resumen ? null : "Para publicar, la novedad necesita texto. La fecha que se muestra es la de publicación."}>
             {CAPS.resumen ? (
-            <AdminField label={`Resumen (${form.summary.length}/${LIMITES_NOVEDAD.summaryMax})`} span={2} hint={errores.summary || "Se ve en la tarjeta del listado."}>
+            <AdminField label="Resumen" span={2} campo="summary" error={errores.summary} max={LIMITES_NOVEDAD.summaryMax} largo={form.summary.length} hint="Se ve en la tarjeta del listado.">
               <AdminTextarea rows={2} value={form.summary} onChange={(e) => set("summary", e.target.value)} />
             </AdminField>
             ) : null}
-            <AdminField label="Texto completo" span={2} hint={errores.body || "Separá los párrafos con una línea en blanco."}>
+            <AdminField label="Texto completo" span={2} campo="body" error={errores.body} required={form.status === "PUBLISHED"} hint="Separá los párrafos con una línea en blanco. Hace falta para publicar.">
               <AdminTextarea rows={7} value={form.body} onChange={(e) => set("body", e.target.value)} />
             </AdminField>
             {CAPS.linkExterno ? (
-            <AdminField label="Link externo (opcional)" span={2} hint={errores.externalUrl || "Por ejemplo, la nota en un diario o la página del evento."}>
-              <AdminInput type="url" value={form.externalUrl} onChange={(e) => set("externalUrl", e.target.value)} placeholder="https://" aria-invalid={errores.externalUrl ? "true" : undefined} />
+            <AdminField label="Link externo" span={2} campo="externalUrl" error={errores.externalUrl} hint="Opcional. Por ejemplo, la nota en un diario o la página del evento.">
+              <AdminInput type="url" value={form.externalUrl} onChange={(e) => set("externalUrl", e.target.value)} placeholder="https://" />
             </AdminField>
             ) : null}
           </AdminSection>
 
           <AdminSection title="Fotos">
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2" data-campo="imagenes">
               <CargadorImagenes
                 imagenes={imagenes}
                 setImagenes={setImagenesDirty}

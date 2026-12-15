@@ -391,6 +391,21 @@ await paso("Imágenes: borrar el año avisa en el campo (el backend no lo deja)"
   if (await cerrarIgual.isVisible().catch(() => false)) await cerrarIgual.click();
 });
 
+/* ---------- Novedades (simulación) ---------- */
+await paso("Novedades: publicar sin texto marca el campo; con texto publica", async () => {
+  await abrir("novedades", "+ Nueva novedad");
+  const d = dialog();
+  await d.getByLabel(/^Título( \*)?$/).fill("[PRUEBA] Presentación en Salta");
+  await page.getByRole("button", { name: "Guardar y publicar" }).click();
+  await page.waitForTimeout(300);
+  assert(await d.getByText("Para publicar hace falta el texto.").isVisible(), "no marca el texto");
+  const enfocado = await page.evaluate(() => document.activeElement?.tagName);
+  await d.getByLabel(/^Texto completo/).fill("Fue una presentación con mucha gente.");
+  await page.getByRole("button", { name: "Guardar y publicar" }).click();
+  await page.getByRole("link", { name: "Ver en el sitio" }).last().waitFor({ timeout: 5000 });
+  return `foco en ${enfocado}`;
+});
+
 /* ---------- Redes ---------- */
 await paso("Redes: editar una red (antes fallaba siempre)", async () => {
   await limpiarLog();
