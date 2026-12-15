@@ -105,14 +105,15 @@ function campoDeRuta(path, rutaACampo) {
 /**
  * Traduce un error del backend a errores por campo.
  * Devuelve { errores, general }: `general` es el texto para el aviso de arriba si algo no se pudo
- * ubicar en un campo. 409 / UNIQUE_CONSTRAINT se asume que es la dirección web (`campoSlug`).
+ * ubicar en un campo. UNIQUE_CONSTRAINT (409) se asume que es la dirección web (`campoSlug`).
  */
 export function erroresDeApi(err, rutaACampo, { campoSlug = "slug" } = {}) {
   const errores = {};
   let general = null;
   const status = err?.status;
   const code = err?.code;
-  if (status === 409 || code === "UNIQUE_CONSTRAINT" || code === "CONFLICT") {
+  /* Solo el UNIQUE genérico es "dato repetido": los otros 409 (MEDIA_IN_USE, BOOK_*) tienen su mensaje. */
+  if (code === "UNIQUE_CONSTRAINT") {
     if (campoSlug) {
       errores[campoSlug] = MSJ_SLUG_REPETIDO;
       return { errores, general: null };
