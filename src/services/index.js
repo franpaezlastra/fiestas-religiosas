@@ -60,6 +60,18 @@ export const authService = {
   logout: () => api("/auth/logout", { method: "POST" }),
 };
 
+/**
+ * Reordenar con PATCH uno por uno cuando el backend no tiene /reorder (404).
+ * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta), poner 0, 1, 2…
+ * directo choca con el que ya tiene ese número: primero se mueven todos a 10000+i y después a i.
+ */
+async function reordenarConPatch(ids, patch) {
+  const base = 10000;
+  for (let i = 0; i < ids.length; i += 1) await patch(ids[i], base + i);
+  for (let i = 0; i < ids.length; i += 1) await patch(ids[i], i);
+  return { ids };
+}
+
 export const celebrationsService = {
   publicList: (params = {}) => {
     const q = new URLSearchParams({ locale: "es", ...params });
@@ -106,13 +118,12 @@ export const celebrationsService = {
       });
     } catch (err) {
       if (err.status !== 404) throw err;
-      for (let i = 0; i < ids.length; i += 1) {
-        await api(`/admin/celebrations/${celebrationId}/images/${ids[i]}`, {
+      return reordenarConPatch(ids, (id, displayOrder) =>
+        api(`/admin/celebrations/${celebrationId}/images/${id}`, {
           method: "PATCH",
-          body: JSON.stringify({ displayOrder: i }),
-        });
-      }
-      return { ids };
+          body: JSON.stringify({ displayOrder }),
+        }),
+      );
     }
   },
   removeImage: (celebrationId, imageId) =>
@@ -167,13 +178,9 @@ export const timelinesService = {
       });
     } catch (err) {
       if (err.status !== 404) throw err;
-      for (let i = 0; i < ids.length; i += 1) {
-        await api(`/admin/timelines/${ids[i]}`, {
-          method: "PATCH",
-          body: JSON.stringify({ displayOrder: i }),
-        });
-      }
-      return { ids };
+      return reordenarConPatch(ids, (id, displayOrder) =>
+        api(`/admin/timelines/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) }),
+      );
     }
   },
 };
