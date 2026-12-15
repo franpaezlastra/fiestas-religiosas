@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAdminMedia, removeMedia, updateMedia } from "../../redux/slices/mediaSlice";
+import { fetchAdminMedia, mediaSubidas, removeMedia, updateMedia } from "../../redux/slices/mediaSlice";
 import { mediaUrl } from "../utils/mediaUrl";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
@@ -150,7 +150,7 @@ export function AdminMediaPage() {
   function onSubidas(medias) {
     const lista = Array.isArray(medias) ? medias : [];
     setUploadOpen(false);
-    dispatch(fetchAdminMedia({ force: true }));
+    dispatch(mediaSubidas(lista));
     toast.push({
       type: "success",
       message:
@@ -205,8 +205,8 @@ export function AdminMediaPage() {
       return;
     }
     toast.push({ type: "success", message: "Datos de la foto guardados." });
+    /* updateMedia.fulfilled ya reemplaza la foto con la respuesta del PATCH. */
     closeEdit();
-    dispatch(fetchAdminMedia({ force: true }));
   }
 
   async function onDelete(item) {

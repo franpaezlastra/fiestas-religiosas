@@ -55,7 +55,17 @@ export const removeMedia = createAsyncThunk(
 const mediaSlice = createSlice({
   name: "media",
   initialState: { items: [], status: "idle", error: null },
-  reducers: {},
+  reducers: {
+    /**
+     * Fotos recién subidas con AdminSubirImagenes (POST /admin/media devuelve la lista creada,
+     * con la misma forma que el listado): se suman sin volver a pedir toda la biblioteca.
+     */
+    mediaSubidas(state, action) {
+      const nuevas = (Array.isArray(action.payload) ? action.payload : [action.payload]).filter((m) => m?.id);
+      const ids = new Set(nuevas.map((m) => m.id));
+      state.items = [...nuevas, ...state.items.filter((m) => !ids.has(m.id))];
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchAdminMedia.fulfilled, (state, action) => {
@@ -78,4 +88,5 @@ const mediaSlice = createSlice({
   },
 });
 
+export const { mediaSubidas } = mediaSlice.actions;
 export default mediaSlice.reducer;

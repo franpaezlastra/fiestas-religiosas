@@ -566,13 +566,15 @@ export function AdminPeoplePage() {
     }
 
     /* Al crear, el vínculo va en el mismo POST. Al editar, con sus endpoints. */
+    const cambioLibro = Boolean(editingId) && JSON.stringify(asociacionDe(form)) !== JSON.stringify(asociacionOriginal);
     const problemaLibro = editingId ? await sincronizarLibro(editingId) : null;
 
     setSaving(false);
     setImagesDirty(false);
     setFormDirty(false);
-    dispatch(fetchAdminPeople({ force: true }));
-    dispatch(fetchAdminMedia({ force: true }));
+    /* updatePerson.fulfilled ya trae la persona; solo si cambió el vínculo con el libro (otros
+       endpoints, después del PATCH) hay que pedir el listado para verlo. */
+    if (cambioLibro) dispatch(fetchAdminPeople({ force: true }));
     if (problemaLibro) {
       setError(problemaLibro);
       toast.push({ type: "error", message: problemaLibro });

@@ -730,8 +730,8 @@ export function AdminCelebrationsPage() {
     const successMsg = editingId ? "Fiesta guardada." : "Fiesta creada.";
     setMessage(successMsg);
     toast.push({ type: "success", message: successMsg });
-    dispatch(fetchAdminCelebrations({ force: true }));
-    dispatch(fetchAdminMedia({ force: true }));
+    /* create/updateCelebration.fulfilled ya ponen la fiesta que devuelve el backend (con fotos y
+       libros); las fotos nuevas de la biblioteca las suma mediaSubidas. No hace falta recargar. */
     setTimeout(() => closeModal(), 450);
   }
 

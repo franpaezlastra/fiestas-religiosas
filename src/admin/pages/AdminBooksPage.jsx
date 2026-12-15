@@ -563,7 +563,9 @@ export function AdminBooksPage() {
       type: "success",
       message: editingId ? "Libro guardado." : "Libro creado.",
     });
-    dispatch(fetchAdminBooks({ force: true }));
+    /* updateBook/createBook ya ponen el libro devuelto; las personas se guardan después con otros
+       endpoints, así que solo en ese caso se pide el listado. */
+    if (editingId && tocado.personas) dispatch(fetchAdminBooks({ force: true }));
     closeModal();
   }
 

@@ -529,7 +529,7 @@ export function AdminTimelinesPage() {
       type: "success",
       message: editingId ? "Cronología guardada." : "Cronología creada.",
     });
-    dispatch(fetchAdminTimelines({ force: true }));
+    /* create/updateTimeline.fulfilled ya ponen la cronología que devuelve el backend. */
     closeModal();
   }
 

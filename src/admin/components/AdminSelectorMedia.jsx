@@ -17,7 +17,7 @@
  */
 import { useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
-import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
+import { mediaSubidas } from "../../redux/slices/mediaSlice";
 import { mediaUrl } from "../utils/mediaUrl";
 import { AdminSubirImagenes } from "./AdminSubirImagenes";
 
@@ -158,7 +158,7 @@ export function AdminSelectorMedia({
             compacto
             metadata={altSugerido ? { altText: altSugerido.slice(0, 300) } : {}}
             onSubidas={(nuevas) => {
-              dispatch(fetchAdminMedia({ force: true }));
+              dispatch(mediaSubidas(nuevas));
               if (nuevas[0]?.id) elegir(nuevas[0].id);
             }}
           />
