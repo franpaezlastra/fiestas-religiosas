@@ -1,0 +1,161 @@
+# Deploy → DonWeb public_html/preview (solo preview.fiestasreligiosas.com)
+#
+# Sube el build de la rama revision-claude a la subcarpeta "preview" de la carpeta del sitio
+# (FTP_SERVER_DIR + "preview/"). No toca los archivos del sitio real y no borra nada.
+# Usa los mismos secretos que deploy-donweb.yml.
+# En Ferozo, el subdominio preview tiene que apuntar a esa carpeta
+# ("Redireccionar a una carpeta del sitio" → preview).
+
+name: Deploy preview
+
+on:
+  push:
+    branches: [revision-claude]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        env:
+          # Prod API en fiestasreligiosas.com; preview.* usa VITE_API_URL_PREVIEW en runtime
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://api.fiestasreligiosas.com/api/v1' }}
+          VITE_API_URL_PREVIEW: ${{ secrets.VITE_API_URL_PREVIEW || 'https://api-preview.fiestasreligiosas.com/api/v1' }}
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_CLOUD_NAME_PREVIEW: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME_PREVIEW }}
+        run: |
+          export VITE_CLOUDINARY_CLOUD_NAME="${VITE_CLOUDINARY_CLOUD_NAME:-m6cqtqba}"
+          export VITE_CLOUDINARY_CLOUD_NAME_PREVIEW="${VITE_CLOUDINARY_CLOUD_NAME_PREVIEW:-duuwqmpmn}"
+          echo "Building with VITE_API_URL=$VITE_API_URL"
+          echo "Building with VITE_API_URL_PREVIEW=$VITE_API_URL_PREVIEW"
+          echo "Building with VITE_CLOUDINARY_CLOUD_NAME=$VITE_CLOUDINARY_CLOUD_NAME"
+          echo "Building with VITE_CLOUDINARY_CLOUD_NAME_PREVIEW=$VITE_CLOUDINARY_CLOUD_NAME_PREVIEW"
+          npm run build
+
+      - name: Ensure .htaccess in dist
+        run: |
+          if [ ! -f dist/.htaccess ] && [ -f public/.htaccess ]; then
+            cp public/.htaccess dist/.htaccess
+          fi
+
+      - name: Upload dist via FTPS (Python)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          python3 <<'PY'
+          import os, ssl
+          from ftplib import FTP_TLS, error_perm
+          from pathlib import Path
+
+          host = os.environ["FTP_SERVER"].strip().removeprefix("ftp://").removeprefix("ftps://").split("/")[0]
+          primary = os.environ["FTP_USERNAME"].strip()
+          password = os.environ["FTP_PASSWORD"].strip("\r\n")
+          remote_root = (os.environ.get("FTP_SERVER_DIR") or "/public_html/").strip()
+          if not remote_root.endswith("/"):
+              remote_root += "/"
+          # Solo la subcarpeta de preview: nunca se escribe en la carpeta del sitio real.
+          remote_root += "preview/"
+          local_root = Path("dist")
+
+          # Probar usuario del secreto + variantes típicas Ferozo
+          candidates = []
+          for u in (
+              primary,
+              f"ftp@{host}" if "@" not in primary else primary.split("@")[0],
+              primary.split("@")[0] if "@" in primary else f"ftp@{host}",
+          ):
+              if u and u not in candidates:
+                  candidates.append(u)
+
+          print(f"FTP host={host} dir={remote_root} pass_len={len(password)}")
+          print("Usuarios a probar:", ", ".join(candidates))
+
+          # TLS con verificación de certificado. Antes se aceptaba cualquier certificado y, si fallaba
+          # el cifrado (auth/prot_p), se seguía igual: alguien en el medio podía leer la contraseña FTP
+          # o cambiar los archivos del sitio. Ahora, si el certificado no es válido para FTP_SERVER o
+          # no se puede cifrar la sesión, el deploy se corta.
+          # Si falla por el certificado: poné en el secreto FTP_SERVER el nombre que figura en el
+          # certificado del servidor (en Ferozo suele ser el host compartido, no el dominio propio).
+          ctx = ssl.create_default_context()
+
+          ftp = None
+          last_err = None
+          for user in candidates:
+              client = None
+              try:
+                  print(f"… intento user={user} port=21 (FTPS explícito)")
+                  client = FTP_TLS(context=ctx, timeout=45)
+                  client.connect(host, 21)
+                  client.auth()        # si el servidor no acepta TLS, se corta acá
+                  client.login(user, password)
+                  client.prot_p()      # canal de datos cifrado: obligatorio
+                  client.set_pasv(True)
+                  ftp = client
+                  print(f"Login OK con user={user} pwd={client.pwd()}")
+                  break
+              except ssl.SSLCertVerificationError as e:
+                  raise SystemExit(
+                      f"Certificado TLS inválido para '{host}': {e}. "
+                      "Revisá que el secreto FTP_SERVER sea el nombre del certificado del servidor."
+                  )
+              except Exception as e:
+                  last_err = e
+                  print(f"  FAIL: {e}")
+                  try:
+                      if client is not None:
+                          client.close()
+                  except Exception:
+                      pass
+
+          if ftp is None:
+              raise SystemExit(f"No se pudo login FTP. Último error: {last_err}")
+
+          def ensure_dir(path: str):
+              parts = [p for p in path.strip("/").split("/") if p]
+              cur = ""
+              for part in parts:
+                  cur += "/" + part
+                  try:
+                      ftp.mkd(cur)
+                  except error_perm:
+                      pass
+
+          ensure_dir(remote_root.rstrip("/"))
+
+          uploaded = 0
+          for path in local_root.rglob("*"):
+              if not path.is_file() or path.name == "stats.html":
+                  continue
+              rel = path.relative_to(local_root).as_posix()
+              remote = remote_root + rel
+              ensure_dir(remote.rsplit("/", 1)[0])
+              with path.open("rb") as fh:
+                  ftp.storbinary(f"STOR {remote}", fh)
+              uploaded += 1
+              if uploaded % 25 == 0:
+                  print(f"… {uploaded} archivos")
+
+          ftp.quit()
+          print(f"Listo: {uploaded} archivos → {remote_root}")
+          PY
