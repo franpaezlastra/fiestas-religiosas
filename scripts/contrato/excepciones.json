@@ -1,0 +1,44 @@
+[
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "POST /admin/products",
+    "campo": "heightCm",
+    "motivo": "Falso positivo del extractor: parsearNumeroAR() puede devolver null, pero validarLibro() (src/admin/components/shop/ProductoLibroForm.jsx:79-84) corta el guardado en AdminShopProductsPage.jsx:333-337 si alguna medida falta. El extractor no modela esa validación."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "POST /admin/products",
+    "campo": "widthCm",
+    "motivo": "Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar)."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "POST /admin/products",
+    "campo": "lengthCm",
+    "motivo": "Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar)."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "PATCH /admin/products/{}",
+    "campo": "heightCm",
+    "motivo": "Falso positivo del extractor: validarLibro() también corre al editar (AdminShopProductsPage.jsx:333-337) y exige la medida (ProductoLibroForm.jsx:79-84)."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "PATCH /admin/products/{}",
+    "campo": "widthCm",
+    "motivo": "Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84)."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "PATCH /admin/products/{}",
+    "campo": "lengthCm",
+    "motivo": "Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84)."
+  },
+  {
+    "tipo": "TIPO_DISTINTO",
+    "llamada": "PATCH /admin/products/{}",
+    "campo": "price",
+    "motivo": "Falso positivo del extractor: la rama de shopApi.js:348 que manda el body sin convertir solo corre con price == null, y validarLibro() (ProductoLibroForm.jsx:69-70) no deja guardar sin precio."
+  }
+]
