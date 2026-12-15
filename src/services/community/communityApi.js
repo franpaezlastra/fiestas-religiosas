@@ -1,4 +1,5 @@
 import { api, ApiError, uploadWithProgress } from "../apiClient";
+import { getCompartido } from "../compartidos";
 import { MOTIVOS_DENUNCIA } from "../../utils/comunidad";
 
 /**
@@ -156,9 +157,10 @@ let catalogoPromesa = null;
 function catalogo() {
   if (!catalogoPromesa) {
     catalogoPromesa = Promise.all([
-      api("/public/celebrations?locale=es").catch(() => null),
-      api("/public/provinces").catch(() => null),
-      api("/public/people/holiness?locale=es").catch(() => null),
+      /* Mismas URLs que los thunks de Redux: getCompartido evita pedirlas dos veces (P1). */
+      getCompartido("/public/celebrations?locale=es").catch(() => null),
+      getCompartido("/public/provinces").catch(() => null),
+      getCompartido("/public/people/holiness?locale=es").catch(() => null),
     ]).then(([cels, provs, people]) => {
       if (!cels && !provs && !people) catalogoPromesa = null; // se reintenta la próxima vez
       const provincias = new Map(lista(provs).map((p) => [p.id, { id: p.id, slug: p.slug, name: p.name }]));

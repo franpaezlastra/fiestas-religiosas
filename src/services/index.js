@@ -1,4 +1,5 @@
 import { api, uploadImages } from "./apiClient";
+import { getCompartido } from "./compartidos";
 import * as shopApi from "./shop/shopApi";
 import * as shopMock from "./shop/shopMock";
 import * as communityApi from "./community/communityApi";
@@ -78,7 +79,7 @@ async function reordenarConPatch(ids, patch) {
 export const celebrationsService = {
   publicList: (params = {}) => {
     const q = new URLSearchParams({ locale: "es", ...params });
-    return api(`/public/celebrations?${q}`);
+    return getCompartido(`/public/celebrations?${q}`);
   },
   publicImages: (celebrationId) =>
     api(`/public/celebrations/${celebrationId}/images?locale=es`),
@@ -134,7 +135,7 @@ export const peopleService = {
   /** Solo santos / beatos / causas (canonization). Preferido para /santos. */
   publicHoliness: (params = {}) => {
     const q = new URLSearchParams({ locale: "es", ...params });
-    return api(`/public/people/holiness?${q}`);
+    return getCompartido(`/public/people/holiness?${q}`);
   },
   /** Destacados (isFeatured): Maradona, Francisco, Messi, etc. */
   publicFeatured: (params = {}) => {
@@ -235,7 +236,7 @@ export const socialService = {
 };
 
 export const provincesService = {
-  list: () => api("/public/provinces"),
+  list: () => getCompartido("/public/provinces"),
 };
 
 export const mediaService = {
