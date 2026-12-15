@@ -1,0 +1,1097 @@
+{
+  "meta": {
+    "baseUrl": "http://localhost:4180",
+    "modo": "publico",
+    "etiqueta": "publico, mocks false, proxy preview",
+    "fecha": "2026-12-15T21:19:32.889Z",
+    "esperaMs": 1200,
+    "guard": true
+  },
+  "pasos": [
+    {
+      "pantalla": "/",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/mapa",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/galeria",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/francisco",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/tres-argentinos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/people/featured?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/escritores",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/santos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/autor",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/video",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/videos?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/creditos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/novedades",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/books?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/books/{id}/news?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/conferencias",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/conferences?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/tienda",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/products?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/carrito",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/checkout",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/comunidad",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 2,
+          "estados": [
+            200,
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/community/posts?limit=12&sort=recent",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 2,
+          "estados": [
+            200,
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/provinces",
+          "veces": 2,
+          "estados": [
+            200,
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/ingresar",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/comunidad/registro",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/comunidad/normas",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/terminos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/cambios-y-devoluciones",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/arrepentimiento",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/privacidad",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/novedades/slug-de-prueba",
+      "paso": "carga completa (detalle)",
+      "requests": [
+        {
+          "clave": "GET /public/books?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/books/{id}/news?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/books/{id}/news/slug-de-prueba?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/conferencias/slug-de-prueba",
+      "paso": "carga completa (detalle)",
+      "requests": [
+        {
+          "clave": "GET /public/conferences?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/conferences/slug-de-prueba?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/tienda/947a1a81-2d3c-4bbf-b018-0e263666979f",
+      "paso": "carga completa (detalle)",
+      "requests": [
+        {
+          "clave": "GET /public/products?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/comunidad/p/slug-de-prueba",
+      "paso": "carga completa (detalle)",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/community/posts/slug-de-prueba",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/provinces",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/comunidad/u/usuario-de-prueba",
+      "paso": "carga completa (detalle)",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/community/users/usuario-de-prueba",
+          "veces": 1,
+          "estados": [
+            400
+          ]
+        },
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/provinces",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "carga inicial /",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /users/auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /mapa",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /galeria",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /francisco",
+      "requests": [
+        {
+          "clave": "GET /public/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /santos",
+      "requests": [
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /francisco",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /novedades",
+      "requests": [
+        {
+          "clave": "GET /public/books?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/books/{id}/news?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /novedades/slug-de-prueba",
+      "requests": [
+        {
+          "clave": "GET /public/books/{id}/news/slug-de-prueba?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /novedades",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /conferencias",
+      "requests": [
+        {
+          "clave": "GET /public/conferences?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /conferencias/slug-de-prueba",
+      "requests": [
+        {
+          "clave": "GET /public/conferences?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        },
+        {
+          "clave": "GET /public/conferences/slug-de-prueba?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /conferencias",
+      "requests": [
+        {
+          "clave": "GET /public/conferences?locale=es",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /tienda",
+      "requests": [
+        {
+          "clave": "GET /public/products?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /tienda/947a1a81-2d3c-4bbf-b018-0e263666979f",
+      "requests": [
+        {
+          "clave": "GET /public/products?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /tienda",
+      "requests": [
+        {
+          "clave": "GET /public/products?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /carrito",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /comunidad",
+      "requests": [
+        {
+          "clave": "GET /public/celebrations?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/community/posts?limit=12&sort=recent",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/people/holiness?locale=es",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/provinces",
+          "veces": 2,
+          "estados": [
+            200,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /comunidad/p/slug-de-prueba",
+      "requests": [
+        {
+          "clave": "GET /public/community/posts/slug-de-prueba",
+          "veces": 1,
+          "estados": [
+            404
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /comunidad",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /comunidad/u/usuario-de-prueba",
+      "requests": [
+        {
+          "clave": "GET /public/community/users/usuario-de-prueba",
+          "veces": 1,
+          "estados": [
+            400
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /comunidad",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "vuelta a /mapa",
+      "requests": []
+    }
+  ],
+  "repetidos": [
+    {
+      "pantalla": "/comunidad",
+      "paso": "carga completa",
+      "clave": "GET /public/celebrations?locale=es",
+      "veces": 2,
+      "estados": [
+        200,
+        200
+      ]
+    },
+    {
+      "pantalla": "/comunidad",
+      "paso": "carga completa",
+      "clave": "GET /public/people/holiness?locale=es",
+      "veces": 2,
+      "estados": [
+        200,
+        200
+      ]
+    },
+    {
+      "pantalla": "/comunidad",
+      "paso": "carga completa",
+      "clave": "GET /public/provinces",
+      "veces": 2,
+      "estados": [
+        200,
+        200
+      ]
+    },
+    {
+      "pantalla": "SPA",
+      "paso": "ir a /comunidad",
+      "clave": "GET /public/provinces",
+      "veces": 2,
+      "estados": [
+        200,
+        200
+      ]
+    }
+  ],
+  "abortados": []
+}

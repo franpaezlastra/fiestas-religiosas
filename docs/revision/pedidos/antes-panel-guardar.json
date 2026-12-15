@@ -1,0 +1,1766 @@
+{
+  "meta": {
+    "baseUrl": "http://localhost:4181",
+    "modo": "panel",
+    "etiqueta": "panel A + guardar ediciones (backend falso, escrituras permitidas)",
+    "fecha": "2026-12-15T21:28:34.642Z",
+    "esperaMs": 1200,
+    "guard": false
+  },
+  "pasos": [
+    {
+      "pantalla": "/admin",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "abrir nuevo",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/provinces",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "abrir editar",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "abrir nuevo",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "abrir editar",
+      "requests": [
+        {
+          "clave": "GET /admin/people/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "abrir nuevo",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "abrir editar",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "abrir nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "abrir nuevo",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/libros",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "abrir nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/novedades",
+      "paso": "volver por el menú",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "abrir nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/conferencias",
+      "paso": "volver por el menú",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/redes",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/redes",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/redes",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/redes",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/redes",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "abrir nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "volver por el menú",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/pedidos",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/pedidos",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/pedidos",
+      "paso": "volver por el menú",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "abrir nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "cerrar nuevo",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "abrir editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "cerrar editar",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/tienda",
+      "paso": "volver por el menú",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "carga completa",
+      "requests": [
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "pestaña Denuncias3",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "pestaña Usuarios",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "pestaña Palabras bloqueadas",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "vuelta a pestaña 1",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "ir a Inicio (menú)",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/comunidad",
+      "paso": "volver por el menú",
+      "requests": []
+    },
+    {
+      "pantalla": "/admin/media",
+      "paso": "guardar edición",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "PATCH /admin/media/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/celebraciones",
+      "paso": "guardar edición",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "PATCH /admin/celebrations/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/personas",
+      "paso": "guardar edición",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "PATCH /admin/people/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/cronologias",
+      "paso": "guardar edición",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "PATCH /admin/timelines/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "/admin/videos",
+      "paso": "guardar edición",
+      "requests": [
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "PATCH /admin/videos/{id}",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "carga /admin",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /auth/me",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        },
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Fiestas",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Personas",
+      "requests": [
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Cronologías",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Videos",
+      "requests": [
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Libros",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Novedades",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Conferencias",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Redes",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Imágenes",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Pedidos",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Tienda",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "ir a Comunidad",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Fiestas",
+      "requests": [
+        {
+          "clave": "GET /admin/celebrations",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Personas",
+      "requests": [
+        {
+          "clave": "GET /admin/people",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Cronologías",
+      "requests": [
+        {
+          "clave": "GET /admin/timelines",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Videos",
+      "requests": [
+        {
+          "clave": "GET /admin/videos",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Libros",
+      "requests": [
+        {
+          "clave": "GET /admin/books",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Novedades",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Conferencias",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Redes",
+      "requests": [
+        {
+          "clave": "GET /public/social-links",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Imágenes",
+      "requests": [
+        {
+          "clave": "GET /admin/media",
+          "veces": 1,
+          "estados": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Pedidos",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Tienda",
+      "requests": []
+    },
+    {
+      "pantalla": "SPA panel",
+      "paso": "vuelta a Comunidad",
+      "requests": []
+    }
+  ],
+  "repetidos": [],
+  "abortados": []
+}
