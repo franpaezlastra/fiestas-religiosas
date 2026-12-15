@@ -17,17 +17,21 @@ Si la sesión se corta: leer este archivo y seguir desde el primer casillero sin
 - [x] El backend falso (`scripts/e2e/backend-falso.mjs`) ahora toma los esquemas de `../backend-preview` (variable `BACKEND_REF` para cambiarlo).
 
 ## Fase 1 — contrato real
-- [ ] `docs/revision/CONTRATO-API.md`
-- [ ] `scripts/contrato/generar.mjs` → `docs/revision/contrato-api.json`
+- [x] `docs/revision/CONTRATO-API.md`
+- [x] `scripts/contrato/generar.mjs` → `docs/revision/contrato-api.json`
 
 ## Fase 2 — inventario y verificación
-- [ ] `scripts/contrato/inventario.mjs`
-- [ ] `scripts/contrato/verificar.mjs` + `npm run contrato:verificar`
-- [ ] `docs/revision/DIFERENCIAS-CONTRATO.md`
+- [x] `scripts/contrato/inventario.mjs`
+- [x] `scripts/contrato/verificar.mjs` + `npm run contrato:verificar`
+- [x] `docs/revision/DIFERENCIAS-CONTRATO.md`
 
 ## Fase 3 — pedidos repetidos
-- [ ] Medición con Playwright sobre build de producción (antes)
-- [ ] `docs/revision/PEDIDOS-REPETIDOS.md`
+- [x] Medición con Playwright sobre build de producción (antes)
+- [x] `docs/revision/PEDIDOS-REPETIDOS.md`
+
+Extra: `docs/revision/VERIFICACION-AFIRMACIONES.md` (afirmaciones de los documentos contra el código), commit `2b7767d`.
+Fase 1/2: commits `335a666` y `cb05778`. Estado inicial de `contrato:verificar`: exit 1, 13 diferencias (6 PATH_INEXISTENTE conferencias, 4 PUT reorder con respaldo, 3 campos de respuesta del detalle público de novedades).
+Fase 3: commit `8115864`. Problemas P1-P10 en PEDIDOS-REPETIDOS.md. Media 3× y Redes→admin ya estaban arreglados (4f0f6d1).
 
 ## Fase 4 — correcciones
 - [ ] Diferencias de contrato
