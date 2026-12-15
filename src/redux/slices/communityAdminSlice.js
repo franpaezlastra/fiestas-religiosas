@@ -28,6 +28,7 @@ export const restorePost = thunk("restore", (id) => communityAdminService.restor
 export const adminDeleteComment = thunk("deleteComment", (id) => communityAdminService.deleteComment(id));
 export const adminRestoreComment = thunk("restoreComment", (id) => communityAdminService.restoreComment(id));
 export const fetchReports = thunk("reports", (params) => communityAdminService.listReports(params));
+export const fetchReportGroup = thunk("reportGroup", (id) => communityAdminService.getReportGroup(id));
 export const resolveReport = thunk("resolveReport", ({ id, action, note }) =>
   communityAdminService.resolveReport(id, { action, note }),
 );
@@ -43,7 +44,8 @@ export const setUserTrusted = thunk("trust", ({ id, canPublishDirectly }) =>
 export const fetchBlockedWords = thunk("blockedWords", () => communityAdminService.getBlockedWords());
 export const saveBlockedWords = thunk("saveBlockedWords", (words) => communityAdminService.setBlockedWords({ words }));
 
-const lista = () => ({ items: [], status: "idle", error: null });
+/* `total`: cuántos hay en el servidor con los filtros actuales (para paginar). */
+const lista = () => ({ items: [], total: 0, status: "idle", error: null });
 
 function reemplazarUsuario(state, user) {
   state.usuarios.items = state.usuarios.items.map((u) => (u.id === user.id ? { ...u, ...user } : u));
@@ -75,6 +77,7 @@ const communityAdminSlice = createSlice({
         .addCase(t.fulfilled, (state, action) => {
           state[key].status = "succeeded";
           state[key].items = action.payload.items;
+          state[key].total = action.payload.total ?? action.payload.items.length;
         })
         .addCase(t.rejected, (state, action) => {
           state[key].status = "failed";
@@ -109,13 +112,22 @@ const communityAdminSlice = createSlice({
     /* Una publicación moderada sale de la cola si cambió de estado */
     for (const t of [approvePost, rejectPost, removePost, restorePost]) {
       builder.addCase(t.fulfilled, (state, action) => {
+        const antes = state.cola.items.length;
         state.cola.items = state.cola.items
-          .map((p) => (p.id === action.payload.id ? action.payload : p))
+          .map((p) => (p.id === action.payload.id ? { ...p, ...action.payload } : p))
           .filter((p) => p.id !== action.payload.id || p.status === "PENDING");
+        state.cola.total = Math.max(0, state.cola.total - (antes - state.cola.items.length));
         if (state.stats && t === approvePost) state.stats.pendingPosts = Math.max(0, state.stats.pendingPosts - 1);
         if (state.stats && t === rejectPost) state.stats.pendingPosts = Math.max(0, state.stats.pendingPosts - 1);
       });
     }
+    /* Detalle de un grupo de denuncias (motivos y denunciantes), pedido al expandirlo */
+    builder.addCase(fetchReportGroup.fulfilled, (state, action) => {
+      const d = action.payload;
+      state.reportes.items = state.reportes.items.map((g) =>
+        g.id === d.id ? { ...g, reports: d.reports, reasons: d.reasons, firstReportedAt: d.firstReportedAt || g.firstReportedAt } : g,
+      );
+    });
     builder.addCase(resolveReport.fulfilled, (state, action) => {
       state.reportes.items = state.reportes.items.filter((g) => g.id !== action.meta.arg.id);
       if (state.stats) state.stats.openReports = Math.max(0, state.stats.openReports - 1);

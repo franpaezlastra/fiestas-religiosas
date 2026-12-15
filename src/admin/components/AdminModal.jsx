@@ -42,6 +42,17 @@ export function AdminModal({
     onCloseRef.current?.();
   }
 
+  /* Con cambios sin guardar, cerrar la pestaña o recargar pide confirmación del navegador. */
+  useEffect(() => {
+    if (!open || !dirty) return undefined;
+    function avisar(e) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+    window.addEventListener("beforeunload", avisar);
+    return () => window.removeEventListener("beforeunload", avisar);
+  }, [open, dirty]);
+
   // Solo al abrir: body scroll lock + foco inicial (una vez)
   useEffect(() => {
     if (!open) return undefined;

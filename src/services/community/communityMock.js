@@ -261,6 +261,8 @@ export const capacidades = {
   moderarComentariosSueltos: true,
   palabrasBloqueadas: true,
   suspenderDesdeDenuncia: true,
+  motivoSuspension: true,
+  filtrarUsuariosPorEstado: true,
   historialDenuncias: true,
   detalleCompletoUsuario: true,
   contadorComentarios: true,
@@ -1102,14 +1104,16 @@ export const communityAdminService = {
       newUsersThisWeek: db.users.filter((u) => Date.now() - new Date(u.createdAt).getTime() < 7 * 86400000).length,
     })),
 
-  listPosts: ({ status = "PENDING", q } = {}) =>
+  /* Mismo contrato que communityApi.js: página pedida + total. */
+  listPosts: ({ status = "PENDING", q, page = 1, pageSize = 20 } = {}) =>
     run((db) => {
       const query = String(q || "").toLowerCase();
       const list = db.posts
         .filter((p) => !status || p.status === status)
         .filter((p) => !query || p.title.toLowerCase().includes(query))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-      return { items: list.map((p) => adminPostSummary(db, p)), nextCursor: null };
+      const desde = (page - 1) * pageSize;
+      return { items: list.slice(desde, desde + pageSize).map((p) => adminPostSummary(db, p)), total: list.length, nextCursor: null };
     }),
 
   getPost: (id) =>
@@ -1232,7 +1236,22 @@ export const communityAdminService = {
         };
       });
       items.sort((a, b) => b.count - a.count || b.lastReportedAt.localeCompare(a.lastReportedAt));
-      return { items, nextCursor: null };
+      return { items, total: items.length, nextCursor: null };
+    }),
+
+  /* En la simulación la lista ya trae el detalle; esto existe para tener la misma firma que el backend real. */
+  getReportGroup: (id) =>
+    run((db) => {
+      const r = db.reports.find((x) => x.id === id);
+      if (!r) fail("NOT_FOUND", "Denuncia no encontrada.", 404);
+      const list = db.reports
+        .filter((x) => x.targetType === r.targetType && x.targetId === r.targetId)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const reasons = {};
+      list.forEach((x) => {
+        reasons[x.reason] = (reasons[x.reason] || 0) + 1;
+      });
+      return { id, reports: list.map((x) => reportOut(db, x)), reasons, firstReportedAt: list[0]?.createdAt || null };
     }),
 
   /** Resuelve todas las denuncias abiertas del mismo contenido. */
@@ -1262,7 +1281,7 @@ export const communityAdminService = {
       return null;
     }),
 
-  listUsers: ({ q, status } = {}) =>
+  listUsers: ({ q, status, page = 1, pageSize = 20 } = {}) =>
     run((db) => {
       const query = String(q || "").toLowerCase();
       const items = db.users
@@ -1277,7 +1296,8 @@ export const communityAdminService = {
             u.email.includes(query),
         )
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      return { items, nextCursor: null };
+      const desde = (page - 1) * pageSize;
+      return { items: items.slice(desde, desde + pageSize), total: items.length, nextCursor: null };
     }),
 
   getUser: (id) =>

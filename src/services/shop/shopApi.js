@@ -382,12 +382,27 @@ const FILTRO_ESTADO = {
 };
 
 export const adminOrdersService = {
-  list: async ({ status, q } = {}) => {
-    const params = new URLSearchParams({ page: "1", pageSize: "100" });
+  /** Paginado en el servidor: página pedida + total (antes se cortaba en los primeros 100). */
+  list: async ({ status, q, page = 1, pageSize = 20 } = {}) => {
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (status && FILTRO_ESTADO[status]) params.set("status", FILTRO_ESTADO[status]);
-    if (q) params.set(String(q).includes("@") ? "customerEmail" : "orderNumber", q);
-    const rows = await llamar(`/admin/orders?${params}`);
-    return (Array.isArray(rows) ? rows : rows?.data || []).map(aPedidoAdmin);
+    const busqueda = String(q || "").trim();
+    if (busqueda) params.set(busqueda.includes("@") ? "customerEmail" : "orderNumber", busqueda);
+    const res = await llamar(`/admin/orders?${params}`, { raw: true });
+    const rows = Array.isArray(res) ? res : res?.data || [];
+    return { items: rows.map(aPedidoAdmin), total: res?.pagination?.total ?? rows.length };
+  },
+  /** Cantidad de pedidos por estado, para las tarjetas de arriba (una consulta de 1 fila por estado). */
+  counts: async (estados) => {
+    const pares = await Promise.all(
+      estados.map(async (st) => {
+        const params = new URLSearchParams({ page: "1", pageSize: "1" });
+        if (FILTRO_ESTADO[st]) params.set("status", FILTRO_ESTADO[st]);
+        const res = await llamar(`/admin/orders?${params}`, { raw: true }).catch(() => null);
+        return [st, res?.pagination?.total ?? null];
+      }),
+    );
+    return Object.fromEntries(pares);
   },
   get: async (id) => aPedidoAdmin(await llamar(`/admin/orders/${id}`)),
   /** Solo pedidos esperando el pago: libera el stock reservado. */

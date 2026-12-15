@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   createOrderShipment,
   fetchAdminOrders,
+  fetchOrderCounts,
   updateOrderStatus,
 } from "../../redux/slices/ordersSlice";
 import { SHOP_CAPS, USE_MOCKS, adminOrdersService, mockControls } from "../../services";
-import { useAdminPagination } from "../hooks/useAdminPagination";
+import { useServerPagination } from "../hooks/useServerPagination";
 import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
@@ -79,19 +80,14 @@ function envioResumen(order) {
   return order.shipping.type === "branch" ? "Sucursal" : "Domicilio";
 }
 
-const filterOrders = (list, q) =>
-  !q
-    ? list
-    : list.filter(
-        (o) =>
-          o.number.toLowerCase().includes(q) ||
-          `${o.buyer.firstName} ${o.buyer.lastName}`.toLowerCase().includes(q) ||
-          o.buyer.email.toLowerCase().includes(q),
-      );
+/* Estados que se muestran en las tarjetas de arriba */
+const ESTADOS_TARJETAS = ["pending_payment", "paid", "preparing", "shipped"];
 
 export function AdminOrdersPage() {
   const dispatch = useDispatch();
   const items = useSelector((s) => s.orders.adminItems);
+  const total = useSelector((s) => s.orders.adminTotal);
+  const counts = useSelector((s) => s.orders.counts);
   const status = useSelector((s) => s.orders.status);
   const error = useSelector((s) => s.orders.error);
   const toast = useAdminToast();
@@ -102,17 +98,18 @@ export function AdminOrdersPage() {
   const [nuevoEstado, setNuevoEstado] = useState("");
   const [busy, setBusy] = useState(null);
 
-  const cargar = useCallback(() => dispatch(fetchAdminOrders()), [dispatch]);
+  /* Paginación, búsqueda (número o email) y filtro por estado en el servidor */
+  const servidor = useServerPagination();
+  const { page, pageSize, search, resetPage } = servidor;
+
+  const cargar = useCallback(() => {
+    dispatch(fetchAdminOrders({ status: filtroEstado || undefined, q: search, page, pageSize }));
+    dispatch(fetchOrderCounts(ESTADOS_TARJETAS));
+  }, [dispatch, filtroEstado, search, page, pageSize]);
 
   useEffect(() => {
     cargar();
   }, [cargar]);
-
-  const porEstado = useMemo(
-    () => (filtroEstado ? items.filter((o) => o.status === filtroEstado) : items),
-    [items, filtroEstado],
-  );
-  const pagination = useAdminPagination(porEstado, { filterFn: filterOrders });
   const selected = items.find((o) => o.id === selectedId) || null;
   const transiciones =
     selected && SHOP_CAPS.cambioDeEstado ? TRANSICIONES_PEDIDO[selected.status] || [] : [];
@@ -127,7 +124,7 @@ export function AdminOrdersPage() {
     selected?.payment?.status !== "refunded" &&
     !reintegroEnCurso;
 
-  const count = (st) => items.filter((o) => o.status === st).length;
+  const count = (st) => counts[st] ?? "—";
 
   function abrir(order) {
     setSelectedId(order.id);
@@ -149,6 +146,7 @@ export function AdminOrdersPage() {
       await dispatch(updateOrderStatus({ id: selected.id, status: nuevoEstado })).unwrap();
       toast.push({ type: "success", message: `Pedido ${selected.number}: ${estadoPedido(nuevoEstado).label}` });
       setNuevoEstado("");
+      cargar(); /* actualiza tarjetas y la página (el pedido puede salir del filtro) */
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     } finally {
@@ -321,9 +319,9 @@ export function AdminOrdersPage() {
       <AdminToolbar
         search={
           <AdminSearch
-            value={pagination.query}
-            onChange={pagination.setQuery}
-            placeholder="Buscar por número, nombre o email…"
+            value={servidor.query}
+            onChange={servidor.setQuery}
+            placeholder="Buscar por número de pedido o email…"
           />
         }
       >
@@ -331,7 +329,7 @@ export function AdminOrdersPage() {
           value={filtroEstado}
           onChange={(e) => {
             setFiltroEstado(e.target.value);
-            pagination.setPage(1);
+            resetPage();
           }}
           aria-label="Filtrar por estado"
           className="!w-auto"
@@ -347,16 +345,16 @@ export function AdminOrdersPage() {
 
       <AdminTable
         columns={columns}
-        rows={pagination.pageItems}
+        rows={items}
         empty={
           status === "loading"
             ? "Cargando pedidos…"
-            : pagination.query || filtroEstado
+            : servidor.query || filtroEstado
               ? "No hay pedidos con esos filtros."
               : "Todavía no hay pedidos."
         }
       />
-      <AdminPagination {...pagination} onPageChange={pagination.setPage} />
+      <AdminPagination {...servidor.paginacion(total)} />
 
       <AdminModal
         open={Boolean(selected)}

@@ -963,11 +963,12 @@ function findOrder(db, id) {
 }
 
 export const adminOrdersService = {
-  list: ({ status, q } = {}) =>
+  /* Mismo contrato que shopApi.js: página pedida + total. */
+  list: ({ status, q, page = 1, pageSize = 20 } = {}) =>
     run((db) => {
       db.orders.forEach((o) => settlePending(db, o));
       const query = String(q || "").trim().toLowerCase();
-      return db.orders
+      const list = db.orders
         .filter((o) => !status || o.status === status)
         .filter(
           (o) =>
@@ -976,6 +977,14 @@ export const adminOrdersService = {
             `${o.buyer.firstName} ${o.buyer.lastName}`.toLowerCase().includes(query) ||
             o.buyer.email.toLowerCase().includes(query),
         );
+      const desde = (page - 1) * pageSize;
+      return { items: list.slice(desde, desde + pageSize), total: list.length };
+    }),
+
+  counts: (estados) =>
+    run((db) => {
+      db.orders.forEach((o) => settlePending(db, o));
+      return Object.fromEntries(estados.map((st) => [st, db.orders.filter((o) => o.status === st).length]));
     }),
 
   get: (id) => run((db) => findOrder(db, id)),

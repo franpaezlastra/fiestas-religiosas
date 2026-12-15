@@ -14,6 +14,14 @@ export const fetchAdminOrders = createAsyncThunk(
   },
 );
 
+export const fetchOrderCounts = createAsyncThunk("orders/counts", async (estados, { rejectWithValue }) => {
+  try {
+    return await adminOrdersService.counts(estados);
+  } catch (error) {
+    return rejectWithValue(reject(error));
+  }
+});
+
 export const updateOrderStatus = createAsyncThunk(
   "orders/updateStatus",
   async ({ id, status, note }, { rejectWithValue }) => {
@@ -44,6 +52,10 @@ const ordersSlice = createSlice({
   name: "orders",
   initialState: {
     adminItems: [],
+    /* Total en el servidor con los filtros actuales (para la paginación) */
+    adminTotal: 0,
+    /* Cantidad por estado para las tarjetas: { pending_payment: 3, … } */
+    counts: {},
     status: "idle",
     error: null,
   },
@@ -54,12 +66,17 @@ const ordersSlice = createSlice({
         state.status = "loading";
       })
       .addCase(fetchAdminOrders.fulfilled, (state, action) => {
-        state.adminItems = action.payload;
+        state.adminItems = action.payload.items;
+        state.adminTotal = action.payload.total;
         state.status = "succeeded";
+        state.error = null;
       })
       .addCase(fetchAdminOrders.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload?.message || null;
+      })
+      .addCase(fetchOrderCounts.fulfilled, (state, action) => {
+        state.counts = action.payload;
       })
       .addCase(updateOrderStatus.fulfilled, (state, action) => {
         replaceOrder(state, action.payload);

@@ -23,6 +23,10 @@ export const capacidades = {
   moderarComentariosSueltos: false,
   palabrasBloqueadas: false,
   suspenderDesdeDenuncia: false,
+  /** El backend todavía no guarda el motivo de una suspensión (POST /suspend solo acepta `until`). */
+  motivoSuspension: false,
+  /** GET /admin/community/users no filtra por estado: el panel filtra la página actual. */
+  filtrarUsuariosPorEstado: false,
   historialDenuncias: false,
   detalleCompletoUsuario: false,
   contadorComentarios: false,
@@ -719,14 +723,15 @@ export const communityAdminService = {
     };
   },
 
-  /** El backend solo lista la cola de revisión (PENDING). */
-  listPosts: async ({ status = "PENDING" } = {}) => {
-    if (status && status !== "PENDING") return { items: [], nextCursor: null };
-    const [res, cat] = await Promise.all([llamar(`/admin/community/posts${qs({ page: 1, pageSize: 100 })}`, { raw: true }), catalogo()]);
-    return {
-      items: lista(res).map((p) => ({ ...aResumen(p, cat), createdAt: p.updatedAt || p.createdAt, reportCount: 0, hidden: false })),
-      nextCursor: null,
-    };
+  /**
+   * El backend solo lista la cola de revisión (PENDING). Paginada en el servidor:
+   * devuelve la página pedida y el total, así se ve todo aunque haya más de 100.
+   */
+  listPosts: async ({ status = "PENDING", page = 1, pageSize = 20 } = {}) => {
+    if (status && status !== "PENDING") return { items: [], total: 0, nextCursor: null };
+    const [res, cat] = await Promise.all([llamar(`/admin/community/posts${qs({ page, pageSize })}`, { raw: true }), catalogo()]);
+    const items = lista(res).map((p) => ({ ...aResumen(p, cat), createdAt: p.updatedAt || p.createdAt, reportCount: 0, hidden: false }));
+    return { items, total: res?.pagination?.total ?? items.length, nextCursor: null };
   },
 
   getPost: async (id) => {
@@ -762,41 +767,48 @@ export const communityAdminService = {
   deleteComment: () => noDisponible("Eliminar comentarios desde acá"),
   restoreComment: () => noDisponible("Restaurar comentarios"),
 
-  /** Grupos por contenido. El id del grupo es `postId|commentId` (así lo resuelve el backend). */
+  /**
+   * Grupos por contenido. El id del grupo es `postId|commentId` (así lo resuelve el backend).
+   * Antes se pedía el detalle de cada grupo en paralelo (hasta 100 requests por carga). Ahora la
+   * lista trae solo los grupos (`reports: null`) y el detalle se pide al expandir uno (getReportGroup).
+   */
   listReports: async ({ status = "OPEN", targetType } = {}) => {
-    if (status && status !== "OPEN") return { items: [], nextCursor: null };
+    if (status && status !== "OPEN") return { items: [], total: 0, nextCursor: null };
     const res = await llamar(`/admin/community/reports${qs({ page: 1, pageSize: 100 })}`, { raw: true });
-    const grupos = lista(res).filter((g) => !targetType || (targetType === "COMMENT" ? g.commentId : !g.commentId));
-    const items = await Promise.all(
-      grupos.map(async (g) => {
-        const detalle = await api(`/admin/community/reports/${g.postId}${qs({ commentId: g.commentId, pageSize: 100 })}`, { raw: true }).catch(() => null);
-        const reports = lista(detalle).map((r) => ({
-          id: r.id,
-          reason: r.reason,
-          details: null,
-          status: "OPEN",
-          createdAt: r.createdAt,
-          reporter: r.reporter ? { username: r.reporter.username, displayName: r.reporter.displayName } : null,
-        }));
-        const reasons = {};
-        reports.forEach((r) => {
-          reasons[r.reason] = (reasons[r.reason] || 0) + 1;
-        });
-        const fechas = reports.map((r) => r.createdAt).sort();
-        return {
-          id: `${g.postId}|${g.commentId || ""}`,
-          targetType: g.commentId ? "COMMENT" : "POST",
-          targetId: g.commentId || g.postId,
-          target: g.commentId ? { body: g.commentExcerpt, postTitle: g.postTitle } : { title: g.postTitle || "(sin título)" },
-          count: g.reportCount,
-          reasons,
-          reports,
-          firstReportedAt: fechas[0] || g.latestReportAt,
-          lastReportedAt: g.latestReportAt,
-        };
-      }),
-    );
-    return { items, nextCursor: null };
+    const items = lista(res)
+      .filter((g) => !targetType || (targetType === "COMMENT" ? g.commentId : !g.commentId))
+      .map((g) => ({
+        id: `${g.postId}|${g.commentId || ""}`,
+        targetType: g.commentId ? "COMMENT" : "POST",
+        targetId: g.commentId || g.postId,
+        target: g.commentId ? { body: g.commentExcerpt, postTitle: g.postTitle } : { title: g.postTitle || "(sin título)" },
+        count: g.reportCount,
+        reasons: null,
+        reports: null,
+        firstReportedAt: g.latestReportAt,
+        lastReportedAt: g.latestReportAt,
+      }));
+    return { items, total: items.length, hasMore: Boolean(res?.pagination?.hasMore), nextCursor: null };
+  },
+
+  /** Detalle de un grupo de denuncias: motivos y denunciantes. Se pide al expandirlo. */
+  getReportGroup: async (id) => {
+    const [postId, commentId] = String(id).split("|");
+    const detalle = await llamar(`/admin/community/reports/${postId}${qs({ commentId: commentId || undefined, pageSize: 100 })}`, { raw: true });
+    const reports = lista(detalle).map((r) => ({
+      id: r.id,
+      reason: r.reason,
+      details: null,
+      status: "OPEN",
+      createdAt: r.createdAt,
+      reporter: r.reporter ? { username: r.reporter.username, displayName: r.reporter.displayName } : null,
+    }));
+    const reasons = {};
+    reports.forEach((r) => {
+      reasons[r.reason] = (reasons[r.reason] || 0) + 1;
+    });
+    const fechas = reports.map((r) => r.createdAt).sort();
+    return { id, reports, reasons, firstReportedAt: fechas[0] || null };
   },
 
   resolveReport: async (id, { action } = {}) => {
@@ -808,16 +820,18 @@ export const communityAdminService = {
     return null;
   },
 
-  listUsers: async ({ q } = {}) => {
-    const res = await llamar(`/admin/community/users${qs({ search: String(q || "").trim() || undefined, page: 1, pageSize: 100 })}`, { raw: true });
-    return { items: lista(res).map(aUsuarioAdmin), nextCursor: null };
+  /** Búsqueda y paginación en el servidor. El backend no filtra por estado: eso se hace sobre la página. */
+  listUsers: async ({ q, page = 1, pageSize = 20 } = {}) => {
+    const res = await llamar(`/admin/community/users${qs({ search: String(q || "").trim() || undefined, page, pageSize })}`, { raw: true });
+    const items = lista(res).map(aUsuarioAdmin);
+    return { items, total: res?.pagination?.total ?? items.length, nextCursor: null };
   },
 
   /** No hay detalle de usuario: se arma con el listado y sus publicaciones públicas. */
   getUser: async (id) => {
     let u = usuariosAdmin.get(id);
     if (!u) {
-      await communityAdminService.listUsers({});
+      await communityAdminService.listUsers({ pageSize: 100 });
       u = usuariosAdmin.get(id);
     }
     if (!u) throw new ApiError({ code: "NOT_FOUND", message: "Usuario no encontrado." }, 404);

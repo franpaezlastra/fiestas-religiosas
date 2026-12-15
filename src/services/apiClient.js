@@ -4,6 +4,8 @@
  * - preview.fiestasreligiosas.com → api-preview (mismo build DonWeb que prod)
  * - fiestasreligiosas.com → VITE_API_URL de producción
  */
+import { mensajeDeError } from "./errores";
+
 const ENV_API_URL = import.meta.env.VITE_API_URL || "/api/v1";
 const PREVIEW_API_URL =
   import.meta.env.VITE_API_URL_PREVIEW || "https://api-preview.fiestasreligiosas.com/api/v1";
@@ -24,7 +26,22 @@ export class ApiError extends Error {
     this.code = error?.code || "UNKNOWN";
     this.details = error?.details;
     this.status = status;
+    /* Mensaje del backend tal cual (en inglés), útil para depurar; la UI usa `message`. */
+    this.originalMessage = error?.originalMessage;
   }
+}
+
+/** Arma el ApiError de una respuesta con error, con el mensaje ya en castellano. */
+function errorDeRespuesta(bodyError, status, statusText) {
+  const original = bodyError?.message || statusText || "";
+  return new ApiError(
+    {
+      ...bodyError,
+      message: mensajeDeError(bodyError?.code, status, original),
+      originalMessage: original,
+    },
+    status,
+  );
 }
 
 /**
@@ -47,11 +64,18 @@ export async function api(path, { raw = false, ...options } = {}) {
     headers["Content-Type"] = "application/json";
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    credentials: "include",
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      credentials: "include",
+      headers,
+    });
+  } catch (err) {
+    /* Sin conexión o CORS: antes llegaba a la pantalla como "Failed to fetch" */
+    if (err?.name === "AbortError") throw err;
+    throw new ApiError({ code: "NETWORK_ERROR", message: mensajeDeError("NETWORK_ERROR", 0) }, 0);
+  }
 
   if (response.status === 204) return null;
 
@@ -67,7 +91,7 @@ export async function api(path, { raw = false, ...options } = {}) {
 
   if (!response.ok) {
     avisarSiSesionAdminVencio(path, response.status);
-    throw new ApiError(body?.error || { message: response.statusText }, response.status);
+    throw errorDeRespuesta(body?.error, response.status, response.statusText);
   }
 
   return raw ? body : body?.data ?? body;
@@ -95,11 +119,11 @@ export function uploadWithProgress(path, formData, onProgress) {
       if (xhr.status >= 200 && xhr.status < 300) resolve(body?.data ?? body);
       else {
         avisarSiSesionAdminVencio(path, xhr.status);
-        reject(new ApiError(body?.error || { message: xhr.statusText }, xhr.status));
+        reject(errorDeRespuesta(body?.error, xhr.status, xhr.statusText));
       }
     };
     xhr.onerror = () =>
-      reject(new ApiError({ code: "NETWORK_ERROR", message: "No hay conexión con el servidor." }, 0));
+      reject(new ApiError({ code: "NETWORK_ERROR", message: mensajeDeError("NETWORK_ERROR", 0) }, 0));
     xhr.send(formData);
   });
 }

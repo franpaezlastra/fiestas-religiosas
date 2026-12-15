@@ -303,7 +303,7 @@ export function AdminConferenciasPage() {
       setEditando(null);
     } catch (err) {
       if (err.code === "INVALID_REQUEST") setErrores(erroresDeCampos(err));
-      setErrorForm(err.message === "Invalid request" ? "Revisá los campos marcados." : err.message);
+      setErrorForm(err.code === "INVALID_REQUEST" || err.code === "VALIDATION_ERROR" ? "Revisá los campos marcados." : err.message);
     } finally {
       setGuardando(false);
     }
