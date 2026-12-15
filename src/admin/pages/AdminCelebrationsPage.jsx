@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { celebrationsService } from "../../services";
 import {
@@ -11,6 +11,12 @@ import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { fetchAdminBooks } from "../../redux/slices/booksSlice";
 import { fetchProvinces } from "../../redux/slices/provincesSlice";
 import { slugify } from "../../utils/slugify";
+import { validarSlug } from "../utils/slug";
+import { MESES as NOMBRES_MESES, TIPOS_DE_FECHA, diasDelMes, textoDeFecha } from "../utils/fechasFiesta";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { AdminSlugField, MSJ_SLUG_REPETIDO } from "../components/AdminSlugField";
+import { AdminSelectorMedia } from "../components/AdminSelectorMedia";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
 import { cleanLegacyTag } from "../../utils/celebrationsAdapter";
 import { useAdminPagination } from "../hooks/useAdminPagination";
 import { AdminButton } from "../components/AdminButton";
@@ -26,7 +32,9 @@ import {
   AdminField,
   AdminIconButton,
   AdminInput,
+  AdminOpcionesAvanzadas,
   AdminPageHeader,
+  AdminResumenErrores,
   AdminPagination,
   AdminSearch,
   AdminSection,
@@ -35,22 +43,73 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
 
-const MESES = [
-  { value: "1", label: "Enero" },
-  { value: "2", label: "Febrero" },
-  { value: "3", label: "Marzo" },
-  { value: "4", label: "Abril" },
-  { value: "5", label: "Mayo" },
-  { value: "6", label: "Junio" },
-  { value: "7", label: "Julio" },
-  { value: "8", label: "Agosto" },
-  { value: "9", label: "Septiembre" },
-  { value: "10", label: "Octubre" },
-  { value: "11", label: "Noviembre" },
-  { value: "12", label: "Diciembre" },
-];
+const MESES = NOMBRES_MESES.map((nombre, i) => ({
+  value: String(i + 1),
+  label: nombre[0].toUpperCase() + nombre.slice(1),
+}));
+
+/** Nombres de los campos para el resumen de errores. */
+const ETIQUETAS = {
+  name: "Nombre",
+  slug: "Identificador",
+  shortDescription: "Texto de la ficha",
+  provinceId: "Provincia",
+  ubicacion: "Ubicación en el mapa",
+  scheduleType: "Tipo de fecha",
+  dateDescription: "Fecha en texto",
+  startDay: "Día",
+  startMonth: "Mes",
+  endDay: "Día de fin",
+  endMonth: "Mes de fin",
+  startDate: "Fecha",
+  endDate: "Fecha de fin",
+  foto: "Foto principal",
+  mapNumber: "Número en el mapa",
+  chapterNumber: "Capítulo",
+  pageReference: "Páginas",
+};
+
+/** path de Zod del backend → campo del formulario. */
+function campoDeRutaFiesta(path) {
+  const [a, , c] = path;
+  if (a === "translations") return { name: "name", slug: "slug", shortDescription: "shortDescription" }[c] || "name";
+  if (a === "latitude" || a === "longitude") return "ubicacion";
+  if (a === "provinceId") return "provinceId";
+  if (a === "locality") return "locality";
+  if (a === "placeName") return "placeName";
+  if (a === "schedules") {
+    if (c === "translations") return "dateDescription";
+    if (["startDay", "startMonth", "endDay", "endMonth", "startDate", "endDate"].includes(c)) return c;
+    return "startDay";
+  }
+  if (a === "images") return "foto";
+  if (a === "bookAssociations") return { mapNumber: "mapNumber", chapterNumber: "chapterNumber", pageReference: "pageReference" }[c] || "bookId";
+  return null;
+}
+
+const CODIGOS_A_CAMPO = {
+  MAP_COORDINATES_REQUIRED: "ubicacion",
+  COORDINATES_INCOMPLETE: "ubicacion",
+  SCHEDULE_REQUIRED: "dateDescription",
+  PRIMARY_IMAGE_REQUIRED: "foto",
+  BOOK_MAP_NUMBER_IN_USE: "mapNumber",
+  BOOK_ASSOCIATION_EXISTS: "bookId",
+};
+
+/** "-24.18, -65.33" (como lo copia Google Maps) → { lat, lng }. */
+function parsearUbicacion(texto) {
+  const nums = String(texto || "")
+    .replace(/[()]/g, " ")
+    .match(/-?\d+(?:[.,]\d+)?/g);
+  if (!nums || nums.length < 2) return null;
+  const lat = Number(nums[0].replace(",", "."));
+  const lng = Number(nums[1].replace(",", "."));
+  if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+  return { lat, lng };
+}
 
 const emptyForm = {
   name: "",
@@ -62,6 +121,8 @@ const emptyForm = {
   provinceId: "",
   latitude: "",
   longitude: "",
+  /* Latitud y longitud en un solo campo, como las copia Google Maps */
+  ubicacion: "",
   status: "DRAFT",
   isFeatured: false,
   showOnMap: true,
@@ -141,6 +202,10 @@ function formFromDetail(detail) {
     provinceId: detail.provinceId || "",
     latitude: detail.latitude != null ? String(Number(detail.latitude)) : "",
     longitude: detail.longitude != null ? String(Number(detail.longitude)) : "",
+    ubicacion:
+      detail.latitude != null && detail.longitude != null
+        ? `${Number(detail.latitude)}, ${Number(detail.longitude)}`
+        : "",
     status: detail.status || "DRAFT",
     isFeatured: Boolean(detail.isFeatured),
     showOnMap: detail.showOnMap !== false,
@@ -175,7 +240,6 @@ export function AdminCelebrationsPage() {
   const [editingId, setEditingId] = useState(null);
   const [galleryImages, setGalleryImages] = useState([]);
   const [bookAssociations, setBookAssociations] = useState([]);
-  const [galleryMediaId, setGalleryMediaId] = useState("");
   const [galleryBusy, setGalleryBusy] = useState(false);
   const [booksBusy, setBooksBusy] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -186,6 +250,11 @@ export function AdminCelebrationsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [modoOrdenar, setModoOrdenar] = useState(false);
   const [reorderBusy, setReorderBusy] = useState(false);
+  const [errores, setErrores] = useState({});
+  const [dirty, setDirty] = useState(false);
+  /* El texto de la fecha se arma solo hasta que la persona lo escribe a mano */
+  const [fechaManual, setFechaManual] = useState(false);
+  const formRef = useRef(null);
 
   useEffect(() => {
     dispatch(fetchAdminCelebrations());
@@ -232,19 +301,98 @@ export function AdminCelebrationsPage() {
   }, [items]);
 
   function setField(key, value) {
+    setDirty(true);
+    setErrores((prev) => {
+      if (!prev[key] && !(key === "ubicacion" && prev.ubicacion)) return prev;
+      return { ...prev, [key]: null };
+    });
+    if (key === "dateDescription") setFechaManual(true);
     setForm((prev) => {
       const next = { ...prev, [key]: value };
-      if (key === "name" && !editingId) next.slug = slugify(value);
+      /* Autocompletar: el fin arranca igual al inicio */
+      if (key === "startDate" && (!prev.endDate || prev.endDate < value)) next.endDate = value;
+      if (key === "startMonth" && !prev.endMonth) next.endMonth = value;
+      if (key === "startDay" && !prev.endDay) next.endDay = value;
+      if (key === "ubicacion") {
+        const p = parsearUbicacion(value);
+        next.latitude = p ? String(p.lat) : "";
+        next.longitude = p ? String(p.lng) : "";
+      }
+      if (!fechaManual && key !== "dateDescription") next.dateDescription = textoDeFecha(next);
       return next;
     });
   }
 
+  /** Validación antes de enviar, con los mismos límites que el backend. */
+  function validar(f) {
+    const e = {};
+    const nombre = f.name.trim();
+    if (!nombre) e.name = MSJ_FALTA;
+    else if (nombre.length > 200) e.name = "Puede tener hasta 200 caracteres.";
+    const slugError = validarSlug(f.slug || slugify(f.name));
+    if (nombre && slugError) e.slug = slugError;
+    if (f.locality.trim().length > 150) e.locality = "Puede tener hasta 150 caracteres.";
+    if (f.placeName.trim().length > 250) e.placeName = "Puede tener hasta 250 caracteres.";
+
+    const tieneUbicacion = f.ubicacion.trim() !== "";
+    const p = parsearUbicacion(f.ubicacion);
+    if (tieneUbicacion && !p) e.ubicacion = "Pegá la latitud y la longitud separadas por coma. Ej.: -24.18, -65.33";
+    else if (p && (Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180))
+      e.ubicacion = "Esos números no son una ubicación válida. Revisá que no estén al revés.";
+
+    const tipo = f.scheduleType;
+    const conFecha = tipo === "YEAR_ROUND" || f.dateDescription.trim() || f.startDay || f.startMonth || f.startDate;
+    if (conFecha && tipo !== "YEAR_ROUND") {
+      if (!f.dateDescription.trim()) e.dateDescription = MSJ_FALTA;
+      else if (f.dateDescription.trim().length > 200) e.dateDescription = "Puede tener hasta 200 caracteres.";
+      if (["FIXED_ANNUAL", "ANNUAL_RANGE"].includes(tipo)) {
+        if (!f.startMonth) e.startMonth = MSJ_FALTA;
+        if (!f.startDay) e.startDay = MSJ_FALTA;
+        else if (Number(f.startDay) > diasDelMes(f.startMonth))
+          e.startDay = `Ese mes tiene ${diasDelMes(f.startMonth)} días.`;
+      }
+      if (tipo === "ANNUAL_RANGE") {
+        if (!f.endMonth) e.endMonth = MSJ_FALTA;
+        if (!f.endDay) e.endDay = MSJ_FALTA;
+        else if (Number(f.endDay) > diasDelMes(f.endMonth)) e.endDay = `Ese mes tiene ${diasDelMes(f.endMonth)} días.`;
+      }
+      if (["VARIABLE_ANNUAL", "ONE_TIME"].includes(tipo)) {
+        if (!f.startDate) e.startDate = MSJ_FALTA;
+        if (f.startDate && f.endDate && f.endDate < f.startDate)
+          e.endDate = "La fecha de fin no puede ser anterior a la de inicio.";
+      }
+    }
+
+    if (f.status === "PUBLISHED") {
+      if (!conFecha) e.dateDescription = "Para publicar hace falta la fecha. Si no la sabés, guardala como borrador.";
+      const tieneFoto = editingId ? galleryImages.some((img) => img.isPrimary) : Boolean(f.primaryMediaId);
+      if (!tieneFoto) e.foto = "Para publicar hace falta una foto principal. Si todavía no la tenés, guardala como borrador.";
+      if (f.showOnMap && !p && !e.ubicacion)
+        e.ubicacion = "Para que aparezca en el mapa hace falta la ubicación. Si no la tenés, destildá «Mostrar en el mapa».";
+    }
+    if (f.bookId) {
+      for (const k of ["mapNumber", "chapterNumber"]) {
+        const v = String(f[k] || "").trim();
+        if (v && (!/^\d+$/.test(v) || Number(v) < 1)) e[k] = "Tiene que ser un número entero, 1 o más.";
+      }
+      if (String(f.pageReference || "").trim().length > 100) e.pageReference = "Puede tener hasta 100 caracteres.";
+    }
+    return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
+  }
+
   function openCreate() {
     setEditingId(null);
+    setErrores({});
+    setDirty(false);
+    setFechaManual(false);
     setForm(emptyForm);
     setGalleryImages([]);
     setBookAssociations([]);
-    setGalleryMediaId("");
     setMessage("");
     setError("");
     setLoadingDetail(false);
@@ -257,10 +405,14 @@ export function AdminCelebrationsPage() {
     setLoadingDetail(true);
     setModalOpen(true);
     setEditingId(item.id);
-    setGalleryMediaId("");
+    setErrores({});
+    setDirty(false);
     try {
       const detail = await celebrationsService.adminGet(item.id);
-      setForm(formFromDetail(detail));
+      const inicial = formFromDetail(detail);
+      /* Si el texto de la fecha no es el automático (ej. "Primer domingo de octubre"), se respeta */
+      setFechaManual(Boolean(inicial.dateDescription) && inicial.dateDescription !== textoDeFecha(inicial));
+      setForm(inicial);
       setGalleryImages(detail.images || []);
       setBookAssociations(normalizeBookAssociations(detail));
     } catch (err) {
@@ -279,22 +431,24 @@ export function AdminCelebrationsPage() {
     setForm(emptyForm);
     setGalleryImages([]);
     setBookAssociations([]);
-    setGalleryMediaId("");
     setError("");
     setMessage("");
+    setErrores({});
+    setDirty(false);
     setLoadingDetail(false);
   }
 
+  /* Recarga fotos y libros. No toca el resto del formulario: si había cambios sin guardar, siguen. */
   async function refreshGallery(celebrationId) {
     const detail = await celebrationsService.adminGet(celebrationId);
     setGalleryImages(detail.images || []);
     setBookAssociations(normalizeBookAssociations(detail));
-    setForm(formFromDetail(detail));
     dispatch(fetchAdminCelebrations());
     return detail;
   }
 
-  async function onAddGalleryImage() {
+  async function onAddGalleryImage(mediaIdElegido) {
+    const galleryMediaId = mediaIdElegido;
     if (!editingId || !galleryMediaId) return;
     setGalleryBusy(true);
     setError("");
@@ -302,12 +456,14 @@ export function AdminCelebrationsPage() {
       await celebrationsService.addImage(editingId, {
         mediaId: galleryMediaId,
         isPrimary: galleryImages.length === 0,
-        displayOrder: galleryImages.length,
-        translations: [{ locale: "es", altText: form.name || null, caption: null }],
+        /* El orden es único por fiesta: después del más alto (si se quitó una, length choca) */
+        displayOrder: nextDisplayOrder(galleryImages),
+        translations: [
+          { locale: "es", altText: form.name.trim() ? `Foto de ${form.name.trim()}`.slice(0, 300) : null, caption: null },
+        ],
       });
-      setGalleryMediaId("");
       await refreshGallery(editingId);
-      toast.push({ type: "success", message: "Imagen agregada a la galería." });
+      toast.push({ type: "success", message: "Foto agregada." });
     } catch (err) {
       setError(err.message || "No se pudo agregar la imagen");
     } finally {
@@ -322,7 +478,7 @@ export function AdminCelebrationsPage() {
     try {
       await celebrationsService.updateImage(editingId, imageId, { isPrimary: true });
       await refreshGallery(editingId);
-      toast.push({ type: "success", message: "Imagen marcada como primaria." });
+      toast.push({ type: "success", message: "Ahora es la foto principal." });
     } catch (err) {
       setError(err.message || "No se pudo marcar como primaria");
     } finally {
@@ -337,7 +493,7 @@ export function AdminCelebrationsPage() {
     try {
       await celebrationsService.removeImage(editingId, imageId);
       await refreshGallery(editingId);
-      toast.push({ type: "success", message: "Imagen quitada de la galería." });
+      toast.push({ type: "success", message: "Foto quitada." });
     } catch (err) {
       setError(err.message || "No se pudo quitar la imagen");
     } finally {
@@ -352,7 +508,7 @@ export function AdminCelebrationsPage() {
     setError("");
     try {
       await celebrationsService.reorderImages(editingId, ids);
-      toast.push({ type: "success", message: "Orden de la galería actualizado." });
+      toast.push({ type: "success", message: "Orden de las fotos guardado." });
       await refreshGallery(editingId);
     } catch (err) {
       setError(err.message || "No se pudo reordenar la galería");
@@ -407,7 +563,7 @@ export function AdminCelebrationsPage() {
         pageReference: "",
       }));
       await refreshGallery(editingId);
-      toast.push({ type: "success", message: "Libro asociado." });
+      toast.push({ type: "success", message: "Libro vinculado." });
     } catch (err) {
       setError(err.message || "No se pudo asociar el libro");
     } finally {
@@ -422,7 +578,7 @@ export function AdminCelebrationsPage() {
     try {
       await celebrationsService.removeBook(editingId, bookId);
       await refreshGallery(editingId);
-      toast.push({ type: "success", message: "Asociación de libro quitada." });
+      toast.push({ type: "success", message: "Libro desvinculado." });
     } catch (err) {
       setError(err.message || "No se pudo quitar el libro");
     } finally {
@@ -491,7 +647,7 @@ export function AdminCelebrationsPage() {
           locale: "es",
           name: form.name.trim(),
           slug: (form.slug || slugify(form.name)).trim(),
-          description: form.description.trim() || null,
+          /* "description" no existe en el backend (se descartaba en silencio): no se manda */
           shortDescription: cleanLegacyTag(form.shortDescription) || null,
         },
       ],
@@ -514,7 +670,7 @@ export function AdminCelebrationsPage() {
             translations: [
               {
                 locale: "es",
-                altText: form.name.trim() || null,
+                altText: `Foto de ${form.name.trim()}`.slice(0, 300),
                 caption: null,
               },
             ],
@@ -534,29 +690,15 @@ export function AdminCelebrationsPage() {
     e.preventDefault();
     setError("");
     setMessage("");
+    const encontrados = validar(form);
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
+      return;
+    }
+    setErrores({});
     setSaving(true);
 
     const body = buildPayload();
-
-    if (body.status === "PUBLISHED") {
-      const schedulesInBody = Array.isArray(body.schedules);
-      if (!editingId) {
-        if (!schedulesInBody || body.schedules.length === 0) {
-          setSaving(false);
-          setError("Para publicar necesitás una fecha / calendario.");
-          return;
-        }
-        if (!form.primaryMediaId) {
-          body.status = "DRAFT";
-          setMessage("Se guardó como borrador: para publicar hace falta una imagen primaria.");
-        }
-      } else if (schedulesInBody && body.schedules.length === 0) {
-        setSaving(false);
-        setError("Para publicar necesitás una fecha / calendario.");
-        return;
-      }
-      // Edit + PUBLISHED sin schedules en body: OK (quedan los existentes).
-    }
 
     const action = editingId
       ? await dispatch(updateCelebration({ id: editingId, body }))
@@ -564,25 +706,16 @@ export function AdminCelebrationsPage() {
 
     if (action.meta.requestStatus === "rejected") {
       setSaving(false);
-      setError(action.payload?.message || "No se pudo guardar la fiesta");
+      const { errores: delServidor, general } = erroresDeApi(action.payload, campoDeRutaFiesta, {
+        codigos: CODIGOS_A_CAMPO,
+      });
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
 
-    // Fallback: POST /admin/celebrations/{id}/books si el create no persistió bookAssociations
-    if (!editingId) {
-      const createdId = action.payload?.id;
-      const assoc = buildBookAssociationFromForm();
-      if (createdId && assoc) {
-        try {
-          await celebrationsService.addBook(createdId, assoc);
-        } catch {
-          /* ya vino en create o endpoint no disponible */
-        }
-      }
-    }
-
     setSaving(false);
-    const successMsg = editingId ? "Fiesta actualizada." : "Fiesta creada.";
+    const successMsg = editingId ? "Fiesta guardada." : "Fiesta creada.";
     setMessage(successMsg);
     toast.push({ type: "success", message: successMsg });
     dispatch(fetchAdminCelebrations());
@@ -593,7 +726,7 @@ export function AdminCelebrationsPage() {
   async function onArchive(item) {
     const ok = await confirm.ask({
       title: "Archivar fiesta",
-      message: `¿Archivar «${translationName(item)}»? Dejará de aparecer en el sitio público.`,
+      message: `¿Archivar «${translationName(item)}»? Deja de verse en el sitio. No se borra: la encontrás eligiendo «Archivadas» en el filtro y la recuperás cambiando su estado.`,
       confirmLabel: "Archivar",
     });
     if (!ok) return;
@@ -704,10 +837,6 @@ export function AdminCelebrationsPage() {
     },
   ];
 
-  const preview = media.find((m) => m.id === form.primaryMediaId);
-  const galleryMediaOptions = media.filter(
-    (m) => !galleryImages.some((img) => img.mediaId === m.id),
-  );
   const bookOptions = books.filter(
     (b) => !bookAssociations.some((a) => a.bookId === b.id) || b.id === form.bookId,
   );
@@ -718,7 +847,7 @@ export function AdminCelebrationsPage() {
 
       <AdminPageHeader
         title="Fiestas"
-        subtitle="Celebraciones del mapa y calendario. Datos desde GET /admin/celebrations."
+        subtitle="Las fiestas del mapa y del calendario."
         actions={
           <div className="flex flex-wrap gap-2">
             <AdminButton
@@ -738,7 +867,7 @@ export function AdminCelebrationsPage() {
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <AdminStatCard label="Total de fiestas" value={stats.total} hint="En el panel admin" />
+        <AdminStatCard label="Total de fiestas" value={stats.total} hint="Incluye borradores y archivadas" />
         <AdminStatCard
           label="Publicadas"
           value={stats.published}
@@ -748,7 +877,7 @@ export function AdminCelebrationsPage() {
         <AdminStatCard
           label="En el mapa"
           value={stats.onMap}
-          hint="Con showOnMap"
+          hint="Publicadas con «Mostrar en el mapa»"
           accent="naranja"
         />
       </div>
@@ -772,10 +901,10 @@ export function AdminCelebrationsPage() {
           }}
           aria-label="Filtrar por estado"
         >
-          <option value="">Todos</option>
-          <option value="PUBLISHED">PUBLISHED</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="ARCHIVED">ARCHIVED</option>
+          <option value="">Todas</option>
+          <option value="PUBLISHED">Publicadas</option>
+          <option value="DRAFT">Borradores</option>
+          <option value="ARCHIVED">Archivadas</option>
         </AdminSelect>
       </AdminToolbar>
 
@@ -850,70 +979,44 @@ export function AdminCelebrationsPage() {
         open={modalOpen}
         onClose={closeModal}
         title={editingId ? "Editar fiesta" : "Nueva fiesta"}
-        subtitle="Identidad, ubicación, fecha, visibilidad, imagen y libro (Swagger Celebraciones)."
+        subtitle={editingId ? undefined : "Con el nombre, la provincia y la fecha alcanza para empezar. Lo demás se completa solo o se puede cargar después."}
         size="xl"
+        dirty={dirty}
         footer={
           <AdminModalActions
             formId="celebration-form"
             onCancel={closeModal}
             saving={saving || loadingDetail}
             submitLabel={editingId ? "Guardar cambios" : "Crear fiesta"}
+            dirty={dirty}
           />
         }
       >
         {loadingDetail ? (
           <p className="py-8 text-sm text-[var(--admin-text-muted)]">Cargando fiesta…</p>
         ) : (
-          <form id="celebration-form" onSubmit={onSubmit}>
-            <AdminSection title="Identidad" description="Nombre público y texto corto.">
-              <AdminField label="Nombre de la fiesta" required span={2}>
+          <form id="celebration-form" ref={formRef} onSubmit={onSubmit} noValidate>
+            <AdminResumenErrores errores={errores} etiquetas={ETIQUETAS} />
+
+            <AdminSection title="Lo básico">
+              <AdminField label="Nombre de la fiesta" required span={2} campo="name" error={errores.name} max={200} largo={form.name.length}>
                 <AdminInput
-                  required
                   value={form.name}
                   onChange={(e) => setField("name", e.target.value)}
-                  placeholder="Ej. Señor y Virgen de la Quebrada"
+                  placeholder="Ej.: Señor y Virgen del Milagro"
                 />
               </AdminField>
-              <AdminField label="Slug" required hint="Solo minúsculas, números y guiones.">
-                <AdminInput
-                  required
-                  value={form.slug}
-                  onChange={(e) => setField("slug", e.target.value)}
-                  pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$"
-                />
-              </AdminField>
-              {editingId ? (
-                <AdminField label="Orden" hint="Se cambia con Reordenar en el listado.">
-                  <p className="text-sm text-[var(--admin-text)]">
-                    {form.displayOrder !== "" ? form.displayOrder : "—"}
-                  </p>
-                </AdminField>
-              ) : null}
-              <AdminField label="Descripción corta" span={2}>
-                <AdminTextarea
-                  value={form.shortDescription}
-                  onChange={(e) => setField("shortDescription", e.target.value)}
-                  rows={2}
-                  placeholder="Resumen para fichas y previews."
-                />
-              </AdminField>
-              <AdminField label="Descripción" span={2} hint="Texto largo (translations.description).">
-                <AdminTextarea
-                  value={form.description}
-                  onChange={(e) => setField("description", e.target.value)}
-                  rows={4}
-                  placeholder="Descripción completa de la celebración."
-                />
-              </AdminField>
-            </AdminSection>
-
-            <AdminSection title="Ubicación" description="Datos para el mapa.">
-              <AdminField label="Provincia" span={2}>
-                <AdminSelect
-                  value={form.provinceId}
-                  onChange={(e) => setField("provinceId", e.target.value)}
-                >
-                  <option value="">Sin provincia</option>
+              <AdminSlugField
+                valor={form.slug}
+                onChange={(slug) => setField("slug", slug)}
+                fuente={form.name}
+                esNuevo={!editingId}
+                error={errores.slug}
+                conflicto={errores.slug === MSJ_SLUG_REPETIDO}
+              />
+              <AdminField label="Provincia" campo="provinceId" error={errores.provinceId}>
+                <AdminSelect value={form.provinceId} onChange={(e) => setField("provinceId", e.target.value)}>
+                  <option value="">Elegí la provincia…</option>
                   {provinces.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -921,98 +1024,84 @@ export function AdminCelebrationsPage() {
                   ))}
                 </AdminSelect>
               </AdminField>
-              <AdminField label="Localidad">
+              <AdminField label="Localidad" campo="locality" error={errores.locality}>
                 <AdminInput
                   value={form.locality}
                   onChange={(e) => setField("locality", e.target.value)}
+                  placeholder="Ej.: Salta"
                 />
-              </AdminField>
-              <AdminField label="Lugar / santuario">
-                <AdminInput
-                  value={form.placeName}
-                  onChange={(e) => setField("placeName", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Latitud">
-                <AdminInput
-                  type="number"
-                  step="any"
-                  value={form.latitude}
-                  onChange={(e) => setField("latitude", e.target.value)}
-                />
-              </AdminField>
-              <AdminField label="Longitud">
-                <AdminInput
-                  type="number"
-                  step="any"
-                  value={form.longitude}
-                  onChange={(e) => setField("longitude", e.target.value)}
-                />
-              </AdminField>
-            </AdminSection>
-
-            <AdminSection title="Fecha y calendario">
-              <AdminField label="Tipo de fecha" span={2}>
-                <AdminSelect
-                  value={form.scheduleType}
-                  onChange={(e) => setField("scheduleType", e.target.value)}
-                >
-                  <option value="FIXED_ANNUAL">Fija cada año (día y mes)</option>
-                  <option value="ANNUAL_RANGE">Rango anual</option>
-                  <option value="VARIABLE_ANNUAL">Variable / móvil</option>
-                  <option value="ONE_TIME">Única vez</option>
-                  <option value="YEAR_ROUND">Todo el año</option>
-                </AdminSelect>
               </AdminField>
               <AdminField
-                label="Fecha en texto"
-                required={form.scheduleType !== "YEAR_ROUND"}
+                label="Texto de la ficha"
                 span={2}
-                hint='Ej. "3 de mayo" o "Semana Santa".'
+                campo="shortDescription"
+                error={errores.shortDescription}
+                hint="Un párrafo corto que se ve en la ficha de la fiesta, en el mapa y en el calendario."
               >
-                <AdminInput
-                  required={form.scheduleType !== "YEAR_ROUND"}
-                  value={form.dateDescription}
-                  onChange={(e) => setField("dateDescription", e.target.value)}
+                <AdminTextarea
+                  value={form.shortDescription}
+                  onChange={(e) => setField("shortDescription", e.target.value)}
+                  rows={3}
                 />
+              </AdminField>
+              <AdminEstadoPublicacion
+                valor={form.status}
+                onChange={(v) => setField("status", v)}
+                textos={{
+                  PUBLISHED: "Se ve en el mapa y en el calendario. Necesita fecha y foto principal.",
+                }}
+              />
+            </AdminSection>
+
+            <AdminSection title="Fecha">
+              <AdminField label="¿Cuándo es?" span={2} campo="scheduleType">
+                <AdminSelect value={form.scheduleType} onChange={(e) => setField("scheduleType", e.target.value)}>
+                  {TIPOS_DE_FECHA.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </AdminSelect>
               </AdminField>
               {needsDayMonth ? (
                 <>
-                  <AdminField label="Mes" required>
-                    <AdminSelect
-                      required
-                      value={form.startMonth}
-                      onChange={(e) => setField("startMonth", e.target.value)}
-                    >
-                      <option value="">Elegir…</option>
+                  <AdminField label={needsRange ? "Empieza el día" : "Día"} campo="startDay" error={errores.startDay}>
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max={diasDelMes(form.startMonth)}
+                      value={form.startDay}
+                      onChange={(e) => setField("startDay", e.target.value)}
+                    />
+                  </AdminField>
+                  <AdminField label="de" campo="startMonth" error={errores.startMonth}>
+                    <AdminSelect value={form.startMonth} onChange={(e) => setField("startMonth", e.target.value)}>
+                      <option value="">Mes…</option>
                       {MESES.map((m) => (
                         <option key={m.value} value={m.value}>
                           {m.label}
                         </option>
                       ))}
                     </AdminSelect>
-                  </AdminField>
-                  <AdminField label="Día" required>
-                    <AdminInput
-                      required
-                      type="number"
-                      min="1"
-                      max="31"
-                      value={form.startDay}
-                      onChange={(e) => setField("startDay", e.target.value)}
-                    />
                   </AdminField>
                 </>
               ) : null}
               {needsRange ? (
                 <>
-                  <AdminField label="Mes fin" required>
-                    <AdminSelect
-                      required
-                      value={form.endMonth}
-                      onChange={(e) => setField("endMonth", e.target.value)}
-                    >
-                      <option value="">Elegir…</option>
+                  <AdminField label="Termina el día" campo="endDay" error={errores.endDay}>
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max={diasDelMes(form.endMonth)}
+                      value={form.endDay}
+                      onChange={(e) => setField("endDay", e.target.value)}
+                    />
+                  </AdminField>
+                  <AdminField label="de" campo="endMonth" error={errores.endMonth}>
+                    <AdminSelect value={form.endMonth} onChange={(e) => setField("endMonth", e.target.value)}>
+                      <option value="">Mes…</option>
                       {MESES.map((m) => (
                         <option key={m.value} value={m.value}>
                           {m.label}
@@ -1020,213 +1109,151 @@ export function AdminCelebrationsPage() {
                       ))}
                     </AdminSelect>
                   </AdminField>
-                  <AdminField label="Día fin" required>
-                    <AdminInput
-                      required
-                      type="number"
-                      min="1"
-                      max="31"
-                      value={form.endDay}
-                      onChange={(e) => setField("endDay", e.target.value)}
-                    />
-                  </AdminField>
                 </>
               ) : null}
               {needsExactDate ? (
                 <>
-                  <AdminField label="Fecha inicio" required>
-                    <AdminInput
-                      required
-                      type="date"
-                      value={form.startDate}
-                      onChange={(e) => setField("startDate", e.target.value)}
-                    />
+                  <AdminField
+                    label={form.scheduleType === "VARIABLE_ANNUAL" ? "Fecha de este año" : "Fecha"}
+                    campo="startDate"
+                    error={errores.startDate}
+                  >
+                    <AdminInput type="date" value={form.startDate} onChange={(e) => setField("startDate", e.target.value)} />
                   </AdminField>
-                  <AdminField label="Fecha fin">
+                  <AdminField
+                    label="Hasta"
+                    campo="endDate"
+                    error={errores.endDate}
+                    hint="Si dura un solo día, dejala igual."
+                  >
                     <AdminInput
                       type="date"
+                      min={form.startDate || undefined}
                       value={form.endDate}
                       onChange={(e) => setField("endDate", e.target.value)}
                     />
                   </AdminField>
                 </>
               ) : null}
-            </AdminSection>
-
-            <AdminSection title="Visibilidad y publicación">
-              <AdminField label="Estado" required>
-                <AdminSelect
-                  value={form.status}
-                  onChange={(e) => setField("status", e.target.value)}
+              {form.scheduleType !== "YEAR_ROUND" ? (
+                <AdminField
+                  label="Así se lee en el sitio"
+                  span={2}
+                  campo="dateDescription"
+                  error={errores.dateDescription}
+                  max={200}
+                  largo={form.dateDescription.length}
+                  hint={
+                    fechaManual
+                      ? "Lo escribiste a mano. Cambiá el día o el mes y no se toca."
+                      : "Se arma solo con la fecha. Podés cambiarlo, por ejemplo: «Primer domingo de octubre»."
+                  }
                 >
-                  <option value="DRAFT">Borrador</option>
-                  <option value="PUBLISHED">Publicado</option>
-                  <option value="ARCHIVED">Archivado</option>
-                </AdminSelect>
-              </AdminField>
-              {!editingId ? (
-                <AdminField label="Imagen primaria" hint="Desde la biblioteca de Imágenes.">
-                  <AdminSelect
-                    value={form.primaryMediaId}
-                    onChange={(e) => setField("primaryMediaId", e.target.value)}
-                  >
-                    <option value="">Sin imagen</option>
-                    {media.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.originalFilename || m.id}
-                      </option>
-                    ))}
-                  </AdminSelect>
+                  <AdminInput
+                    value={form.dateDescription}
+                    onChange={(e) => setField("dateDescription", e.target.value)}
+                  />
                 </AdminField>
-              ) : (
-                <AdminField label="Galería" hint="Gestioná las fotos más abajo.">
-                  <p className="text-sm text-[var(--admin-text-muted)]">
-                    {galleryImages.length} imagen(es) asociadas
-                  </p>
-                </AdminField>
-              )}
-              <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
-                <AdminCheckbox
-                  label="Mostrar en mapa"
-                  checked={form.showOnMap}
-                  onChange={(e) => setField("showOnMap", e.target.checked)}
-                />
-                <AdminCheckbox
-                  label="Mostrar en calendario"
-                  checked={form.showOnCalendar}
-                  onChange={(e) => setField("showOnCalendar", e.target.checked)}
-                />
-                <AdminCheckbox
-                  label="Destacada"
-                  checked={form.isFeatured}
-                  onChange={(e) => setField("isFeatured", e.target.checked)}
-                />
-              </div>
-            </AdminSection>
-
-            {!editingId && preview?.url ? (
-              <figure className="my-4 overflow-hidden border border-[var(--admin-border)]">
-                <img src={preview.url} alt="" className="aspect-[16/9] w-full object-cover" />
-                <figcaption className="bg-[var(--admin-surface)] px-3 py-2 text-xs">
-                  {preview.originalFilename}
-                </figcaption>
-              </figure>
-            ) : null}
-
-            <AdminSection
-              title="Libro asociado"
-              description={
-                editingId
-                  ? "POST/DELETE /admin/celebrations/{id}/books — no se envía en el PATCH."
-                  : "Opcional en el create (bookAssociations). Número de mapa, capítulo y páginas."
-              }
-            >
-              {editingId && bookAssociations.length > 0 ? (
-                <ul className="sm:col-span-2 space-y-2">
-                  {bookAssociations.map((assoc) => {
-                    const book =
-                      assoc.book || books.find((b) => b.id === assoc.bookId);
-                    return (
-                      <li
-                        key={assoc.id || assoc.bookId}
-                        className="flex flex-wrap items-center justify-between gap-2 border border-[var(--admin-border)] px-3 py-2"
-                      >
-                        <div className="min-w-0 text-sm">
-                          <p className="font-medium text-[var(--admin-text)]">
-                            {bookTitle(book)}
-                          </p>
-                          <p className="text-xs text-[var(--admin-text-muted)]">
-                            {assoc.mapNumber != null ? `Mapa nº ${assoc.mapNumber}` : "Sin nº mapa"}
-                            {assoc.chapterNumber != null
-                              ? ` · Cap. ${assoc.chapterNumber}`
-                              : ""}
-                            {assoc.pageReference ? ` · p. ${assoc.pageReference}` : ""}
-                          </p>
-                        </div>
-                        <AdminButton
-                          type="button"
-                          variante="danger"
-                          tamano="sm"
-                          disabled={booksBusy}
-                          onClick={() => onRemoveBookAssociation(assoc.bookId)}
-                        >
-                          Quitar
-                        </AdminButton>
-                      </li>
-                    );
-                  })}
-                </ul>
               ) : null}
-
-              <AdminField label="Libro" span={2}>
-                <AdminSelect
-                  value={form.bookId}
-                  onChange={(e) => setField("bookId", e.target.value)}
-                  disabled={booksBusy}
-                >
-                  <option value="">Sin libro</option>
-                  {(editingId ? bookOptions : books).map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {bookTitle(b)}
-                    </option>
-                  ))}
-                </AdminSelect>
-              </AdminField>
-              <AdminField label="Nº en el mapa" hint="mapNumber">
-                <AdminInput
-                  type="number"
-                  min={1}
-                  value={form.mapNumber}
-                  onChange={(e) => setField("mapNumber", e.target.value)}
-                  placeholder="ej. 12"
-                />
-              </AdminField>
-              <AdminField label="Capítulo" hint="chapterNumber">
-                <AdminInput
-                  type="number"
-                  min={1}
-                  value={form.chapterNumber}
-                  onChange={(e) => setField("chapterNumber", e.target.value)}
-                  placeholder="ej. 7"
-                />
-              </AdminField>
-              <AdminField label="Páginas" hint="pageReference" span={2}>
-                <AdminInput
-                  value={form.pageReference}
-                  onChange={(e) => setField("pageReference", e.target.value)}
-                  placeholder='ej. "274-279"'
-                />
-              </AdminField>
-              {editingId ? (
-                <div className="sm:col-span-2">
-                  <AdminButton
+              {fechaManual && form.scheduleType !== "YEAR_ROUND" && textoDeFecha(form) ? (
+                <div className="sm:col-span-2 -mt-2">
+                  <button
                     type="button"
-                    tamano="sm"
-                    disabled={booksBusy || !form.bookId}
-                    onClick={onAddBookAssociation}
+                    className="admin-btn admin-btn--ghost admin-btn--sm"
+                    onClick={() => {
+                      setFechaManual(false);
+                      setDirty(true);
+                      setForm((prev) => ({ ...prev, dateDescription: textoDeFecha(prev) }));
+                    }}
                   >
-                    Asociar libro
-                  </AdminButton>
+                    Volver al texto automático («{textoDeFecha(form)}»)
+                  </button>
                 </div>
               ) : null}
             </AdminSection>
 
-            {editingId ? (
-              <AdminSection
-                title="Galería"
-                description="Arrastrá para reordenar. Agregar, marcar primaria o quitar. No se envían images en el PATCH de la fiesta."
+            <AdminSection title="Lugar y mapa">
+              <AdminField label="Santuario, iglesia o lugar" span={2} campo="placeName" error={errores.placeName}>
+                <AdminInput
+                  value={form.placeName}
+                  onChange={(e) => setField("placeName", e.target.value)}
+                  placeholder="Ej.: Catedral Basílica de Salta"
+                />
+              </AdminField>
+              <AdminField
+                label="Ubicación en el mapa"
+                span={2}
+                campo="ubicacion"
+                error={errores.ubicacion}
+                hint="En Google Maps, hacé clic derecho sobre el lugar y tocá los números de arriba: se copian solos. Pegalos acá."
               >
-                <div className="sm:col-span-2 space-y-3">
+                <AdminInput
+                  value={form.ubicacion}
+                  onChange={(e) => setField("ubicacion", e.target.value)}
+                  placeholder="Ej.: -24.7883, -65.4106"
+                  inputMode="decimal"
+                />
+              </AdminField>
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                <a
+                  className="admin-btn admin-btn--ghost admin-btn--sm"
+                  href={`https://www.google.com/maps/search/${encodeURIComponent(
+                    [form.placeName, form.locality, provinces.find((p) => p.id === form.provinceId)?.name, "Argentina"]
+                      .filter(Boolean)
+                      .join(", "),
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Buscar el lugar en Google Maps ↗
+                </a>
+                {form.latitude && form.longitude ? (
+                  <span className="text-xs text-[var(--admin-text-muted)]">
+                    Latitud {form.latitude} · Longitud {form.longitude}
+                  </span>
+                ) : null}
+              </div>
+              <div className="sm:col-span-2">
+                <AdminCheckbox
+                  label="Mostrar en el mapa"
+                  hint="Necesita la ubicación."
+                  checked={form.showOnMap}
+                  onChange={(e) => setField("showOnMap", e.target.checked)}
+                />
+              </div>
+            </AdminSection>
+
+            <AdminSection
+              title="Fotos"
+              description={
+                editingId
+                  ? "La principal es la que se ve en el mapa y en las fichas. Arrastrá para cambiar el orden."
+                  : "Elegí la foto principal. Después de crear la fiesta podés agregar más."
+              }
+            >
+              {!editingId ? (
+                <AdminSelectorMedia
+                  campo="foto"
+                  label="Foto principal"
+                  media={media}
+                  valor={form.primaryMediaId}
+                  onChange={(id) => setField("primaryMediaId", id)}
+                  altSugerido={form.name.trim() ? `Foto de ${form.name.trim()}` : undefined}
+                  error={errores.foto}
+                />
+              ) : (
+                <div className="sm:col-span-2 space-y-3" data-campo="foto">
+                  {errores.foto ? (
+                    <p className="text-[11px] font-medium text-[var(--admin-danger)]">{errores.foto}</p>
+                  ) : null}
                   {galleryImages.length === 0 ? (
-                    <p className="text-sm text-[var(--admin-text-muted)]">
-                      Todavía no hay imágenes en esta fiesta.
-                    </p>
+                    <p className="text-sm text-[var(--admin-text-muted)]">Todavía no hay fotos en esta fiesta.</p>
                   ) : (
                     <AdminSortableList
                       items={galleryImages}
                       getId={(img) => img.id}
                       busy={galleryBusy}
-                      empty="Todavía no hay imágenes en esta fiesta."
+                      empty="Todavía no hay fotos en esta fiesta."
                       onReorder={onReorderGallery}
                       renderItem={(img) => {
                         const src = mediaUrl(img) || thumbUrl(img);
@@ -1249,9 +1276,7 @@ export function AdminCelebrationsPage() {
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 {img.isPrimary ? (
-                                  <span className="border border-[var(--admin-border)] px-1.5 py-0.5 text-[10px] uppercase tracking-wide">
-                                    Primaria
-                                  </span>
+                                  <span className="admin-badge admin-badge--published">Principal</span>
                                 ) : null}
                                 {imageCaption(img) ? (
                                   <span className="truncate text-xs text-[var(--admin-text-muted)]">
@@ -1268,14 +1293,19 @@ export function AdminCelebrationsPage() {
                                     disabled={galleryBusy}
                                     onClick={() => onSetPrimary(img.id)}
                                   >
-                                    Primaria
+                                    Hacer principal
                                   </AdminButton>
                                 ) : null}
                                 <AdminButton
                                   variante="danger"
                                   tamano="sm"
                                   type="button"
-                                  disabled={galleryBusy}
+                                  disabled={galleryBusy || (img.isPrimary && form.status === "PUBLISHED" && items.find((i) => i.id === editingId)?.status === "PUBLISHED")}
+                                  title={
+                                    img.isPrimary && items.find((i) => i.id === editingId)?.status === "PUBLISHED"
+                                      ? "Una fiesta publicada necesita foto principal: primero elegí otra como principal."
+                                      : undefined
+                                  }
                                   onClick={() => onRemoveGalleryImage(img.id)}
                                 >
                                   Quitar
@@ -1287,34 +1317,123 @@ export function AdminCelebrationsPage() {
                       }}
                     />
                   )}
-
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                    <AdminField label="Media de la biblioteca" className="min-w-0 flex-1">
-                      <AdminSelect
-                        value={galleryMediaId}
-                        onChange={(e) => setGalleryMediaId(e.target.value)}
-                        disabled={galleryBusy}
-                      >
-                        <option value="">Elegir imagen…</option>
-                        {galleryMediaOptions.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.originalFilename || m.id}
-                          </option>
-                        ))}
-                      </AdminSelect>
-                    </AdminField>
-                    <AdminButton
-                      type="button"
-                      tamano="sm"
-                      disabled={galleryBusy || !galleryMediaId}
-                      onClick={onAddGalleryImage}
-                    >
-                      Agregar a galería
-                    </AdminButton>
-                  </div>
+                  <AdminSelectorMedia
+                    boton="+ Agregar foto"
+                    media={media}
+                    excluir={galleryImages.map((img) => img.mediaId)}
+                    onChange={(id) => onAddGalleryImage(id)}
+                    altSugerido={form.name.trim() ? `Foto de ${form.name.trim()}` : undefined}
+                    disabled={galleryBusy}
+                  />
                 </div>
-              </AdminSection>
-            ) : null}
+              )}
+            </AdminSection>
+
+            <AdminSection
+              title="En el libro"
+              description="Si la fiesta está en el libro, en qué mapa, capítulo y páginas aparece."
+            >
+              {editingId && bookAssociations.length > 0 ? (
+                <ul className="sm:col-span-2 space-y-2">
+                  {bookAssociations.map((assoc) => {
+                    const book = assoc.book || books.find((b) => b.id === assoc.bookId);
+                    return (
+                      <li
+                        key={assoc.id || assoc.bookId}
+                        className="flex flex-wrap items-center justify-between gap-2 border border-[var(--admin-border)] px-3 py-2"
+                      >
+                        <div className="min-w-0 text-sm">
+                          <p className="font-medium text-[var(--admin-text)]">{bookTitle(book)}</p>
+                          <p className="text-xs text-[var(--admin-text-muted)]">
+                            {assoc.mapNumber != null ? `Mapa nº ${assoc.mapNumber}` : "Sin número de mapa"}
+                            {assoc.chapterNumber != null ? ` · Capítulo ${assoc.chapterNumber}` : ""}
+                            {assoc.pageReference ? ` · Páginas ${assoc.pageReference}` : ""}
+                          </p>
+                        </div>
+                        <AdminButton
+                          type="button"
+                          variante="danger"
+                          tamano="sm"
+                          disabled={booksBusy}
+                          onClick={() => onRemoveBookAssociation(assoc.bookId)}
+                        >
+                          Quitar
+                        </AdminButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+
+              <AdminField label="Libro" span={2} campo="bookId" error={errores.bookId}>
+                <AdminSelect value={form.bookId} onChange={(e) => setField("bookId", e.target.value)} disabled={booksBusy}>
+                  <option value="">{editingId && bookAssociations.length ? "Vincular otro libro…" : "No está en ningún libro"}</option>
+                  {(editingId ? bookOptions : books).map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {bookTitle(b)}
+                    </option>
+                  ))}
+                </AdminSelect>
+              </AdminField>
+              {form.bookId ? (
+                <>
+                  <AdminField label="Número en el mapa del libro" campo="mapNumber" error={errores.mapNumber}>
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={form.mapNumber}
+                      onChange={(e) => setField("mapNumber", e.target.value)}
+                      placeholder="Ej.: 12"
+                    />
+                  </AdminField>
+                  <AdminField label="Capítulo" campo="chapterNumber" error={errores.chapterNumber}>
+                    <AdminInput
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      value={form.chapterNumber}
+                      onChange={(e) => setField("chapterNumber", e.target.value)}
+                      placeholder="Ej.: 7"
+                    />
+                  </AdminField>
+                  <AdminField label="Páginas" span={2} campo="pageReference" error={errores.pageReference}>
+                    <AdminInput
+                      value={form.pageReference}
+                      onChange={(e) => setField("pageReference", e.target.value)}
+                      placeholder="Ej.: 274-279"
+                    />
+                  </AdminField>
+                  {editingId ? (
+                    <div className="sm:col-span-2">
+                      <AdminButton type="button" tamano="sm" disabled={booksBusy} onClick={onAddBookAssociation}>
+                        Vincular libro
+                      </AdminButton>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </AdminSection>
+
+            <AdminOpcionesAvanzadas descripcion="Destacada y calendario.">
+              <AdminCheckbox
+                label="Destacada"
+                hint="Aparece primero en las listas del sitio."
+                checked={form.isFeatured}
+                onChange={(e) => setField("isFeatured", e.target.checked)}
+              />
+              <AdminCheckbox
+                label="Mostrar en el calendario"
+                checked={form.showOnCalendar}
+                onChange={(e) => setField("showOnCalendar", e.target.checked)}
+              />
+              {editingId ? (
+                <p className="text-xs text-[var(--admin-text-muted)] sm:col-span-2">
+                  Posición en el listado: {form.displayOrder !== "" ? Number(form.displayOrder) + 1 : "—"}. Se cambia
+                  con «Reordenar».
+                </p>
+              ) : null}
+            </AdminOpcionesAvanzadas>
 
             <div className="space-y-2 py-3">
               {error ? <AdminAlert type="error">{error}</AdminAlert> : null}
