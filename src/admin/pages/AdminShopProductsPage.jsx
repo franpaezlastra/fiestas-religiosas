@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   adjustVariantStock,
@@ -16,6 +16,7 @@ import { AdminButton } from "../components/AdminButton";
 import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
 import {
   AdminBadge,
   AdminField,
@@ -23,6 +24,7 @@ import {
   AdminInput,
   AdminPageHeader,
   AdminPagination,
+  AdminResumenErrores,
   AdminSearch,
   AdminStatCard,
   AdminTable,
@@ -31,6 +33,7 @@ import {
 import { ProductoForm, emptyForm, toBody, toForm } from "../components/shop/ProductoForm";
 import { ConfiguracionTienda } from "../components/shop/ConfiguracionTienda";
 import {
+  ETIQUETAS_PRODUCTO,
   ProductoLibroForm,
   aBodyLibro,
   aFormularioLibro,
@@ -269,6 +272,7 @@ export function AdminShopProductsPage() {
   const [nuevaCategoria, setNuevaCategoria] = useState("");
   const [configAbierta, setConfigAbierta] = useState(false);
   const [erroresCampos, setErroresCampos] = useState({});
+  const formRef = useRef(null);
   const libros = useSelector((s) => s.books.adminItems);
 
   useEffect(() => {
@@ -299,8 +303,24 @@ export function AdminShopProductsPage() {
 
   /** Recibe una función (form) => form nuevo. */
   function update(updater) {
-    setForm(updater);
+    /* Cambios de a uno (lo que escribe la persona): alcanza con el form actual */
+    const next = updater(form);
+    setForm(next);
     setDirty(true);
+    /* Al corregir un campo, su error se va */
+    const tocados = Object.keys(erroresCampos).filter((k) => erroresCampos[k] && next[k] !== form[k]);
+    if (tocados.length) {
+      setErroresCampos((errs) => {
+        const copia = { ...errs };
+        for (const k of tocados) copia[k] = null;
+        return copia;
+      });
+    }
+  }
+
+  function mostrarErrores(errs) {
+    setErroresCampos(errs);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, errs), 0);
   }
 
   const set = (key, value) => update((f) => ({ ...f, [key]: value }));
@@ -310,21 +330,40 @@ export function AdminShopProductsPage() {
     setFormError(null);
     if (DE_LIBRO) {
       const errs = validarLibro(form, isNew);
-      setErroresCampos(errs);
       if (Object.keys(errs).length) {
-        setFormError("Revisá los campos marcados.");
+        mostrarErrores(errs);
         return;
       }
+      setErroresCampos({});
     }
     setSaving(true);
     try {
       const body = DE_LIBRO ? aBodyLibro(form, isNew) : toBody(form, isNew ? null : editing);
       if (isNew) await dispatch(createShopProduct(body)).unwrap();
       else await dispatch(updateShopProduct({ id: editing.id, body })).unwrap();
-      toast.push({ type: "success", message: isNew ? "Producto creado." : "Producto guardado." });
+      const aLaVenta = DE_LIBRO ? form.isActive : form.status === "PUBLISHED";
+      toast.push({
+        type: "success",
+        message: isNew ? "Producto creado." : "Producto guardado.",
+        link: aLaVenta ? { href: "/tienda", label: "Ver en el sitio" } : null,
+      });
       setEditing(null);
     } catch (err) {
-      setFormError(err.message);
+      if (DE_LIBRO) {
+        if (err?.code === "UNIQUE_CONSTRAINT") {
+          mostrarErrores({ sku: "Ya hay otro producto con ese código." });
+          return;
+        }
+        const { errores: delServidor, general } = erroresDeApi(
+          err,
+          (path) => (ETIQUETAS_PRODUCTO[path[0]] ? path[0] : null),
+          { campoSlug: null },
+        );
+        if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+        setFormError(general);
+      } else {
+        setFormError(err.message);
+      }
     } finally {
       setSaving(false);
     }
@@ -486,7 +525,8 @@ export function AdminShopProductsPage() {
           />
         }
       >
-        <form id={FORM_ID} onSubmit={guardar} noValidate>
+        <form id={FORM_ID} ref={formRef} onSubmit={guardar} noValidate>
+          {DE_LIBRO ? <AdminResumenErrores errores={erroresCampos} etiquetas={ETIQUETAS_PRODUCTO} /> : null}
           {DE_LIBRO ? (
             <ProductoLibroForm
               form={form}
