@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   archiveVideo,
@@ -13,13 +13,18 @@ import { useAdminConfirm } from "../components/AdminConfirm";
 import { useAdminToast } from "../components/AdminToast";
 import { AdminModal, AdminModalActions } from "../components/AdminModal";
 import { AdminSortableList, nextDisplayOrder } from "../components/AdminSortableList";
+import { AdminEstadoPublicacion } from "../components/AdminEstadoPublicacion";
+import { enfocarPrimerError, erroresDeApi } from "../hooks/useAdminFormulario";
+import { conOtrosIdiomas } from "../utils/traducciones";
 import {
   AdminAlert,
   AdminBadge,
   AdminField,
   AdminIconButton,
   AdminInput,
+  AdminOpcionesAvanzadas,
   AdminPageHeader,
+  AdminResumenErrores,
   AdminPagination,
   AdminSearch,
   AdminSection,
@@ -28,14 +33,50 @@ import {
   AdminTable,
   AdminTextarea,
   AdminToolbar,
+  MSJ_FALTA,
 } from "../components/AdminForm";
+
+const ETIQUETAS = { externalId: "Link de YouTube", title: "Título", duracion: "Duración" };
+
+/** "4:05" o "1:02:30" → segundos. Vacío → null. Inválido → NaN. */
+function segundosDeDuracion(texto) {
+  const t = String(texto || "").trim();
+  if (!t) return null;
+  if (/^\d+$/.test(t)) return Number(t) * 60;
+  const partes = t.split(":").map((p) => p.trim());
+  if (partes.some((p) => !/^\d+$/.test(p)) || partes.length > 3) return NaN;
+  return partes.reduce((acc, p) => acc * 60 + Number(p), 0);
+}
+
+function duracionDeSegundos(seg) {
+  if (seg == null || seg === "") return "";
+  const n = Number(seg);
+  const h = Math.floor(n / 3600);
+  const m = Math.floor((n % 3600) / 60);
+  const s2 = String(n % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
+}
+
+/** Título del video desde YouTube (oEmbed, público). Si falla, null y se escribe a mano. */
+async function tituloDeYoutube(id, signal) {
+  try {
+    const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
+    const res = await fetch(url, { signal });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data?.title === "string" ? data.title.slice(0, 250) : null;
+  } catch {
+    return null;
+  }
+}
 
 const empty = {
   externalId: "",
   title: "",
   description: "",
   status: "DRAFT",
-  durationSeconds: "",
+  /* Duración como se lee ("4:05"); se manda en segundos */
+  duracion: "",
   sourcePublishedAt: "",
 };
 
@@ -86,6 +127,28 @@ export function AdminVideosPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [modoOrdenar, setModoOrdenar] = useState(false);
   const [reorderBusy, setReorderBusy] = useState(false);
+  const [errores, setErrores] = useState({});
+  /* El título se trae de YouTube mientras nadie lo escriba a mano */
+  const [tituloManual, setTituloManual] = useState(false);
+  const [buscandoTitulo, setBuscandoTitulo] = useState(false);
+  const formRef = useRef(null);
+  const videoId = parseYoutubeId(form.externalId);
+  const idValido = /^[\w-]{11}$/.test(videoId);
+
+  useEffect(() => {
+    if (!modalOpen || !idValido || tituloManual) return undefined;
+    const ctrl = new AbortController();
+    setBuscandoTitulo(true);
+    tituloDeYoutube(videoId, ctrl.signal).then((titulo) => {
+      if (ctrl.signal.aborted) return;
+      setBuscandoTitulo(false);
+      if (titulo) setForm((f) => ({ ...f, title: titulo }));
+    });
+    return () => {
+      ctrl.abort();
+      setBuscandoTitulo(false);
+    };
+  }, [modalOpen, videoId, idValido, tituloManual]);
 
   useEffect(() => {
     dispatch(fetchAdminVideos());
@@ -115,11 +178,15 @@ export function AdminVideosPage() {
 
   function setField(key, value) {
     setDirty(true);
+    if (key === "title") setTituloManual(true);
+    setErrores((prev) => (prev[key] ? { ...prev, [key]: null } : prev));
     setForm((f) => ({ ...f, [key]: value }));
   }
 
   function openCreate() {
     setEditingId(null);
+    setErrores({});
+    setTituloManual(false);
     setForm(empty);
     setDirty(false);
     setError("");
@@ -134,14 +201,16 @@ export function AdminVideosPage() {
       title: tr?.title || "",
       description: tr?.description || "",
       status: item.status || "DRAFT",
-      durationSeconds:
-        item.durationSeconds != null ? String(item.durationSeconds) : "",
+      duracion: duracionDeSegundos(item.durationSeconds),
       sourcePublishedAt: item.sourcePublishedAt
         ? String(item.sourcePublishedAt).slice(0, 10)
         : "",
     });
     setDirty(false);
     setError("");
+    setErrores({});
+    /* Al editar, el título ya está: no se reemplaza con el de YouTube */
+    setTituloManual(true);
     setModalOpen(true);
   }
 
@@ -168,24 +237,42 @@ export function AdminVideosPage() {
     }
   }
 
+  function validar() {
+    const e = {};
+    if (!form.externalId.trim()) e.externalId = MSJ_FALTA;
+    else if (!idValido) e.externalId = "No parece un link de YouTube. Copiá el link del video desde el navegador o desde «Compartir».";
+    if (!form.title.trim()) e.title = MSJ_FALTA;
+    else if (form.title.trim().length > 250) e.title = "Puede tener hasta 250 caracteres.";
+    const seg = segundosDeDuracion(form.duracion);
+    if (Number.isNaN(seg) || seg === 0) e.duracion = "Escribila como minutos:segundos, por ejemplo 4:05.";
+    return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
+  }
+
+  function mostrarErrores(nuevos) {
+    setErrores(nuevos);
+    window.setTimeout(() => enfocarPrimerError(formRef.current, nuevos), 0);
+  }
+
   async function onSubmit(e) {
     e.preventDefault();
     setError("");
-    setSaving(true);
-    const externalId = parseYoutubeId(form.externalId);
-    if (!externalId) {
-      setError("Poné el ID del video de YouTube o pegá la URL completa.");
-      setSaving(false);
+    const encontrados = validar();
+    if (Object.keys(encontrados).length) {
+      mostrarErrores(encontrados);
       return;
     }
+    setErrores({});
+    setSaving(true);
 
     const body = {
       provider: "YOUTUBE",
-      externalId,
+      externalId: videoId,
       status: form.status,
-      translations: [
-        { locale: "es", title: form.title, description: form.description || null },
-      ],
+      translations: conOtrosIdiomas(
+        [{ locale: "es", title: form.title.trim(), description: form.description.trim() || null }],
+        items.find((v) => v.id === editingId)?.translations,
+        ["title", "description"],
+      ),
     };
     if (!editingId) {
       body.displayOrder = nextDisplayOrder(sortableItems);
@@ -193,12 +280,14 @@ export function AdminVideosPage() {
       const current = items.find((v) => v.id === editingId);
       body.displayOrder = current?.displayOrder ?? 0;
     }
-    if (form.durationSeconds.trim()) {
-      body.durationSeconds = Number(form.durationSeconds) || null;
-    } else if (editingId) {
-      body.durationSeconds = null;
-    }
-    if (form.sourcePublishedAt.trim()) {
+    const seg = segundosDeDuracion(form.duracion);
+    if (seg) body.durationSeconds = seg;
+    else if (editingId) body.durationSeconds = null;
+    const original = items.find((v) => v.id === editingId)?.sourcePublishedAt;
+    if (original && String(original).slice(0, 10) === form.sourcePublishedAt) {
+      /* Misma fecha: se manda la original para no perder la hora */
+      body.sourcePublishedAt = new Date(original).toISOString();
+    } else if (form.sourcePublishedAt.trim()) {
       body.sourcePublishedAt = toIsoDateTime(form.sourcePublishedAt);
     } else if (editingId) {
       body.sourcePublishedAt = null;
@@ -209,12 +298,19 @@ export function AdminVideosPage() {
       : await dispatch(createVideo(body));
     setSaving(false);
     if (action.meta.requestStatus === "rejected") {
-      setError(action.payload?.message || "Error");
+      const { errores: delServidor, general } = erroresDeApi(
+        action.payload,
+        (path) => ({ externalId: "externalId", durationSeconds: "duracion", translations: "title" })[path[0]] || null,
+        { campoSlug: null },
+      );
+      if (Object.keys(delServidor).length) mostrarErrores(delServidor);
+      if (general) setError(general);
       return;
     }
     toast.push({
       type: "success",
-      message: editingId ? "Video actualizado." : "Video creado.",
+      message: editingId ? "Video guardado." : "Video creado.",
+      link: form.status === "PUBLISHED" ? { href: "/video", label: "Ver en el sitio" } : null,
     });
     dispatch(fetchAdminVideos());
     closeModal();
@@ -223,7 +319,7 @@ export function AdminVideosPage() {
   async function onArchive(row) {
     const ok = await confirm.ask({
       title: "Archivar video",
-      message: `¿Archivar «${titleOf(row)}»?`,
+      message: `¿Archivar «${titleOf(row)}»? Deja de verse en el sitio. No se borra: lo encontrás eligiendo «Archivados» en el filtro y lo recuperás cambiando su estado.`,
       confirmLabel: "Archivar",
     });
     if (!ok) return;
@@ -294,7 +390,7 @@ export function AdminVideosPage() {
       {confirm.dialog}
       <AdminPageHeader
         title="Videos"
-        subtitle="YouTube publicados en el sitio. El orden se define arrastrando."
+        subtitle="Los videos de YouTube que se ven en el sitio. El orden se cambia con «Reordenar»."
         actions={
           <div className="flex flex-wrap gap-2">
             <AdminButton
@@ -355,9 +451,9 @@ export function AdminVideosPage() {
               aria-label="Filtrar por estado"
             >
               <option value="">Todos</option>
-              <option value="PUBLISHED">Publicado</option>
-              <option value="DRAFT">Borrador</option>
-              <option value="ARCHIVED">Archivado</option>
+              <option value="PUBLISHED">Publicados</option>
+              <option value="DRAFT">Borradores</option>
+              <option value="ARCHIVED">Archivados</option>
             </AdminSelect>
           </AdminToolbar>
 
@@ -392,75 +488,73 @@ export function AdminVideosPage() {
             formId="video-form"
             onCancel={closeModal}
             saving={saving}
-            submitLabel="Guardar"
+            submitLabel={editingId ? "Guardar cambios" : "Crear video"}
             dirty={dirty}
           />
         }
       >
-        <form id="video-form" onSubmit={onSubmit}>
-          <AdminSection title="YouTube">
+        <form id="video-form" ref={formRef} onSubmit={onSubmit} noValidate>
+          <AdminResumenErrores errores={errores} etiquetas={ETIQUETAS} />
+          <AdminSection title="Lo básico">
             <AdminField
-              label="ID o URL de YouTube"
+              label="Link de YouTube"
               required
               span={2}
-              hint="Pegá la URL completa o solo el ID (lo que va después de v=)."
+              campo="externalId"
+              error={errores.externalId}
+              hint="Pegá el link del video. El título se completa solo."
             >
               <AdminInput
-                required
                 value={form.externalId}
                 onChange={(e) => setField("externalId", e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=… o IhXSpDtWFoM"
+                placeholder="https://www.youtube.com/watch?v=…"
+                inputMode="url"
               />
             </AdminField>
-            <AdminField label="Título" required span={2}>
-              <AdminInput
-                required
-                value={form.title}
-                onChange={(e) => setField("title", e.target.value)}
-              />
-            </AdminField>
-            <AdminField label="Descripción" span={2}>
-              <AdminTextarea
-                rows={4}
-                value={form.description}
-                onChange={(e) => setField("description", e.target.value)}
-              />
-            </AdminField>
-            <AdminField label="Duración (segundos)">
-              <AdminInput
-                type="number"
-                min={1}
-                value={form.durationSeconds}
-                onChange={(e) => setField("durationSeconds", e.target.value)}
-                placeholder="opcional"
-              />
-            </AdminField>
-            <AdminField label="Publicado en origen">
-              <AdminInput
-                type="date"
-                value={form.sourcePublishedAt}
-                onChange={(e) => setField("sourcePublishedAt", e.target.value)}
-              />
-            </AdminField>
+            {idValido ? (
+              <div className="sm:col-span-2">
+                <div className="aspect-video w-full overflow-hidden bg-black" style={{ borderRadius: "var(--radius-sm)" }}>
+                  <iframe
+                    title="Vista previa del video"
+                    src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                    className="h-full w-full"
+                    allow="encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            ) : null}
             <AdminField
-              label="Orden"
-              hint="Se asigna solo al crear. Cambialo con Reordenar en el listado."
+              label="Título"
+              required
+              span={2}
+              campo="title"
+              error={errores.title}
+              max={250}
+              largo={form.title.length}
+              hint={buscandoTitulo ? "Buscando el título en YouTube…" : !tituloManual && form.title ? "Traído de YouTube. Podés cambiarlo." : undefined}
             >
-              <p className="py-2 text-sm text-[var(--admin-text)]">
-                {editingOrder ?? "—"}
-              </p>
+              <AdminInput value={form.title} onChange={(e) => setField("title", e.target.value)} />
             </AdminField>
-            <AdminField label="Estado">
-              <AdminSelect
-                value={form.status}
-                onChange={(e) => setField("status", e.target.value)}
-              >
-                <option value="DRAFT">Borrador</option>
-                <option value="PUBLISHED">Publicado</option>
-                <option value="ARCHIVED">Archivado</option>
-              </AdminSelect>
+            <AdminField label="Descripción" span={2} hint="Opcional. Se ve debajo del video.">
+              <AdminTextarea rows={3} value={form.description} onChange={(e) => setField("description", e.target.value)} />
             </AdminField>
+            <AdminEstadoPublicacion valor={form.status} onChange={(v) => setField("status", v)} />
           </AdminSection>
+          <AdminOpcionesAvanzadas descripcion="Duración y fecha de publicación en YouTube." hayErrores={Boolean(errores.duracion)}>
+            <AdminField label="Duración" campo="duracion" error={errores.duracion} hint="Minutos:segundos. Ej.: 4:05">
+              <AdminInput value={form.duracion} onChange={(e) => setField("duracion", e.target.value)} placeholder="4:05" />
+            </AdminField>
+            <AdminField label="Publicado en YouTube el">
+              <AdminInput type="date" value={form.sourcePublishedAt} onChange={(e) => setField("sourcePublishedAt", e.target.value)} />
+            </AdminField>
+            {editingId ? (
+              <p className="text-xs text-[var(--admin-text-muted)] sm:col-span-2">
+                Posición en la lista: {(editingOrder ?? 0) + 1}. Se cambia con «Reordenar».
+              </p>
+            ) : null}
+          </AdminOpcionesAvanzadas>
           {error ? (
             <div className="py-3">
               <AdminAlert type="error">{error}</AdminAlert>

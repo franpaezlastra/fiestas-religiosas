@@ -18,9 +18,11 @@ export function AdminToastProvider({ children }) {
         type: toast.type || "info",
         message: toast.message,
         undo: toast.undo || null,
+        /* { href, label }: por ejemplo "Ver en el sitio" (se abre en otra pestaña) */
+        link: toast.link || null,
       };
       setToasts((list) => [...list, item]);
-      window.setTimeout(() => dismiss(id), toast.undo ? 8000 : 4000);
+      window.setTimeout(() => dismiss(id), toast.undo || toast.link ? 8000 : 4000);
       return id;
     },
     [dismiss],
@@ -31,7 +33,11 @@ export function AdminToastProvider({ children }) {
   return (
     <ToastCtx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-[100] flex w-[min(100%-2rem,22rem)] flex-col gap-2">
+      <div
+        className="pointer-events-none fixed right-4 bottom-4 z-[100] flex w-[min(100%-2rem,22rem)] flex-col gap-2"
+        role="status"
+        aria-live="polite"
+      >
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -44,7 +50,22 @@ export function AdminToastProvider({ children }) {
             }`}
             style={{ borderRadius: "var(--radius-md)" }}
           >
-            <p className="min-w-0 flex-1">{t.message}</p>
+            <p className="min-w-0 flex-1">
+              {t.message}
+              {t.link ? (
+                <>
+                  {" "}
+                  <a
+                    href={t.link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-[var(--admin-accent)] underline"
+                  >
+                    {t.link.label || "Ver en el sitio"} ↗
+                  </a>
+                </>
+              ) : null}
+            </p>
             {t.undo ? (
               <AdminButton
                 variante="secondary"
