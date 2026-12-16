@@ -69,3 +69,9 @@ o el sitio funcionan, pero con un rodeo caro o una función menos; **baja** = co
 |---|---|---|---|
 | Tope en Zod para los números que van a columnas `SmallInt` (`displayNumber`, `mapNumber`, páginas, capítulo; máximo 32767, `prisma/schema.prisma`) | Hoy Zod no limita y la base rechaza con un 400 `DATABASE_ERROR` genérico, a veces después de haber hecho otros cambios en el mismo guardado. El front ya limita a 32767 (fase 5, `13b4063`). | Panel › Libros, Personas | media |
 | Handler JSON para el limitador de `POST /auth/login` (`{ error: { code: "RATE_LIMIT_EXCEEDED" } }`) | Hoy responde 429 en texto plano. El front ya lo trata (fase 4), pero conviene el mismo formato que el resto. | `/ingresar` | baja |
+
+## Datos de preview (prueba de punta a punta, etapa 1, 15/12/2026)
+
+| Qué | Evidencia | Efecto | Prioridad |
+|---|---|---|---|
+| Los archivos de las fotos de preview no están en Cloudinary | `GET /admin/media` devuelve 424 registros (`storageProvider: CLOUDINARY`); para 423, `GET https://res.cloudinary.com/{duuwqmpmn\|m6cqtqba}/image/upload/<storageKey>` da **404 en las dos cuentas** (también con la transformación que usa el sitio, `c_limit,w_640,q_auto,f_auto/`). Ej.: `fiestas-marianas/nqfhmaixsut55ewweno1` (portada de Nuestra Señora de Belén), `fiestas-marianas/yv3tdfilfcvqbvhivdog` (vitral de Maradona). La cuenta responde bien (`/demo/image/upload/sample.jpg` → 200). Es el handoff #8 (se borraron de Cloudinary), o quedaron como privadas. | Preview casi sin fotos: Panel › Imágenes con miniaturas rotas, `/galeria` sin portadas, 16 fotos rotas en `/francisco` y 3 en `/tres-argentinos`. El front ya no se cuelga con esto (`5265b35`, `64fc174`), pero no se puede probar nada visual de fotos hasta volver a subirlas o restaurarlas. | alta (para probar en preview) |
