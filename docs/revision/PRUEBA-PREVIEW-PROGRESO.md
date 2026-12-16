@@ -53,7 +53,7 @@ Si la sesión se corta: leer este archivo y seguir desde el primer casillero sin
 - [x] Etapa 2: B + C contenido: Fiestas, Personas, Cronologías, Videos, Libros, Imágenes, Redes (+ G reordenar con filtro, adelantado)
 - [x] Etapa 3: Novedades, Tienda, Pedidos (+ Mercado Pago según seguridad), Comunidad (D), otros bugs viejos
 - [x] Limpieza de todo lo `[PRUEBA]` y listado de lo que quedó (etapa 3)
-- [ ] `INFORME-PRUEBA-PREVIEW.md` + commit "Informe de la prueba en preview"
+- [x] `INFORME-PRUEBA-PREVIEW.md` + commit "Informe de la prueba en preview"
 
 ## Registro de lo creado en preview
 (cada etapa agrega: tipo, id, nombre, estado final)
