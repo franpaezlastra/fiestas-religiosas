@@ -41,6 +41,10 @@ jobs:
           VITE_API_URL_PREVIEW: ${{ secrets.VITE_API_URL_PREVIEW || 'https://api-preview.fiestasreligiosas.com/api/v1' }}
           VITE_CLOUDINARY_CLOUD_NAME: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
           VITE_CLOUDINARY_CLOUD_NAME_PREVIEW: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME_PREVIEW }}
+          # Clave PÚBLICA del captcha (Cloudflare Turnstile, "Site Key", empieza con 0x4AAAA).
+          # Se carga en GitHub → Settings → Secrets and variables → Actions → Variables.
+          # Sin ella, el registro y la recuperación de contraseña de Comunidad no funcionan.
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY_PREVIEW }}
         run: |
           export VITE_CLOUDINARY_CLOUD_NAME="${VITE_CLOUDINARY_CLOUD_NAME:-m6cqtqba}"
           export VITE_CLOUDINARY_CLOUD_NAME_PREVIEW="${VITE_CLOUDINARY_CLOUD_NAME_PREVIEW:-duuwqmpmn}"
@@ -48,6 +52,7 @@ jobs:
           echo "Building with VITE_API_URL_PREVIEW=$VITE_API_URL_PREVIEW"
           echo "Building with VITE_CLOUDINARY_CLOUD_NAME=$VITE_CLOUDINARY_CLOUD_NAME"
           echo "Building with VITE_CLOUDINARY_CLOUD_NAME_PREVIEW=$VITE_CLOUDINARY_CLOUD_NAME_PREVIEW"
+          if [ -n "$VITE_TURNSTILE_SITE_KEY" ]; then echo "Turnstile: clave cargada"; else echo "::warning::Falta la variable VITE_TURNSTILE_SITE_KEY_PREVIEW: el registro de Comunidad no va a funcionar"; fi
           npm run build
 
       - name: Ensure .htaccess in dist
