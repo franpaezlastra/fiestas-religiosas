@@ -108,6 +108,8 @@ export function AdminNovedadesPage() {
     [items, filtroEstado],
   );
   const pagination = useAdminPagination(filtradas, { filterFn: filtrar });
+  /* Con el backend real el listado no trae fotos (solo el detalle): no se cuentan para no mostrar un 0 falso. */
+  const fotosConocidas = items.every((n) => !n.resumenSinDetalle);
   const fotos = useMemo(() => items.reduce((acc, n) => acc + n.images.length, 0), [items]);
   const esNueva = editando === "nueva";
 
@@ -267,7 +269,8 @@ export function AdminNovedadesPage() {
             <span className="block font-medium text-[var(--admin-accent)] hover:underline">{n.title}</span>
             <span className="text-xs text-[var(--admin-text-muted)]">
               {TIPOS_NOVEDAD[n.type]}
-              {n.city ? ` · ${n.city}` : ""} · {plural(n.images.length, "foto", "fotos")}
+              {n.city ? ` · ${n.city}` : ""}
+              {n.resumenSinDetalle ? "" : ` · ${plural(n.images.length, "foto", "fotos")}`}
             </span>
           </span>
         </button>
@@ -333,7 +336,11 @@ export function AdminNovedadesPage() {
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <AdminStatCard label="Publicadas" value={items.filter((n) => n.status === "PUBLISHED").length} />
         <AdminStatCard label="Borradores" value={items.filter((n) => n.status === "DRAFT").length} />
-        <AdminStatCard label="Fotos" value={fotos} hint="En todas las novedades" />
+        {fotosConocidas ? (
+          <AdminStatCard label="Fotos" value={fotos} hint="En todas las novedades" />
+        ) : (
+          <AdminStatCard label="Total" value={items.length} hint="Las fotos se ven al abrir cada novedad" />
+        )}
       </div>
 
       {status === "failed" ? (

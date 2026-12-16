@@ -30,6 +30,7 @@ o el sitio funcionan, pero con un rodeo caro o una función menos; **baja** = co
 |---|---|---|---|
 | Campos `type`, `eventDate`, `place`/`provinceId`, `summary`, `externalUrl` en `POST/PATCH /admin/books/{bookId}/news` y en las respuestas públicas | Tipo (presentación, muestra, prensa), fecha y lugar del evento, resumen de la tarjeta y link a la nota. Capacidades `tipo`, `fechaEvento`, `lugar`, `resumen`, `linkExterno`. Hoy la fecha que se muestra es la de publicación. | Panel › Novedades, sitio `/novedades` | media |
 | Texto alternativo por foto en `gallery` | Capacidad `descripcionFotos`. Hoy todas las fotos usan el título como `alt`. | Panel › Novedades | media |
+| Portada y cantidad de fotos (`coverImage`, `imagesCount`) en `GET /admin/books/{bookId}/news` | El listado del panel usa `newsSummary` (`book-news.repository.ts:16-25`: id, bookId, title, slug, status, fechas), sin `images`. El panel decía «0 fotos» en cada novedad (prueba en preview, etapa 3: `[PRUEBA] Novedad auditoría` con 2 fotos → «Novedad · 0 fotos»). Desde la etapa 3 el panel no muestra el número ni la tarjeta «Fotos» cuando no lo sabe (sin pedir el detalle de cada una); las fotos se ven al abrir la novedad. | Panel › Novedades | baja |
 | `DELETE /admin/books/{bookId}/news/{newsId}` (o estado `ARCHIVED`) | Capacidad `archivar`. Hoy "quitar" pasa la novedad a borrador. | Panel › Novedades | baja |
 
 ## Tienda y pedidos (`SHOP_CAPS`, `src/services/shop/shopApi.js`)

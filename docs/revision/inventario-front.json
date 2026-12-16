@@ -713,7 +713,7 @@
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:162 ← src/redux/slices/novedadesSlice.js:49 ← src/admin/pages/AdminNovedadesPage.jsx:205 ← src/admin/pages/AdminNovedadesPage.jsx:375"
+        "src/services/novedades/novedadesApi.js:162 ← src/redux/slices/novedadesSlice.js:49 ← src/admin/pages/AdminNovedadesPage.jsx:207 ← src/admin/pages/AdminNovedadesPage.jsx:382"
       ],
       "lecturas": [
         {
@@ -987,7 +987,7 @@
       "transporte": "src/services/novedades/novedadesApi.js:60",
       "flag": null,
       "origenes": [
-        "src/services/novedades/novedadesApi.js:166 ← src/redux/slices/novedadesSlice.js:57 ← src/admin/pages/AdminNovedadesPage.jsx:206 ← src/admin/pages/AdminNovedadesPage.jsx:375"
+        "src/services/novedades/novedadesApi.js:166 ← src/redux/slices/novedadesSlice.js:57 ← src/admin/pages/AdminNovedadesPage.jsx:208 ← src/admin/pages/AdminNovedadesPage.jsx:382"
       ],
       "lecturas": [
         {
