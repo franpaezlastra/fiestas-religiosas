@@ -6,6 +6,7 @@ import { addItem } from "../../redux/slices/cartSlice";
 import { Boton } from "../../components/ui/Boton";
 import { MensajeTienda, SelectorCantidad } from "../../components/tienda/TiendaUI";
 import { formatPrecio } from "../../utils/tienda";
+import { SHOP_CAPS } from "../../services";
 
 function textoStock(variant, digital) {
   if (digital) return "Descarga digital inmediata después del pago";
@@ -304,7 +305,9 @@ export function PaginaProducto() {
               <p className="mt-4 text-sm">
                 {digital
                   ? "Después del pago vas a recibir un link de descarga por email y en la página de tu pedido."
-                  : "Envíos a todo el país por Andreani, a domicilio o a sucursal. Calculás el costo en el checkout."}
+                  : SHOP_CAPS.envio
+                    ? "Envíos a todo el país por Andreani, a domicilio o a sucursal. Calculás el costo en el checkout."
+                    : "Después del pago te escribimos para coordinar la entrega."}
               </p>
             </div>
           </div>
