@@ -11,6 +11,7 @@ import {
 import { Boton } from "../../components/ui/Boton";
 import { EncabezadoTienda, MensajeTienda } from "../../components/tienda/TiendaUI";
 import { formatPrecio } from "../../utils/tienda";
+import { SHOP_CAPS } from "../../services";
 import { ListaCarrito } from "./ListaCarrito";
 
 export function PaginaCarrito() {
@@ -59,7 +60,11 @@ export function PaginaCarrito() {
                 <span>Subtotal</span>
                 <span>{formatPrecio(subtotal)}</span>
               </div>
-              <p className="mt-1 text-sm">El envío y el total final se calculan en el checkout.</p>
+              <p className="mt-1 text-sm">
+                {SHOP_CAPS.envio
+                  ? "El envío y el total final se calculan en el checkout."
+                  : "La entrega se coordina después del pago."}
+              </p>
               {hasIssues ? (
                 <p className="mt-4 text-sm font-medium text-[#b42318]" role="alert">
                   Hay productos marcados en rojo. Resolvelos para seguir.

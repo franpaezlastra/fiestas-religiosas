@@ -314,7 +314,11 @@ export function AdminOrdersPage() {
       {confirm.dialog}
       <AdminPageHeader
         title="Pedidos"
-        subtitle="Compras de la tienda: estado del pago, preparación y envío por Andreani."
+        subtitle={
+          SHOP_CAPS.envio
+            ? "Compras de la tienda: estado del pago, preparación y envío por Andreani."
+            : "Compras de la tienda: estado del pago. La entrega se coordina con el comprador."
+        }
         actions={
           <>
             <AdminButton variante="secondary" onClick={cargar} disabled={status === "loading"}>
