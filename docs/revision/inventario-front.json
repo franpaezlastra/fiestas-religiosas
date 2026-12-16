@@ -18,8 +18,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:200",
-      "transporte": "src/services/index.js:200",
+      "ubicacion": "src/services/index.js:242",
+      "transporte": "src/services/index.js:242",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -308,8 +308,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:201",
-      "transporte": "src/services/index.js:201",
+      "ubicacion": "src/services/index.js:243",
+      "transporte": "src/services/index.js:243",
       "flag": null,
       "origenes": [
         "src/redux/slices/booksSlice.js:40 ← src/admin/pages/AdminBooksPage.jsx:541"
@@ -326,8 +326,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:204",
-      "transporte": "src/services/index.js:204",
+      "ubicacion": "src/services/index.js:246",
+      "transporte": "src/services/index.js:246",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -582,8 +582,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:203",
-      "transporte": "src/services/index.js:203",
+      "ubicacion": "src/services/index.js:245",
+      "transporte": "src/services/index.js:245",
       "flag": null,
       "origenes": [
         "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:540"
@@ -617,8 +617,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:203",
-      "transporte": "src/services/index.js:203",
+      "ubicacion": "src/services/index.js:245",
+      "transporte": "src/services/index.js:245",
       "flag": null,
       "origenes": [
         "src/redux/slices/booksSlice.js:51 ← src/admin/pages/AdminBooksPage.jsx:602 ← src/admin/pages/AdminBooksPage.jsx:652"
@@ -1154,8 +1154,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:206",
-      "transporte": "src/services/index.js:206",
+      "ubicacion": "src/services/index.js:248",
+      "transporte": "src/services/index.js:248",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminPeoplePage.jsx:447 ← src/admin/pages/AdminPeoplePage.jsx:573"
@@ -1205,8 +1205,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:206",
-      "transporte": "src/services/index.js:206",
+      "ubicacion": "src/services/index.js:248",
+      "transporte": "src/services/index.js:248",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:493"
@@ -1223,8 +1223,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:208",
-      "transporte": "src/services/index.js:208",
+      "ubicacion": "src/services/index.js:250",
+      "transporte": "src/services/index.js:250",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1268,8 +1268,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:211",
-      "transporte": "src/services/index.js:211",
+      "ubicacion": "src/services/index.js:253",
+      "transporte": "src/services/index.js:253",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:492",
@@ -1294,8 +1294,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:211",
-      "transporte": "src/services/index.js:211",
+      "ubicacion": "src/services/index.js:253",
+      "transporte": "src/services/index.js:253",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminBooksPage.jsx:488"
@@ -1313,8 +1313,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:93",
-      "transporte": "src/services/index.js:93",
+      "ubicacion": "src/services/index.js:121",
+      "transporte": "src/services/index.js:121",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1658,8 +1658,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:95",
-      "transporte": "src/services/index.js:95",
+      "ubicacion": "src/services/index.js:123",
+      "transporte": "src/services/index.js:123",
       "flag": null,
       "origenes": [
         "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:721"
@@ -1676,8 +1676,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:98",
-      "transporte": "src/services/index.js:98",
+      "ubicacion": "src/services/index.js:126",
+      "transporte": "src/services/index.js:126",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -1693,8 +1693,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:94",
-      "transporte": "src/services/index.js:94",
+      "ubicacion": "src/services/index.js:122",
+      "transporte": "src/services/index.js:122",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -2094,8 +2094,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:97",
-      "transporte": "src/services/index.js:97",
+      "ubicacion": "src/services/index.js:125",
+      "transporte": "src/services/index.js:125",
       "flag": null,
       "origenes": [
         "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:720"
@@ -2129,11 +2129,37 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:97",
-      "transporte": "src/services/index.js:97",
+      "ubicacion": "src/services/index.js:125",
+      "transporte": "src/services/index.js:125",
       "flag": null,
       "origenes": [
         "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:764 ← src/admin/pages/AdminCelebrationsPage.jsx:850"
+      ],
+      "lecturas": []
+    },
+    {
+      "metodo": "PATCH",
+      "path": "/admin/celebrations/{}",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {
+          "displayOrder": {
+            "tipo": "desconocido",
+            "motivo": "acceso calculado"
+          }
+        }
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/index.js:137",
+      "transporte": "src/services/index.js:137",
+      "flag": null,
+      "origenes": [
+        "src/services/index.js:139"
       ],
       "lecturas": []
     },
@@ -2155,10 +2181,12 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:102",
-      "transporte": "src/services/index.js:102",
+      "ubicacion": "src/services/index.js:137",
+      "transporte": "src/services/index.js:137",
       "flag": null,
-      "origenes": [],
+      "origenes": [
+        "src/services/index.js:147"
+      ],
       "lecturas": []
     },
     {
@@ -2188,8 +2216,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:130",
-      "transporte": "src/services/index.js:130",
+      "ubicacion": "src/services/index.js:172",
+      "transporte": "src/services/index.js:172",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:570"
@@ -2206,8 +2234,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:135",
-      "transporte": "src/services/index.js:135",
+      "ubicacion": "src/services/index.js:177",
+      "transporte": "src/services/index.js:177",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2262,8 +2290,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:110",
-      "transporte": "src/services/index.js:110",
+      "ubicacion": "src/services/index.js:152",
+      "transporte": "src/services/index.js:152",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:485 ← src/admin/pages/AdminCelebrationsPage.jsx:1330"
@@ -2280,8 +2308,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:128",
-      "transporte": "src/services/index.js:128",
+      "ubicacion": "src/services/index.js:170",
+      "transporte": "src/services/index.js:170",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -2304,8 +2332,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:112",
-      "transporte": "src/services/index.js:112",
+      "ubicacion": "src/services/index.js:154",
+      "transporte": "src/services/index.js:154",
       "flag": null,
       "origenes": [
         "src/admin/pages/AdminCelebrationsPage.jsx:508"
@@ -2330,8 +2358,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:121",
-      "transporte": "src/services/index.js:121",
+      "ubicacion": "src/services/index.js:163",
+      "transporte": "src/services/index.js:163",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3187,8 +3215,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:259",
-      "transporte": "src/services/index.js:259",
+      "ubicacion": "src/services/index.js:289",
+      "transporte": "src/services/index.js:289",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3305,8 +3333,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:263",
-      "transporte": "src/services/index.js:263",
+      "ubicacion": "src/services/index.js:293",
+      "transporte": "src/services/index.js:293",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -3329,8 +3357,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:262",
-      "transporte": "src/services/index.js:262",
+      "ubicacion": "src/services/index.js:292",
+      "transporte": "src/services/index.js:292",
       "flag": null,
       "origenes": [
         "src/redux/slices/mediaSlice.js:36 ← src/admin/pages/AdminMediaPage.jsx:195"
@@ -3781,8 +3809,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:155",
-      "transporte": "src/services/index.js:155",
+      "ubicacion": "src/services/index.js:197",
+      "transporte": "src/services/index.js:197",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4070,8 +4098,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:157",
-      "transporte": "src/services/index.js:157",
+      "ubicacion": "src/services/index.js:199",
+      "transporte": "src/services/index.js:199",
       "flag": null,
       "origenes": [
         "src/redux/slices/peopleSlice.js:77 ← src/admin/pages/AdminPeoplePage.jsx:559"
@@ -4088,8 +4116,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:160",
-      "transporte": "src/services/index.js:160",
+      "ubicacion": "src/services/index.js:202",
+      "transporte": "src/services/index.js:202",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -4105,8 +4133,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:156",
-      "transporte": "src/services/index.js:156",
+      "ubicacion": "src/services/index.js:198",
+      "transporte": "src/services/index.js:198",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -4448,8 +4476,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:159",
-      "transporte": "src/services/index.js:159",
+      "ubicacion": "src/services/index.js:201",
+      "transporte": "src/services/index.js:201",
       "flag": null,
       "origenes": [
         "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:558"
@@ -4483,8 +4511,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:159",
-      "transporte": "src/services/index.js:159",
+      "ubicacion": "src/services/index.js:201",
+      "transporte": "src/services/index.js:201",
       "flag": null,
       "origenes": [
         "src/redux/slices/peopleSlice.js:88 ← src/admin/pages/AdminPeoplePage.jsx:613 ← src/admin/pages/AdminPeoplePage.jsx:670"
@@ -5177,8 +5205,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:222",
-      "transporte": "src/services/index.js:222",
+      "ubicacion": "src/services/index.js:264",
+      "transporte": "src/services/index.js:264",
       "flag": null,
       "origenes": [
         "src/redux/slices/socialSlice.js:43 ← src/admin/pages/AdminSocialPage.jsx:150"
@@ -5196,7 +5224,7 @@
         "campos": {
           "displayOrder": {
             "tipo": "desconocido",
-            "motivo": "suma"
+            "motivo": "parámetro displayOrder sin llamadas"
           },
           "platform": {
             "tipo": "desconocido",
@@ -5211,40 +5239,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:231",
-      "transporte": "src/services/index.js:231",
-      "flag": null,
-      "origenes": [],
-      "lecturas": []
-    },
-    {
-      "metodo": "POST",
-      "path": "/admin/social-links",
-      "query": {
-        "claves": []
-      },
-      "body": {
-        "tipo": "objeto",
-        "campos": {
-          "displayOrder": {
-            "tipo": "desconocido",
-            "motivo": "global i"
-          },
-          "platform": {
-            "tipo": "desconocido",
-            "motivo": "propiedad platform"
-          },
-          "url": {
-            "tipo": "desconocido",
-            "motivo": "propiedad url"
-          }
-        }
-      },
-      "multipart": null,
-      "headers": [],
-      "raw": false,
-      "ubicacion": "src/services/index.js:241",
-      "transporte": "src/services/index.js:241",
+      "ubicacion": "src/services/index.js:274",
+      "transporte": "src/services/index.js:274",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5259,8 +5255,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:223",
-      "transporte": "src/services/index.js:223",
+      "ubicacion": "src/services/index.js:265",
+      "transporte": "src/services/index.js:265",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5276,8 +5272,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:165",
-      "transporte": "src/services/index.js:165",
+      "ubicacion": "src/services/index.js:207",
+      "transporte": "src/services/index.js:207",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5505,8 +5501,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:167",
-      "transporte": "src/services/index.js:167",
+      "ubicacion": "src/services/index.js:209",
+      "transporte": "src/services/index.js:209",
       "flag": null,
       "origenes": [
         "src/redux/slices/timelinesSlice.js:40 ← src/admin/pages/AdminTimelinesPage.jsx:521"
@@ -5523,8 +5519,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:170",
-      "transporte": "src/services/index.js:170",
+      "ubicacion": "src/services/index.js:212",
+      "transporte": "src/services/index.js:212",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5540,8 +5536,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:166",
-      "transporte": "src/services/index.js:166",
+      "ubicacion": "src/services/index.js:208",
+      "transporte": "src/services/index.js:208",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -5812,8 +5808,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:169",
-      "transporte": "src/services/index.js:169",
+      "ubicacion": "src/services/index.js:211",
+      "transporte": "src/services/index.js:211",
       "flag": null,
       "origenes": [
         "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:520"
@@ -5847,8 +5843,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:169",
-      "transporte": "src/services/index.js:169",
+      "ubicacion": "src/services/index.js:211",
+      "transporte": "src/services/index.js:211",
       "flag": null,
       "origenes": [
         "src/redux/slices/timelinesSlice.js:51 ← src/admin/pages/AdminTimelinesPage.jsx:266 ← src/admin/pages/AdminTimelinesPage.jsx:566"
@@ -5873,8 +5869,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:176",
-      "transporte": "src/services/index.js:176",
+      "ubicacion": "src/services/index.js:218",
+      "transporte": "src/services/index.js:218",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -5890,8 +5886,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:183",
-      "transporte": "src/services/index.js:183",
+      "ubicacion": "src/services/index.js:225",
+      "transporte": "src/services/index.js:225",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6006,8 +6002,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:184",
-      "transporte": "src/services/index.js:184",
+      "ubicacion": "src/services/index.js:226",
+      "transporte": "src/services/index.js:226",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:39 ← src/admin/pages/AdminVideosPage.jsx:269"
@@ -6024,8 +6020,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:187",
-      "transporte": "src/services/index.js:187",
+      "ubicacion": "src/services/index.js:229",
+      "transporte": "src/services/index.js:229",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -6137,8 +6133,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:186",
-      "transporte": "src/services/index.js:186",
+      "ubicacion": "src/services/index.js:228",
+      "transporte": "src/services/index.js:228",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:268"
@@ -6163,8 +6159,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:186",
-      "transporte": "src/services/index.js:186",
+      "ubicacion": "src/services/index.js:228",
+      "transporte": "src/services/index.js:228",
       "flag": null,
       "origenes": [
         "src/redux/slices/videosSlice.js:50 ← src/admin/pages/AdminVideosPage.jsx:123"
@@ -6189,8 +6185,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:193",
-      "transporte": "src/services/index.js:193",
+      "ubicacion": "src/services/index.js:235",
+      "transporte": "src/services/index.js:235",
       "flag": null,
       "origenes": [],
       "lecturas": []
@@ -7485,8 +7481,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:199",
-      "transporte": "src/services/index.js:199",
+      "ubicacion": "src/services/index.js:241",
+      "transporte": "src/services/index.js:241",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -7685,11 +7681,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:89",
+      "ubicacion": "src/services/index.js:117",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:89"
+        "src/services/index.js:117"
       ],
       "lecturas": [
         {
@@ -7712,8 +7708,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:92",
-      "transporte": "src/services/index.js:92",
+      "ubicacion": "src/services/index.js:120",
+      "transporte": "src/services/index.js:120",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8271,8 +8267,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:143",
-      "transporte": "src/services/index.js:143",
+      "ubicacion": "src/services/index.js:185",
+      "transporte": "src/services/index.js:185",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8301,8 +8297,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:153",
-      "transporte": "src/services/index.js:153",
+      "ubicacion": "src/services/index.js:195",
+      "transporte": "src/services/index.js:195",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8352,11 +8348,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:148",
+      "ubicacion": "src/services/index.js:190",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:148"
+        "src/services/index.js:190"
       ],
       "lecturas": [
         {
@@ -8428,11 +8424,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:255",
+      "ubicacion": "src/services/index.js:285",
       "transporte": "src/services/compartidos.js:14",
       "flag": null,
       "origenes": [
-        "src/services/index.js:255"
+        "src/services/index.js:285"
       ],
       "lecturas": []
     },
@@ -8447,8 +8443,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:215",
-      "transporte": "src/services/index.js:215",
+      "ubicacion": "src/services/index.js:257",
+      "transporte": "src/services/index.js:257",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8470,8 +8466,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:218",
-      "transporte": "src/services/index.js:218",
+      "ubicacion": "src/services/index.js:260",
+      "transporte": "src/services/index.js:260",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8483,7 +8479,7 @@
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/index.js:219"
+          "en": "src/services/index.js:261"
         }
       ]
     },
@@ -8498,8 +8494,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:164",
-      "transporte": "src/services/index.js:164",
+      "ubicacion": "src/services/index.js:206",
+      "transporte": "src/services/index.js:206",
       "flag": null,
       "origenes": [],
       "lecturas": [
@@ -8523,8 +8519,8 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/index.js:182",
-      "transporte": "src/services/index.js:182",
+      "ubicacion": "src/services/index.js:224",
+      "transporte": "src/services/index.js:224",
       "flag": null,
       "origenes": [],
       "lecturas": []

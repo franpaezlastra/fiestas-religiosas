@@ -254,7 +254,7 @@ export function AdminCelebrationsPage() {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [statusFilter, setStatusFilter] = useState("");
   const orden = useModoOrdenar({
-    guardar: (ids) => celebrationsService.reorder(ids),
+    guardar: (ids) => celebrationsService.reorder(ids, sortableItems, items),
     recargar: () => dispatch(fetchAdminCelebrations({ force: true })),
     mensaje: "Orden de fiestas actualizado.",
     mensajeError: "No se pudo reordenar las fiestas",

@@ -66,8 +66,14 @@ export const authService = {
 /**
  * El backend no tiene ningún `PUT …/reorder` (backend-preview: ningún .put salvo los likes):
  * se reordena con PATCH de displayOrder uno por uno.
- * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta, redes), poner 0, 1, 2…
- * directo choca con el que ya tiene ese número: primero se mueven todos a base+i y después a i.
+ *
+ * Los números se REUSAN: la lista reordenada toma, de menor a mayor, los números que ya tenían esos
+ * mismos ítems. Así solo se mandan los que cambiaron de lugar, los números de lo que no está en la
+ * lista (con un filtro puesto) no se pisan y, si se vuelve a dejar como estaba, cada uno recupera su
+ * número exacto. Solo si entre ellos había números repetidos o vacíos se numera 0, 1, 2…
+ *
+ * Si el orden es UNIQUE en la base (cronologías, videos, fotos de una fiesta, redes), poner el número
+ * nuevo directo choca con el que lo tiene: primero los que cambian van a base+i y después al suyo.
  * La base queda por encima del mayor orden actual: si un reordenamiento anterior se cortó a mitad
  * y dejó filas en 10000+i, el próximo no choca con ellas.
  */
@@ -76,12 +82,34 @@ function baseProvisoria(actuales = []) {
   return Math.max(10000, ...ordenes.map((o) => o + 1));
 }
 
+/** Los números que ya tenían los ítems de `ids`, de menor a mayor; null si hay repetidos o vacíos. */
+export function ordenesReusados(ids, actuales = []) {
+  const porId = new Map((actuales || []).map((x) => [x?.id, x?.displayOrder]));
+  const numeros = ids.map((id) => porId.get(id));
+  if (numeros.some((o) => o == null || !Number.isInteger(Number(o)) || Number(o) < 0)) return null;
+  const ordenados = numeros.map(Number).sort((a, b) => a - b);
+  if (new Set(ordenados).size !== ordenados.length) return null;
+  return ordenados;
+}
+
+/** [{ id, displayOrder }] solo de los que cambian de número. */
+export function cambiosDeOrden(ids, actuales = []) {
+  const destino = ordenesReusados(ids, actuales) || ids.map((_, i) => i);
+  const porId = new Map((actuales || []).map((x) => [x?.id, x?.displayOrder]));
+  return ids
+    .map((id, i) => ({ id, displayOrder: destino[i] }))
+    .filter(({ id, displayOrder }) => porId.get(id) == null || Number(porId.get(id)) !== displayOrder);
+}
+
 async function reordenarConPatch(ids, patch, actuales = []) {
+  const cambios = cambiosDeOrden(ids, actuales);
   const base = baseProvisoria(actuales);
-  for (let i = 0; i < ids.length; i += 1) await patch(ids[i], base + i);
-  for (let i = 0; i < ids.length; i += 1) await patch(ids[i], i);
+  for (let i = 0; i < cambios.length; i += 1) await patch(cambios[i].id, base + i);
+  for (const c of cambios) await patch(c.id, c.displayOrder);
   return { ids };
 }
+
+const porOrden = (a, b) => (a.displayOrder ?? 9999) - (b.displayOrder ?? 9999);
 
 export const celebrationsService = {
   publicList: (params = {}) => {
@@ -96,15 +124,29 @@ export const celebrationsService = {
   update: (id, body) =>
     api(`/admin/celebrations/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   archive: (id) => api(`/admin/celebrations/${id}`, { method: "DELETE" }),
-  /** Celebration.displayOrder NO es único (prisma/schema.prisma:175): PATCH directo a 0..n alcanza. */
-  reorder: async (ids) => {
-    for (let i = 0; i < ids.length; i += 1) {
-      await api(`/admin/celebrations/${ids[i]}`, {
-        method: "PATCH",
-        body: JSON.stringify({ displayOrder: i }),
-      });
+  /**
+   * Celebration.displayOrder NO es único (prisma/schema.prisma:175): sin números provisorios.
+   * `actuales`: las que se ven al reordenar (con un filtro, solo esas); `todas`: el listado entero.
+   * Con un filtro, las filtradas se reparten los números que ya tenían: las demás no se tocan
+   * (antes se les ponía 0, 1, 2… y chocaban con las que no estaban en el filtro).
+   * Si entre las filtradas había números repetidos, se numera el listado entero 0, 1, 2… dejando
+   * las filtradas en el lugar que ocupaban, y se mandan solo las que cambian.
+   */
+  reorder: async (ids, actuales = [], todas = actuales) => {
+    const patch = (id, displayOrder) =>
+      api(`/admin/celebrations/${id}`, { method: "PATCH", body: JSON.stringify({ displayOrder }) });
+    if (ordenesReusados(ids, actuales)) {
+      for (const c of cambiosDeOrden(ids, actuales)) await patch(c.id, c.displayOrder);
+      return { ids };
     }
-    return { ids };
+    const enLista = new Set(ids);
+    const cola = [...ids];
+    const completa = [...(todas || [])].sort(porOrden).map((c) => (enLista.has(c.id) ? cola.shift() : c.id));
+    const antes = new Map((todas || []).map((c) => [c.id, c.displayOrder]));
+    for (let i = 0; i < completa.length; i += 1) {
+      if (antes.get(completa[i]) !== i) await patch(completa[i], i);
+    }
+    return { ids: completa };
   },
   addImage: (id, body) =>
     api(`/admin/celebrations/${id}/images`, { method: "POST", body: JSON.stringify(body) }),
@@ -221,32 +263,20 @@ export const socialService = {
   upsert: (body) =>
     api("/admin/social-links", { method: "POST", body: JSON.stringify(body) }),
   remove: (id) => api(`/admin/social-links/${id}`, { method: "DELETE" }),
-  /** El backend no tiene /reorder: se reordena en dos fases vía upsert (displayOrder es UNIQUE). */
+  /** El backend no tiene /reorder: se reordena con el upsert (displayOrder es UNIQUE), en dos fases
+   *  y solo las redes que cambian de número (ver reordenarConPatch). */
   reorder: async (ids, items = []) => {
     const byId = new Map((items || []).map((item) => [item.id, item]));
-    const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
-    if (ordered.length !== ids.length) throw new Error("Faltan redes para reordenar.");
-    const base = baseProvisoria(items);
-    for (let i = 0; i < ordered.length; i += 1) {
-      await api("/admin/social-links", {
-        method: "POST",
-        body: JSON.stringify({
-          platform: ordered[i].platform,
-          url: ordered[i].url,
-          displayOrder: base + i,
+    if (ids.some((id) => !byId.has(id))) throw new Error("Faltan redes para reordenar.");
+    await reordenarConPatch(
+      ids,
+      (id, displayOrder) =>
+        api("/admin/social-links", {
+          method: "POST",
+          body: JSON.stringify({ platform: byId.get(id).platform, url: byId.get(id).url, displayOrder }),
         }),
-      });
-    }
-    for (let i = 0; i < ordered.length; i += 1) {
-      await api("/admin/social-links", {
-        method: "POST",
-        body: JSON.stringify({
-          platform: ordered[i].platform,
-          url: ordered[i].url,
-          displayOrder: i,
-        }),
-      });
-    }
+      items,
+    );
     return { ids };
   },
 };
