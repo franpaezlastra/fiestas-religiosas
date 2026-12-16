@@ -191,9 +191,36 @@ function imageCaption(img) {
   return tr?.caption || "";
 }
 
+/** Los horarios de la fiesta en su orden. El formulario edita el primero. */
+function horariosDe(detail) {
+  return [...(detail?.schedules || [])].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+}
+
+const fechaISO = (v) => (v ? String(v).slice(0, 10) : null);
+
+/**
+ * Los otros horarios (el formulario edita solo el primero). El PATCH con `schedules` reemplaza la
+ * lista entera en el backend: si no se reenvían tal cual, se borran.
+ */
+function otrosHorarios(detail) {
+  return horariosDe(detail)
+    .slice(1)
+    .map((s, i) => ({
+      scheduleType: s.scheduleType,
+      startMonth: s.startMonth ?? null,
+      startDay: s.startDay ?? null,
+      endMonth: s.endMonth ?? null,
+      endDay: s.endDay ?? null,
+      startDate: fechaISO(s.startDate),
+      endDate: fechaISO(s.endDate),
+      displayOrder: i + 1,
+      translations: (s.translations || []).map((t) => ({ locale: t.locale, dateDescription: t.dateDescription })),
+    }));
+}
+
 function formFromDetail(detail) {
   const tr = detail.translations?.find((t) => t.locale === "es") || detail.translations?.[0];
-  const schedule = detail.schedules?.[0];
+  const schedule = horariosDe(detail)[0];
   const scheduleTr =
     schedule?.translations?.find((t) => t.locale === "es") || schedule?.translations?.[0];
   const primary = detail.images?.find((img) => img.isPrimary) || detail.images?.[0];
@@ -601,18 +628,22 @@ export function AdminCelebrationsPage() {
 
   function buildSchedules() {
     if (!form.dateDescription.trim() && form.scheduleType !== "YEAR_ROUND") return [];
+    return [horarioDelFormulario(), ...(editingId ? otrosHorarios(detalle) : [])];
+  }
 
+  /** El horario que se edita en el formulario: el primero de la fiesta. */
+  function horarioDelFormulario() {
     const base = {
       scheduleType: form.scheduleType,
       displayOrder: 0,
       translations: conOtrosIdiomas(
         [{ locale: "es", dateDescription: form.dateDescription.trim() || "Todo el año" }],
-        editingId ? detalle?.schedules?.[0]?.translations : null,
+        editingId ? horariosDe(detalle)[0]?.translations : null,
         ["dateDescription"],
       ),
     };
 
-    if (form.scheduleType === "YEAR_ROUND") return [base];
+    if (form.scheduleType === "YEAR_ROUND") return base;
 
     if (["FIXED_ANNUAL", "ANNUAL_RANGE"].includes(form.scheduleType)) {
       base.startMonth = form.startMonth ? Number(form.startMonth) : null;
@@ -634,7 +665,7 @@ export function AdminCelebrationsPage() {
       base.startDate = form.startDate || null;
       base.endDate = form.endDate || null;
     }
-    return [base];
+    return base;
   }
 
   function buildPayload() {

@@ -1478,124 +1478,114 @@
               {
                 "tipo": "lista",
                 "elemento": {
-                  "tipo": "objeto",
-                  "campos": {
-                    "displayOrder": {
-                      "tipo": "number"
-                    },
-                    "endDate": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
-                          "tipo": "desconocido",
-                          "motivo": "propiedad endDate"
-                        },
-                        {
-                          "tipo": "null"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "endDay": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
-                          "tipo": "null"
-                        },
-                        {
-                          "tipo": "number"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "endMonth": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
-                          "tipo": "null"
-                        },
-                        {
-                          "tipo": "number"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "scheduleType": {
+                  "tipo": "union",
+                  "opciones": [
+                    {
                       "tipo": "desconocido",
-                      "motivo": "propiedad scheduleType"
+                      "motivo": "elemento"
                     },
-                    "startDate": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
+                    {
+                      "tipo": "objeto",
+                      "campos": {
+                        "displayOrder": {
+                          "tipo": "number"
+                        },
+                        "endDate": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "desconocido",
+                              "motivo": "propiedad endDate"
+                            },
+                            {
+                              "tipo": "null"
+                            }
+                          ],
+                          "opcional": true
+                        },
+                        "endDay": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "null"
+                            },
+                            {
+                              "tipo": "number"
+                            }
+                          ],
+                          "opcional": true
+                        },
+                        "endMonth": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "null"
+                            },
+                            {
+                              "tipo": "number"
+                            }
+                          ],
+                          "opcional": true
+                        },
+                        "scheduleType": {
                           "tipo": "desconocido",
-                          "motivo": "propiedad startDate"
+                          "motivo": "propiedad scheduleType"
                         },
-                        {
-                          "tipo": "null"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "startDay": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
-                          "tipo": "null"
+                        "startDate": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "desconocido",
+                              "motivo": "propiedad startDate"
+                            },
+                            {
+                              "tipo": "null"
+                            }
+                          ],
+                          "opcional": true
                         },
-                        {
-                          "tipo": "number"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "startMonth": {
-                      "tipo": "union",
-                      "opciones": [
-                        {
-                          "tipo": "null"
+                        "startDay": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "null"
+                            },
+                            {
+                              "tipo": "number"
+                            }
+                          ],
+                          "opcional": true
                         },
-                        {
-                          "tipo": "number"
-                        }
-                      ],
-                      "opcional": true
-                    },
-                    "translations": {
-                      "tipo": "lista",
-                      "elemento": {
-                        "tipo": "objeto",
-                        "campos": {
-                          "dateDescription": {
-                            "tipo": "union",
-                            "opciones": [
-                              {
-                                "tipo": "string"
-                              },
-                              {
-                                "tipo": "string",
-                                "valor": "Todo el año"
-                              }
-                            ],
-                            "opcional": true
-                          },
-                          "locale": {
-                            "tipo": "union",
-                            "opciones": [
-                              {
+                        "startMonth": {
+                          "tipo": "union",
+                          "opciones": [
+                            {
+                              "tipo": "null"
+                            },
+                            {
+                              "tipo": "number"
+                            }
+                          ],
+                          "opcional": true
+                        },
+                        "translations": {
+                          "tipo": "lista",
+                          "elemento": {
+                            "tipo": "objeto",
+                            "campos": {
+                              "dateDescription": {
                                 "tipo": "desconocido",
-                                "motivo": "propiedad locale"
+                                "opcional": true
                               },
-                              {
-                                "tipo": "string",
-                                "valor": "es"
+                              "locale": {
+                                "tipo": "desconocido"
                               }
-                            ]
+                            }
                           }
                         }
                       }
                     }
-                  }
+                  ]
                 }
               }
             ]
@@ -1662,7 +1652,7 @@
       "transporte": "src/services/index.js:123",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:721"
+        "src/redux/slices/celebrationsSlice.js:41 ← src/admin/pages/AdminCelebrationsPage.jsx:752"
       ],
       "lecturas": []
     },
@@ -1712,114 +1702,109 @@
           "campo": "translations",
           "sub": "find",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:195"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:222"
         },
         {
           "campo": "translations",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:195"
-        },
-        {
-          "campo": "schedules",
-          "defensiva": false,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:196"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:222"
         },
         {
           "campo": "images",
           "sub": "find",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:199"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:226"
         },
         {
           "campo": "images",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:199"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:226"
         },
         {
           "campo": "locality",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:205"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:232"
         },
         {
           "campo": "placeName",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:206"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:233"
         },
         {
           "campo": "provinceId",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:207"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:234"
         },
         {
           "campo": "latitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:208"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:235"
         },
         {
           "campo": "longitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:209"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:236"
         },
         {
           "campo": "latitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:211"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:238"
         },
         {
           "campo": "longitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:211"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:238"
         },
         {
           "campo": "latitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:212"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:239"
         },
         {
           "campo": "longitude",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:212"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:239"
         },
         {
           "campo": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:214"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:241"
         },
         {
           "campo": "isFeatured",
           "defensiva": false,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:215"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:242"
         },
         {
           "campo": "showOnMap",
           "defensiva": false,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:216"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:243"
         },
         {
           "campo": "showOnCalendar",
           "defensiva": false,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:217"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:244"
         },
         {
           "campo": "displayOrder",
           "defensiva": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:218"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:245"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:443"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:470"
         },
         {
           "campo": "images",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/admin/pages/AdminCelebrationsPage.jsx:473"
+          "en": "src/admin/pages/AdminCelebrationsPage.jsx:500"
         }
       ]
     },
@@ -1916,7 +1901,16 @@
                   "tipo": "objeto",
                   "campos": {
                     "displayOrder": {
-                      "tipo": "number"
+                      "tipo": "union",
+                      "opciones": [
+                        {
+                          "tipo": "desconocido",
+                          "motivo": "suma"
+                        },
+                        {
+                          "tipo": "number"
+                        }
+                      ]
                     },
                     "endDate": {
                       "tipo": "union",
@@ -1927,6 +1921,9 @@
                         },
                         {
                           "tipo": "null"
+                        },
+                        {
+                          "tipo": "string"
                         }
                       ],
                       "opcional": true
@@ -1934,6 +1931,10 @@
                     "endDay": {
                       "tipo": "union",
                       "opciones": [
+                        {
+                          "tipo": "desconocido",
+                          "motivo": "propiedad endDay"
+                        },
                         {
                           "tipo": "null"
                         },
@@ -1946,6 +1947,10 @@
                     "endMonth": {
                       "tipo": "union",
                       "opciones": [
+                        {
+                          "tipo": "desconocido",
+                          "motivo": "propiedad endMonth"
+                        },
                         {
                           "tipo": "null"
                         },
@@ -1968,6 +1973,9 @@
                         },
                         {
                           "tipo": "null"
+                        },
+                        {
+                          "tipo": "string"
                         }
                       ],
                       "opcional": true
@@ -1975,6 +1983,10 @@
                     "startDay": {
                       "tipo": "union",
                       "opciones": [
+                        {
+                          "tipo": "desconocido",
+                          "motivo": "propiedad startDay"
+                        },
                         {
                           "tipo": "null"
                         },
@@ -1988,6 +2000,10 @@
                       "tipo": "union",
                       "opciones": [
                         {
+                          "tipo": "desconocido",
+                          "motivo": "propiedad startMonth"
+                        },
+                        {
                           "tipo": "null"
                         },
                         {
@@ -1997,38 +2013,59 @@
                       "opcional": true
                     },
                     "translations": {
-                      "tipo": "lista",
-                      "elemento": {
-                        "tipo": "objeto",
-                        "campos": {
-                          "dateDescription": {
-                            "tipo": "union",
-                            "opciones": [
-                              {
-                                "tipo": "string"
+                      "tipo": "union",
+                      "opciones": [
+                        {
+                          "tipo": "lista",
+                          "elemento": {
+                            "tipo": "objeto",
+                            "campos": {
+                              "dateDescription": {
+                                "tipo": "union",
+                                "opciones": [
+                                  {
+                                    "tipo": "string"
+                                  },
+                                  {
+                                    "tipo": "string",
+                                    "valor": "Todo el año"
+                                  }
+                                ],
+                                "opcional": true
                               },
-                              {
-                                "tipo": "string",
-                                "valor": "Todo el año"
+                              "locale": {
+                                "tipo": "union",
+                                "opciones": [
+                                  {
+                                    "tipo": "desconocido",
+                                    "motivo": "propiedad locale"
+                                  },
+                                  {
+                                    "tipo": "string",
+                                    "valor": "es"
+                                  }
+                                ]
                               }
-                            ],
-                            "opcional": true
-                          },
-                          "locale": {
-                            "tipo": "union",
-                            "opciones": [
-                              {
+                            }
+                          }
+                        },
+                        {
+                          "tipo": "lista",
+                          "elemento": {
+                            "tipo": "objeto",
+                            "campos": {
+                              "dateDescription": {
+                                "tipo": "desconocido",
+                                "motivo": "propiedad dateDescription"
+                              },
+                              "locale": {
                                 "tipo": "desconocido",
                                 "motivo": "propiedad locale"
-                              },
-                              {
-                                "tipo": "string",
-                                "valor": "es"
                               }
-                            ]
+                            }
                           }
                         }
-                      }
+                      ]
                     }
                   }
                 }
@@ -2098,7 +2135,7 @@
       "transporte": "src/services/index.js:125",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:720"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:751"
       ],
       "lecturas": []
     },
@@ -2133,7 +2170,7 @@
       "transporte": "src/services/index.js:125",
       "flag": null,
       "origenes": [
-        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:764 ← src/admin/pages/AdminCelebrationsPage.jsx:850"
+        "src/redux/slices/celebrationsSlice.js:52 ← src/admin/pages/AdminCelebrationsPage.jsx:795 ← src/admin/pages/AdminCelebrationsPage.jsx:881"
       ],
       "lecturas": []
     },
@@ -2220,7 +2257,7 @@
       "transporte": "src/services/index.js:172",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:570"
+        "src/admin/pages/AdminCelebrationsPage.jsx:597"
       ],
       "lecturas": []
     },
@@ -2294,7 +2331,7 @@
       "transporte": "src/services/index.js:152",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:485 ← src/admin/pages/AdminCelebrationsPage.jsx:1330"
+        "src/admin/pages/AdminCelebrationsPage.jsx:512 ← src/admin/pages/AdminCelebrationsPage.jsx:1361"
       ],
       "lecturas": []
     },
@@ -2336,7 +2373,7 @@
       "transporte": "src/services/index.js:154",
       "flag": null,
       "origenes": [
-        "src/admin/pages/AdminCelebrationsPage.jsx:508"
+        "src/admin/pages/AdminCelebrationsPage.jsx:535"
       ],
       "lecturas": []
     },
