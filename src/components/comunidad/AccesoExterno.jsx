@@ -34,6 +34,15 @@ export function Captcha({ onToken, error, action }) {
       </div>
     );
   }
+  if (!TURNSTILE_SITE_KEY) {
+    /* Sin clave pública el captcha no se puede dibujar y el backend rechazaría el envío:
+       se avisa de forma clara en vez de "recargá la página", que no lo arregla. */
+    return (
+      <p role="alert" className="campo-error">
+        La verificación no está disponible en este momento, así que todavía no se puede completar este paso. Probá más tarde.
+      </p>
+    );
+  }
   return <TurnstileReal onToken={onToken} error={error} errorId={errorId} action={action} />;
 }
 
