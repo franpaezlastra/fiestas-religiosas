@@ -7,6 +7,9 @@ import { selectFiestasForUi } from "../utils/celebrationsAdapter";
 import { selectSantosForUi } from "../utils/peopleAdapter";
 import { FIESTAS_REF, PROVINCIAS_REF, SANTOS_REF } from "../utils/comunidad";
 
+/** Etapas que el backend acepta para relacionar con una publicación de la comunidad. */
+const ETAPAS_COMUNIDAD = new Set(["SAINT", "BLESSED"]);
+
 /** Publicaciones de una lista del slice community, en orden y sin recrear el array en cada render. */
 export function usePostsDeLista(key) {
   const lista = useSelector((s) => s.community.listas[key]);
@@ -51,7 +54,10 @@ export function useOpcionesComunidad() {
   }, [provinces]);
 
   const santos = useMemo(() => {
-    const api = selectSantosForUi(people, { fromHoliness })
+    /* /public/people/holiness también trae siervos de Dios y venerables (la sección Santos los muestra),
+       pero el backend de Comunidad solo acepta santos y beatos (COMMUNITY_PEOPLE_INVALID). */
+    const canonizados = (people || []).filter((p) => !p?.canonizationStage || ETAPAS_COMUNIDAD.has(p.canonizationStage));
+    const api = selectSantosForUi(canonizados, { fromHoliness })
       .filter((p) => p.slug)
       .map((p) => ({ slug: p.slug, name: p.nombre }));
     return (api.length ? api : SANTOS_REF).slice().sort((a, b) => a.name.localeCompare(b.name, "es"));
