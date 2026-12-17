@@ -2,17 +2,40 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 import { PageLoader } from "./components/ui/SectionLoader";
+import { ErrorDePagina } from "./components/ui/ErrorDePagina";
 import { Inicio } from "./pages/Inicio";
 import { CONFERENCIAS_CAPS, USE_MOCKS } from "./services";
 import { RequiereUsuario } from "./components/comunidad/Cuenta";
 
+const RECARGA_KEY = "fr-recarga-por-version";
+
+/**
+ * Si se publicó una versión nueva mientras la pestaña estaba abierta, el archivo de la página puede
+ * no estar (o estar a medio subir): en vez de dejar la pantalla en blanco, se recarga una vez.
+ * La marca con hora evita recargar en bucle si el problema es otro.
+ */
+function cargarConReintento(factory) {
+  return () =>
+    factory().catch((err) => {
+      const ultima = Number(sessionStorage.getItem(RECARGA_KEY) || 0);
+      if (Date.now() - ultima > 30_000) {
+        sessionStorage.setItem(RECARGA_KEY, String(Date.now()));
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    });
+}
+
 function lazyPage(factory) {
-  const Comp = lazy(factory);
+  const Comp = lazy(cargarConReintento(factory));
   return function LazyRoute(props) {
     return (
-      <Suspense fallback={<PageLoader texto="Cargando página…" />}>
-        <Comp {...props} />
-      </Suspense>
+      <ErrorDePagina>
+        <Suspense fallback={<PageLoader texto="Cargando página…" />}>
+          <Comp {...props} />
+        </Suspense>
+      </ErrorDePagina>
     );
   };
 }
