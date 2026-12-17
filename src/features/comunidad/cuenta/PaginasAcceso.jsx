@@ -339,13 +339,25 @@ export function PaginaRegistro() {
       navigate("/comunidad/verificar?enviado=1", { replace: true, state: location.state });
     } catch (err) {
       setEnviando(false);
+      /* El token del captcha sirve una sola vez: después de cualquier respuesta del backend hay que
+         pedir uno nuevo. Si no, el próximo clic manda el mismo y Cloudflare lo rechaza (ANTI_BOT_INVALID). */
+      setCaptcha(null);
+      setCaptchaKey((k) => k + 1);
       if (err.code === "EMAIL_TAKEN") setErrores({ email: "Ya hay una cuenta con ese email. ¿Querés ingresar?" });
       else if (err.code === "USERNAME_TAKEN") setErrores({ username: "Ese nombre de usuario ya está en uso." });
-      else if (err.code === "CAPTCHA_FAILED") {
-        setCaptcha(null);
-        setCaptchaKey((k) => k + 1);
-        setErrores({ captcha: "La verificación falló. Probá de nuevo." });
-      } else if (err.code === "INVALID_REQUEST") setErrores(erroresDeCampos(err));
+      else if (err.code === "CAPTCHA_FAILED") setErrores({ captcha: "La verificación falló. Probá de nuevo." });
+      else if (err.code === "INVALID_REQUEST") setErrores(erroresDeCampos(err));
+      else if (err.code === "EMAIL_NOT_SENT")
+        /* El backend crea la cuenta antes de mandar el email: si el envío falla, la cuenta ya existe sin confirmar. */
+        setError(
+          <>
+            Tu cuenta puede haberse creado, pero no pudimos mandarte el email de confirmación.{" "}
+            <Link to="/comunidad/verificar" state={{ email: form.email.trim() }} className="underline">
+              Pedí que te lo reenviemos
+            </Link>{" "}
+            en un rato.
+          </>,
+        );
       else setError(mensajeError(err));
       enfocarPrimerError();
     }
@@ -522,11 +534,10 @@ export function PaginaRecuperar() {
       await dispatch(forgotPassword({ email: email.trim(), captchaToken: captcha })).unwrap();
       setEnviado(true);
     } catch (err) {
-      if (err.code === "CAPTCHA_FAILED") {
-        setCaptcha(null);
-        setCaptchaKey((k) => k + 1);
-        setErrores({ captcha: "La verificación falló. Probá de nuevo." });
-      } else setError(mensajeError(err));
+      setCaptcha(null);
+      setCaptchaKey((k) => k + 1);
+      if (err.code === "CAPTCHA_FAILED") setErrores({ captcha: "La verificación falló. Probá de nuevo." });
+      else setError(mensajeError(err));
     } finally {
       setEnviando(false);
     }

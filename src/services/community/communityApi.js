@@ -70,7 +70,7 @@ const CODIGOS = {
   ANTI_BOT_INVALID: ["CAPTCHA_FAILED", "La verificación falló. Probá de nuevo."],
   ANTI_BOT_UNAVAILABLE: ["SERVICE_UNAVAILABLE", "La verificación no responde. Probá de nuevo en un rato."],
   REGISTRATION_UNAVAILABLE: ["SERVICE_UNAVAILABLE", "El registro todavía no está habilitado. Probá más tarde."],
-  VERIFICATION_EMAIL_UNAVAILABLE: ["SERVICE_UNAVAILABLE", "No pudimos mandar el email. Probá de nuevo en un rato."],
+  VERIFICATION_EMAIL_UNAVAILABLE: ["EMAIL_NOT_SENT", "No pudimos mandar el email. Probá de nuevo en un rato."],
   PASSWORD_RESET_EMAIL_UNAVAILABLE: ["SERVICE_UNAVAILABLE", "No pudimos mandar el email. Probá de nuevo en un rato."],
   COMMUNITY_TERMS_INVALID: ["INVALID_REQUEST", "Hay que aceptar las normas vigentes de la comunidad. Recargá la página."],
   EMAIL_TOKEN_INVALID: ["INVALID_TOKEN", "El link venció o ya se usó."],
