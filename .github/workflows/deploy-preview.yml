@@ -148,11 +148,33 @@ jobs:
 
           ensure_dir(remote_root.rstrip("/"))
 
+          # Los .html van AL FINAL: si index.html llega antes que los JS nuevos, el sitio queda en
+          # blanco mientras dura la subida (pide archivos que todavía no están).
+          # Los archivos de assets/ llevan un hash en el nombre: si ya están en el servidor son
+          # idénticos y no se vuelven a subir. Los viejos no se borran: una pestaña abierta con la
+          # versión anterior sigue encontrando sus archivos.
+          try:
+              en_servidor = {n.rsplit("/", 1)[-1] for n in ftp.nlst(remote_root + "assets")}
+          except error_perm:
+              en_servidor = set()
+
+          ftp.voidcmd("TYPE I")  # SIZE necesita modo binario
+          archivos = [p for p in local_root.rglob("*") if p.is_file() and p.name != "stats.html"]
+          archivos.sort(key=lambda p: (p.suffix == ".html", p.as_posix()))
+
           uploaded = 0
-          for path in local_root.rglob("*"):
-              if not path.is_file() or path.name == "stats.html":
-                  continue
+          skipped = 0
+          for path in archivos:
               rel = path.relative_to(local_root).as_posix()
+              if rel.startswith("assets/") and path.name in en_servidor:
+                  # Mismo tamaño = completo. Si una subida anterior se cortó a mitad, se vuelve a subir.
+                  try:
+                      completo = ftp.size(remote_root + rel) == path.stat().st_size
+                  except error_perm:
+                      completo = False
+                  if completo:
+                      skipped += 1
+                      continue
               remote = remote_root + rel
               ensure_dir(remote.rsplit("/", 1)[0])
               with path.open("rb") as fh:
@@ -160,6 +182,7 @@ jobs:
               uploaded += 1
               if uploaded % 25 == 0:
                   print(f"… {uploaded} archivos")
+          print(f"Sin cambios (ya estaban): {skipped} archivos de assets/")
 
           ftp.quit()
           print(f"Listo: {uploaded} archivos → {remote_root}")
