@@ -257,6 +257,8 @@ export const capacidades = {
   exportarDatos: true,
   denunciarUsuarios: true,
   editarEnRevision: true,
+  borrarPublicaciones: true,
+  avisoPorEmail: true,
   moderarTodosLosEstados: true,
   quitarYRestaurarPublicaciones: true,
   moderarComentariosSueltos: true,

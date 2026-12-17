@@ -8,7 +8,7 @@ import { ContadorCaracteres } from "../../components/comunidad/ComunidadUI";
 import { CargadorImagenes, SelectorFiesta, SelectorSantos } from "../../components/comunidad/Formulario";
 import { useOpcionesComunidad } from "../../hooks/useComunidad";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
-import { communityService } from "../../services";
+import { COMMUNITY_CAPS, communityService } from "../../services";
 import {
   BORRADOR_KEY,
   LIMITES,
@@ -16,6 +16,7 @@ import {
   formatHace,
   mensajeError,
   provinciaSlugDeNombre,
+  puedeEditar,
 } from "../../utils/comunidad";
 
 const VACIO = { title: "", body: "", celebration: null, provinceSlug: "", personSlugs: [], yearAttended: "" };
@@ -163,6 +164,18 @@ export function PaginaPublicar() {
     return <p className="mx-auto max-w-3xl px-4 py-12" role="status">Cargando publicación…</p>;
   }
 
+  if (editando && post.isMine && !puedeEditar(post, COMMUNITY_CAPS)) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-12">
+        <MensajeTienda
+          titulo="Esta publicación no se puede editar"
+          texto={post.status === "PENDING" ? "Está en revisión. Cuando la aprobemos, vas a poder editarla." : "Solo se pueden editar las publicaciones aprobadas."}
+          accion={<Boton to={`/comunidad/p/${slug}`}>Volver a la publicación</Boton>}
+        />
+      </div>
+    );
+  }
+
   if (editando && !post.isMine) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
@@ -177,7 +190,8 @@ export function PaginaPublicar() {
         <EncabezadoTienda titulo="¡Gracias por compartir!" kicker="Comunidad" />
         <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-10">
           <p className="border border-naranja-libro/40 bg-[#fffaeb] p-4" role="status">
-            Tu publicación está en revisión. Te avisamos por email cuando se publique.
+            Tu publicación está en revisión.{" "}
+            {COMMUNITY_CAPS.avisoPorEmail ? "Te avisamos por email cuando se publique." : "Cuando la aprobemos, aparece en la comunidad."}
           </p>
           <p className="text-sm">
             Revisamos las publicaciones de las cuentas nuevas para cuidar la comunidad. Después de algunas publicaciones aprobadas, las tuyas salen al instante.

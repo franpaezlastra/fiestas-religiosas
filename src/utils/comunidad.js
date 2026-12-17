@@ -50,6 +50,12 @@ export const ESTADOS_PUBLICACION = {
 
 /* ---------- Validaciones (devuelven el mensaje de error o null) ---------- */
 
+/**
+ * Nombres que harían pasar a alguien por el equipo del sitio. El backend todavía no los bloquea
+ * (FALTA-EN-BACKEND): esto solo frena el caso común desde el formulario.
+ */
+const USUARIOS_RESERVADOS = /^(admin|administrador|administracion|moderador|moderadora|moderacion|soporte|staff|equipo|sistema|root|oficial|fiestasreligiosas|fiestas_religiosas|peregrinos|federicolanati|federico_lanati)\d*$/;
+
 export function validarUsername(value) {
   const v = String(value || "").trim();
   if (!v) return "Elegí un nombre de usuario.";
@@ -58,6 +64,7 @@ export function validarUsername(value) {
   }
   if (BACKEND_REAL) {
     if (!/^[a-z0-9_]+$/.test(v)) return "Solo minúsculas, números y guion bajo (sin espacios, guiones ni acentos).";
+    if (USUARIOS_RESERVADOS.test(v)) return "Ese nombre está reservado. Elegí otro.";
     return null;
   }
   if (!/^[a-z0-9-]+$/.test(v)) return "Solo minúsculas, números y guiones (sin espacios ni acentos).";
@@ -122,6 +129,11 @@ export function formatHace(iso) {
 
 export function plural(n, uno, varios) {
   return `${n} ${n === 1 ? uno : varios}`;
+}
+
+/** El backend real solo deja editar las publicadas; la simulación también las que están en revisión o rechazadas. */
+export function puedeEditar(post, caps = {}) {
+  return post?.status === "PUBLISHED" || post?.status === "DRAFT" || Boolean(caps.editarEnRevision);
 }
 
 export function puedeEditarComentario(comment) {

@@ -22,6 +22,7 @@ import {
   erroresDeCampos,
   formatHace,
   mensajeError,
+  puedeEditar,
   validarDisplayName,
   validarPassword,
   validarUsername,
@@ -314,18 +315,28 @@ function MisPublicaciones() {
                   p.title
                 )}
               </p>
-              {p.status === "PENDING" ? <p className="text-sm">Está en revisión. Te avisamos por email cuando se publique.</p> : null}
+              {p.status === "PENDING" ? (
+                <p className="text-sm">
+                  {COMMUNITY_CAPS.avisoPorEmail ? "Está en revisión. Te avisamos por email cuando se publique." : "Está en revisión. Cuando la aprobemos, aparece en la comunidad."}
+                </p>
+              ) : null}
               {p.status === "REJECTED" ? (
-                <p className="text-sm">No fue aprobada. Entrá para ver el motivo, editala y se vuelve a revisar.</p>
+                <p className="text-sm">
+                  {COMMUNITY_CAPS.editarEnRevision ? "No fue aprobada. Entrá para ver el motivo, editala y se vuelve a revisar." : "No fue aprobada. Entrá para ver el motivo."}
+                </p>
               ) : null}
             </div>
             <div className="flex shrink-0 gap-2">
-              <Boton variante="secundario" tamano="sm" to={`/comunidad/p/${p.slug}/editar`}>
-                Editar
-              </Boton>
-              <Boton variante="secundario" tamano="sm" onClick={() => setBorrar(p)}>
-                Borrar
-              </Boton>
+              {puedeEditar(p, COMMUNITY_CAPS) ? (
+                <Boton variante="secundario" tamano="sm" to={`/comunidad/p/${p.slug}/editar`}>
+                  Editar
+                </Boton>
+              ) : null}
+              {COMMUNITY_CAPS.borrarPublicaciones ? (
+                <Boton variante="secundario" tamano="sm" onClick={() => setBorrar(p)}>
+                  Borrar
+                </Boton>
+              ) : null}
             </div>
           </li>
         ))}

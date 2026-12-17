@@ -14,7 +14,8 @@ import {
 } from "../../components/comunidad/ComunidadUI";
 import { BotonDenunciar, Comentarios, LightboxComunidad } from "../../components/comunidad/Interaccion";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
-import { formatFechaLarga, formatHace, mensajeError } from "../../utils/comunidad";
+import { COMMUNITY_CAPS } from "../../services";
+import { formatFechaLarga, formatHace, mensajeError, puedeEditar } from "../../utils/comunidad";
 
 export function PaginaPublicacion() {
   const { slug } = useParams();
@@ -106,8 +107,8 @@ export function PaginaPublicacion() {
               <EstadoPublicacion status={post.status} />
               <p className="mt-2">
                 {post.status === "PENDING"
-                  ? "Tu publicación está en revisión. Solo vos la ves hasta que la aprobemos; te avisamos por email."
-                  : "Tu publicación no fue aprobada. Podés editarla y se vuelve a revisar."}
+                  ? `Tu publicación está en revisión. Solo vos la ves hasta que la aprobemos${COMMUNITY_CAPS.avisoPorEmail ? "; te avisamos por email." : "."}`
+                  : `Tu publicación no fue aprobada.${COMMUNITY_CAPS.editarEnRevision ? " Podés editarla y se vuelve a revisar." : ""}`}
               </p>
               {post.moderationNote ? (
                 <p className="mt-2">
@@ -180,12 +181,16 @@ export function PaginaPublicacion() {
           <div className="flex flex-wrap items-center gap-3">
             {post.isMine ? (
               <>
-                <Boton variante="secundario" tamano="sm" to={`/comunidad/p/${post.slug}/editar`}>
-                  Editar
-                </Boton>
-                <Boton variante="secundario" tamano="sm" onClick={() => setBorrar(true)}>
-                  Borrar
-                </Boton>
+                {puedeEditar(post, COMMUNITY_CAPS) ? (
+                  <Boton variante="secundario" tamano="sm" to={`/comunidad/p/${post.slug}/editar`}>
+                    Editar
+                  </Boton>
+                ) : null}
+                {COMMUNITY_CAPS.borrarPublicaciones ? (
+                  <Boton variante="secundario" tamano="sm" onClick={() => setBorrar(true)}>
+                    Borrar
+                  </Boton>
+                ) : null}
               </>
             ) : (
               <BotonDenunciar targetType="POST" targetId={post.id} />

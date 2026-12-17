@@ -18,7 +18,12 @@ export const capacidades = {
   borrarComentario: false,
   exportarDatos: false,
   denunciarUsuarios: false,
+  /** Editar solo funciona con las publicadas: las que están en revisión o rechazadas, no (lockEditablePost). */
   editarEnRevision: false,
+  /** DELETE /community/posts/:id solo descarta borradores: una publicación enviada no se puede borrar. */
+  borrarPublicaciones: false,
+  /** El backend no manda email cuando se aprueba o rechaza una publicación. */
+  avisoPorEmail: false,
   moderarTodosLosEstados: false,
   quitarYRestaurarPublicaciones: false,
   moderarComentariosSueltos: false,
@@ -40,6 +45,8 @@ export const capacidades = {
 
 const TERMS_VERSION = import.meta.env.VITE_COMMUNITY_TERMS_VERSION || "v1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Los slugs de las publicaciones terminan con su id: `mi-titulo-<uuid>`. */
+const UUID_FINAL = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 const json = (method, body) => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
 
@@ -567,10 +574,16 @@ export const communityService = {
       }
       return post;
     } catch (err) {
-      /* Mis publicaciones en revisión no tienen página pública: se piden por id */
-      const propia = misSlugs.get(slug);
-      if (err.status === 404 && yo && propia) {
-        return aPost(await llamar(`/community/posts/${propia}`), cat, { autor: yoComoAutor });
+      /* Mis publicaciones en revisión no tienen página pública: se piden por id. El slug termina con el id,
+         así que también funciona al entrar por link o después de recargar (cuando misSlugs está vacío). */
+      const propia = misSlugs.get(slug) || String(slug).match(UUID_FINAL)?.[1];
+      if (err.status === 404 && propia) {
+        try {
+          if (!yo) await userAuthService.me();
+          if (yo) return aPost(await llamar(`/community/posts/${propia}`), cat, { autor: yoComoAutor });
+        } catch {
+          /* no es mía o no hay sesión: queda el 404 de la página pública */
+        }
       }
       throw traducir(err);
     }
