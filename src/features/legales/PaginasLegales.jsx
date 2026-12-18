@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ordersService } from "../../services";
+import { SHOP_CAPS, ordersService } from "../../services";
 import { Boton } from "../../components/ui/Boton";
 import { Campo, EncabezadoTienda } from "../../components/tienda/TiendaUI";
 import { validarEmail, validarRequerido } from "../../utils/tienda";
@@ -42,8 +42,11 @@ export function PaginaTerminos() {
         </Seccion>
         <Seccion titulo="3. Envíos">
           <p>
-            Los libros se envían por Andreani a domicilio o a sucursal. Los plazos son estimados y
-            corren desde que se acredita el pago.
+            Los libros se envían por Andreani {SHOP_CAPS.cotizaConDomicilio ? "a domicilio" : "a domicilio o a sucursal"}. Los
+            plazos son estimados y corren desde que se acredita el pago.
+            {SHOP_CAPS.cotizaConDomicilio
+              ? " Cuando despachamos el pedido, te mandamos por email el número de seguimiento."
+              : null}
           </p>
         </Seccion>
         <Seccion titulo="4. Revocación (arrepentimiento)">

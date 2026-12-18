@@ -137,9 +137,10 @@ export function PaginaResultado() {
     texto = "No se hizo ningún cobro. Podés volver a intentarlo con otro medio de pago.";
   } else if (pagado) {
     titulo = "¡Pago confirmado!";
-    /* El backend todavía no manda un email propio: solo llega el comprobante de Mercado Pago.
-       Por eso se pide guardar el número de pedido y el link de seguimiento. */
-    texto = `Gracias por tu compra. Guardá el número de pedido ${order.number}: Mercado Pago te manda el comprobante por email y te vamos a contactar para coordinar la entrega.`;
+    /* Con envío por Andreani, el backend manda el seguimiento por email al generar la etiqueta. */
+    texto = SHOP_CAPS.enviosAndreani && SHOP_CAPS.cotizaConDomicilio
+      ? `Gracias por tu compra. Guardá el número de pedido ${order.number}: Mercado Pago te manda el comprobante por email y, cuando despachemos el libro, te llega otro email con el seguimiento de Andreani.`
+      : `Gracias por tu compra. Guardá el número de pedido ${order.number}: Mercado Pago te manda el comprobante por email y te vamos a contactar para coordinar la entrega.`;
   } else if (order?.status === "pending_payment") {
     titulo = "Estamos confirmando tu pago";
     texto = agotado

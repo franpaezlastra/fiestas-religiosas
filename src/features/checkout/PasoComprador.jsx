@@ -48,7 +48,7 @@ export function PasoComprador({ value, onChange, errores }) {
         error={errores.phone}
         hint={
           SHOP_CAPS.envio
-            ? "Con código de área. Andreani lo usa para coordinar la entrega."
+            ? "Con código de área. Andreani lo usa si necesita comunicarse por la entrega."
             : "Con código de área. Te escribimos para coordinar la entrega."
         }
       />

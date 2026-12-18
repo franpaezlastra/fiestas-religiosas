@@ -306,7 +306,9 @@ export function PaginaProducto() {
                 {digital
                   ? "Después del pago vas a recibir un link de descarga por email y en la página de tu pedido."
                   : SHOP_CAPS.envio
-                    ? "Envíos a todo el país por Andreani, a domicilio o a sucursal. Calculás el costo en el checkout."
+                    ? SHOP_CAPS.cotizaConDomicilio
+                      ? "Envíos a domicilio a todo el país por Andreani. Calculás el costo en el checkout."
+                      : "Envíos a todo el país por Andreani, a domicilio o a sucursal. Calculás el costo en el checkout."
                     : "Después del pago te escribimos para coordinar la entrega."}
               </p>
             </div>
