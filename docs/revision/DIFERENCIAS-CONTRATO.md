@@ -1,10 +1,10 @@
 # Diferencias frontend ↔ contrato del backend
 
 > Generado por `npm run contrato:verificar` (scripts/contrato/inventario.mjs + verificar.mjs). No editar a mano.
-> Contrato: backend-preview rama `preview`, commit `d08cc28` (docs/revision/contrato-api.json).
+> Contrato: backend-preview rama `preview`, commit `bdb02c9` (docs/revision/contrato-api.json).
 > Flags de producción leídos de .env.production: COMMUNITY_MOCKS=false, CONFERENCIAS_MOCKS=false, NOVEDADES_MOCKS=false, USE_MOCKS=false.
 
-**0 diferencias** (hacen fallar la verificación) · 59 avisos · 11 detrás de flag · 7 exceptuadas · 144 llamadas analizadas.
+**0 diferencias** (hacen fallar la verificación) · 59 avisos · 11 detrás de flag · 7 exceptuadas · 151 llamadas analizadas.
 
 | Tipo | Cantidad |
 |---|---|
@@ -99,13 +99,13 @@ Orden: primero lo que rompe guardados o pierde datos (404, 400, campos descartad
 
 ## Exceptuadas (scripts/contrato/excepciones.json)
 
-- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:349) heightCm: Falso positivo del extractor: parsearNumeroAR() puede devolver null, pero validarLibro() (src/admin/components/shop/ProductoLibroForm.jsx:79-84) corta el guardado en AdminShopProductsPage.jsx:333-337 si alguna medida falta. El extractor no modela esa validación.
-- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:349) lengthCm: Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar).
-- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:349) widthCm: Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar).
-- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:352) heightCm: Falso positivo del extractor: validarLibro() también corre al editar (AdminShopProductsPage.jsx:333-337) y exige la medida (ProductoLibroForm.jsx:79-84).
-- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:352) lengthCm: Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84).
-- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:352) price: Falso positivo del extractor: la rama de shopApi.js:348 que manda el body sin convertir solo corre con price == null, y validarLibro() (ProductoLibroForm.jsx:69-70) no deja guardar sin precio.
-- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:352) widthCm: Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84).
+- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:488) heightCm: Falso positivo del extractor: parsearNumeroAR() puede devolver null, pero validarLibro() (src/admin/components/shop/ProductoLibroForm.jsx:79-84) corta el guardado en AdminShopProductsPage.jsx:333-337 si alguna medida falta. El extractor no modela esa validación.
+- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:488) lengthCm: Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar).
+- TIPO_DISTINTO POST /admin/products (src/services/shop/shopApi.js:488) widthCm: Falso positivo del extractor: igual que heightCm (validarLibro, ProductoLibroForm.jsx:79-84, exige la medida antes de llamar).
+- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:491) heightCm: Falso positivo del extractor: validarLibro() también corre al editar (AdminShopProductsPage.jsx:333-337) y exige la medida (ProductoLibroForm.jsx:79-84).
+- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:491) lengthCm: Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84).
+- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:491) price: Falso positivo del extractor: la rama de shopApi.js:348 que manda el body sin convertir solo corre con price == null, y validarLibro() (ProductoLibroForm.jsx:69-70) no deja guardar sin precio.
+- TIPO_DISTINTO PATCH /admin/products/{} (src/services/shop/shopApi.js:491) widthCm: Falso positivo del extractor: validarLibro() también corre al editar y exige la medida (ProductoLibroForm.jsx:79-84).
 
 ## Llamadas fuera del backend
 

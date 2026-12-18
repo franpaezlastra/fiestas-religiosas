@@ -65,6 +65,11 @@ export function PaginaCheckout() {
     tituloRef.current?.focus();
   }, [paso]);
 
+  /* Otra cotización es otra compra para el backend: necesita su propia Idempotency-Key. */
+  useEffect(() => {
+    claveIntento.current = null;
+  }, [envio.optionId]);
+
   if (items.length === 0 && !enviando) return <Navigate to="/carrito" replace />;
 
   const nombrePaso = pasos[paso];
@@ -123,9 +128,11 @@ export function PaginaCheckout() {
         return;
       }
       if (err.code === "SHIPPING_UNAVAILABLE") {
+        /* La cotización venció (15 min) o cambió: se vuelve a calcular, con una clave de pago nueva. */
+        claveIntento.current = null;
         setEnvio((v) => ({ ...v, quote: null, optionId: "" }));
         setPaso(pasos.indexOf("Envío"));
-        setErrores({ postalCode: err.message });
+        setErrores(SHOP_CAPS.cotizaConDomicilio ? { cotizar: err.message } : { postalCode: err.message });
         return;
       }
       /* El pago venció o ya no sirve: el próximo intento necesita una clave nueva. */
@@ -163,7 +170,14 @@ export function PaginaCheckout() {
           </h2>
 
           {nombrePaso === "Tus datos" ? (
-            <PasoComprador value={comprador} onChange={setComprador} errores={errores} />
+            <PasoComprador
+              value={comprador}
+              onChange={(v) => {
+                setComprador(v);
+                if (SHOP_CAPS.cotizaConDomicilio && envio.quote) setEnvio((e) => ({ ...e, quote: null, optionId: "" }));
+              }}
+              errores={errores}
+            />
           ) : null}
 
           {nombrePaso === "Envío" ? (
@@ -173,6 +187,7 @@ export function PaginaCheckout() {
               errores={errores}
               setErrores={setErrores}
               items={items}
+              comprador={comprador}
             />
           ) : null}
 
@@ -205,7 +220,7 @@ export function PaginaCheckout() {
                       {opcion?.type === "home"
                         ? `${envio.address.street} ${envio.address.number}${
                             envio.address.apartment ? `, ${envio.address.apartment}` : ""
-                          }, ${envio.address.city}, ${envio.address.province} (CP ${envio.postalCode})`
+                          }, ${[...new Set([envio.address.city.trim(), envio.address.province])].join(", ")} (CP ${envio.postalCode})`
                         : opcion?.type === "branch"
                           ? envio.branches?.find((b) => b.id === envio.branchId)?.name
                           : opcion?.address}

@@ -47,8 +47,9 @@ export const PROVINCIAS = [
 
 /* ---------- Validaciones (devuelven el mensaje de error o null) ---------- */
 
+/** `label` con artículo ("La calle", "El nombre"): el mensaje queda "Completá la calle." */
 export function validarRequerido(value, label = "Este campo") {
-  return String(value ?? "").trim() ? null : `${label} es obligatorio.`;
+  return String(value ?? "").trim() ? null : `Completá ${label.charAt(0).toLowerCase()}${label.slice(1)}.`;
 }
 
 export function validarEmail(value) {

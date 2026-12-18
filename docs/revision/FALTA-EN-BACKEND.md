@@ -105,3 +105,11 @@ o el sitio funcionan, pero con un rodeo caro o una función menos; **baja** = co
 | C4 | **Nombres de usuario reservados** (admin, moderador, soporte, fiestasreligiosas…). `PATCH /me` aceptó `admin`. | validación de `username` | El formulario los frena (`USUARIOS_RESERVADOS` en `utils/comunidad.js`), pero la API no. |
 | C5 | **Tapa en `GET /me/posts`**: no trae `images`/`coverImage`, así que Mis publicaciones muestra la miniatura vacía. | `listOwnPosts` | Recuadro gris. |
 | C6 | `/public/people/holiness` trae también siervos de Dios, pero la comunidad solo acepta santos y beatos (`COMMUNITY_PEOPLE_INVALID`). No es un error, pero conviene un filtro `?canonizationStage=SAINT,BLESSED`. | `people.repository.ts` | El front filtra por `canonizationStage`. |
+
+## Envío con Andreani vía Envia (18/12/2026, backend `bdb02c9`)
+
+| # | Qué falta | Dónde | Qué hace hoy el front |
+|---|---|---|---|
+| E1 | **Piso / depto** en el domicilio. `shippingAddressSchema` solo tiene `street`, `number`, `city`, `state` y `postalCode`; sin el depto, Andreani no puede entregar en un edificio. Envia acepta `reference` en la dirección. | `commerce.schemas.ts` `shippingAddressSchema` | Lo agrega a la calle entre paréntesis: `Av. Corrientes (Piso 3 B)` + altura `1234`. |
+| E2 | Un pedido viejo (sin `shippingDetails`) no se puede despachar desde el panel (`ORDER_SHIPPING_DETAILS_MISSING`). | `shipment.service.ts` | El panel dice "coordiná la entrega con el comprador". |
+| E3 | `DELIVERED` no lo asigna nada (no hay webhook de seguimiento de Envia). | — | El panel no ofrece ese estado. |

@@ -16,13 +16,21 @@ export const capacidades = {
   categorias: false,
   opcionesYCombos: false,
   configuracion: false,
-  /** Envío: cotización Andreani, dirección y sucursales. */
-  envio: false,
+  /** Envío: cotización de Andreani a domicilio (vía Envia) antes de pagar. */
+  envio: true,
+  /**
+   * El backend cotiza con el domicilio completo (no solo el código postal) y solo a domicilio:
+   * no hay retiro en sucursal. La simulación cotiza por código postal y ofrece sucursales.
+   */
+  cotizaConDomicilio: true,
   dni: false,
   /** Página del pedido con artículos (hoy solo hay un resumen del estado). */
   detallePedidoPublico: false,
   cambioDeEstado: false,
-  enviosAndreani: false,
+  /** Etiqueta de Andreani desde el panel (vía Envia), seguimiento por email y "marcar enviado". */
+  enviosAndreani: true,
+  /** POST /admin/orders/:id/shipment/notification: reintentar el email con el seguimiento. */
+  reenviarSeguimiento: true,
   arrepentimiento: false,
   cancelarPendiente: true,
   reintegros: true,
@@ -93,7 +101,26 @@ const MENSAJES = {
   BOOK_NOT_FOUND: "No encontramos ese libro.",
   INVALID_STOCK_ADJUSTMENT: "El stock no puede quedar negativo.",
   CHECKOUT_FRONTEND_NOT_CONFIGURED: "La tienda todavía no está configurada para cobrar.",
+  SHIPPING_QUOTE_INVALID: "La cotización del envío venció o cambió. Calculá el envío de nuevo.",
+  SHIPPING_QUOTE_REQUIRED: "Calculá el envío antes de pagar.",
+  SHIPPING_RATE_UNAVAILABLE: "No pudimos calcular el envío en este momento. Probá de nuevo en un rato.",
+  SHIPPING_NOT_CONFIGURED: "Los envíos todavía no están habilitados. Probá más tarde.",
+  SHIPPING_DESTINATION_NUMBER_REQUIRED: "Falta la altura de la calle.",
+  SHIPPING_ORIGIN_NUMBER_REQUIRED: "Falta la altura en la dirección del remitente (SHIPPING_ORIGIN del backend).",
+  ORDER_SHIPPING_DETAILS_MISSING: "Este pedido no tiene una cotización de envío: hay que coordinar la entrega a mano.",
+  ORDER_NOT_READY_TO_SHIP: "El pedido todavía no está listo para enviar (tiene que estar pago y sin reintegros en curso).",
+  SHIPMENT_REVIEW_REQUIRED:
+    "Envia no confirmó si creó la etiqueta. Revisá el pedido en el panel de Envia antes de intentar de nuevo, para no pagar dos etiquetas.",
+  SHIPMENT_REJECTED: "Envia rechazó el envío. Revisá el domicilio del pedido.",
+  SHIPMENT_EMAIL_UNAVAILABLE: "La etiqueta está lista, pero no pudimos mandar el email con el seguimiento. Probá reenviarlo en un rato.",
+  SHIPMENT_NOT_CREATED: "Primero hay que generar la etiqueta.",
+  SHIPMENT_LABEL_NOT_FOUND: "Todavía no hay etiqueta para este pedido.",
+  ORDER_NOT_READY_TO_DISPATCH: "Para marcarlo como enviado, primero generá la etiqueta.",
+  ORDER_REFUNDED: "El pedido fue reintegrado.",
 };
+
+/** Códigos del backend que obligan a volver al paso Envío y cotizar de nuevo. */
+const RECOTIZAR = ["SHIPPING_QUOTE_INVALID", "SHIPPING_QUOTE_REQUIRED"];
 
 const SIN_STOCK = ["INSUFFICIENT_STOCK", "PRODUCT_NOT_ACTIVE", "PRODUCT_NOT_FOUND"];
 
@@ -102,7 +129,12 @@ async function llamar(path, options) {
     return await api(path, options);
   } catch (err) {
     if (!(err instanceof ApiError)) throw err;
-    const code = SIN_STOCK.includes(err.code) && path === "/public/checkout" ? "OUT_OF_STOCK" : err.code;
+    const code =
+      SIN_STOCK.includes(err.code) && path === "/public/checkout"
+        ? "OUT_OF_STOCK"
+        : RECOTIZAR.includes(err.code)
+          ? "SHIPPING_UNAVAILABLE"
+          : err.code;
     const message = MENSAJES[err.code] || (err.status === 409 && err.code === "CONFLICT" ? "Ese dato ya existe." : err.message);
     throw new ApiError({ code, message, details: err.details }, err.status);
   }
@@ -204,8 +236,114 @@ export const shopService = {
   },
 };
 
+/** Letra de cada provincia (ISO 3166-2:AR), como la pide el backend en `state`. */
+const LETRA_PROVINCIA = {
+  "Buenos Aires": "B",
+  "Ciudad Autónoma de Buenos Aires": "C",
+  Catamarca: "K",
+  Chaco: "H",
+  Chubut: "U",
+  Córdoba: "X",
+  Corrientes: "W",
+  "Entre Ríos": "E",
+  Formosa: "P",
+  Jujuy: "Y",
+  "La Pampa": "L",
+  "La Rioja": "F",
+  Mendoza: "M",
+  Misiones: "N",
+  Neuquén: "Q",
+  "Río Negro": "R",
+  Salta: "A",
+  "San Juan": "J",
+  "San Luis": "D",
+  "Santa Cruz": "Z",
+  "Santa Fe": "S",
+  "Santiago del Estero": "G",
+  "Tierra del Fuego": "V",
+  Tucumán: "T",
+};
+
+const PROVINCIA_DE_LETRA = Object.fromEntries(Object.entries(LETRA_PROVINCIA).map(([nombre, letra]) => [letra, nombre]));
+
+/** Envío del pedido en el panel: domicilio cotizado (shippingDetails) + etiqueta y seguimiento (shipment). */
+function aEnvioAdmin(o) {
+  const d = o.shippingDetails;
+  if (!d?.destination) return null;
+  const sh = o.shipment || null;
+  return {
+    type: "home",
+    optionName: d.serviceName || [d.carrier === "andreani" ? "Andreani" : d.carrier, d.service].filter(Boolean).join(" · "),
+    postalCode: d.destination.postalCode,
+    address: {
+      street: d.destination.street,
+      number: d.destination.number || "",
+      apartment: "",
+      city: d.destination.city,
+      province: PROVINCIA_DE_LETRA[d.destination.state] || d.destination.state,
+    },
+    /** CREATING | CREATED | FAILED | REVIEW_REQUIRED, o null si nunca se intentó. */
+    shipmentStatus: sh?.status || null,
+    trackingNumber: sh?.status === "CREATED" ? sh.trackingNumber : null,
+    trackingUrl: sh?.trackingUrl || null,
+    labelAvailable: Boolean(sh?.labelUrl),
+    labelUrl: sh?.labelUrl || null,
+    trackingEmailSentAt: sh?.trackingEmailSentAt || null,
+  };
+}
+
 export const shippingService = {
-  quote: () => noDisponible("La cotización de envíos"),
+  /**
+   * POST /public/checkout/shipping-quotes. Cada opción es una cotización guardada (`quoteId`) que
+   * vence a los 15 minutos; al pagar se manda la elegida. Una lista vacía: no hay envío a ese domicilio.
+   */
+  quote: async ({ items, buyer, postalCode, address }) => {
+    const letra = LETRA_PROVINCIA[address?.province];
+    if (!letra) {
+      return Promise.reject(new ApiError({ code: "INVALID_REQUEST", message: "Elegí la provincia." }, 400));
+    }
+    /* El backend todavía no tiene campo para piso/depto: va junto a la calle para que llegue a la etiqueta. */
+    const calle = [address.street.trim(), address.apartment?.trim() ? `(${address.apartment.trim()})` : ""].filter(Boolean).join(" ");
+    const res = await llamar(
+      "/public/checkout/shipping-quotes",
+      json("POST", {
+        items: items.map((i) => ({ productId: i.variantId, quantity: i.quantity })),
+        customer: {
+          email: buyer.email.trim(),
+          firstName: buyer.firstName.trim(),
+          lastName: buyer.lastName.trim(),
+          phone: buyer.phone.trim(),
+        },
+        destination: {
+          street: calle,
+          number: String(address.number).trim(),
+          city: address.city.trim(),
+          state: letra,
+          postalCode: postalCode.trim().toUpperCase(),
+        },
+      }),
+    );
+    const lista = Array.isArray(res) ? res : [];
+    if (!lista.length) {
+      return Promise.reject(
+        new ApiError({ code: "SHIPPING_UNAVAILABLE", message: "No hay envío a domicilio para esa dirección." }, 422),
+      );
+    }
+    return {
+      subtotal: num(lista[0].subtotal),
+      freeShippingThreshold: null,
+      options: lista.map((q) => ({
+        id: q.quoteId,
+        type: "home",
+        name: q.serviceName || "Envío a domicilio",
+        carrier: q.carrier === "andreani" ? "Andreani" : q.carrier,
+        price: num(q.amount),
+        total: num(q.total),
+        etaTexto: q.deliveryEstimate || null,
+        expiresAt: q.expiresAt,
+      })),
+    };
+  },
   branches: () => noDisponible("La lista de sucursales"),
 };
 
@@ -267,7 +405,7 @@ function aPedidoAdmin(o) {
       total: num(i.lineTotal),
       components: null,
     })),
-    shipping: null,
+    shipping: aEnvioAdmin(o),
     subtotal: num(o.subtotal),
     discountTotal: num(o.discountTotal),
     shippingCost: num(o.shippingTotal),
@@ -306,6 +444,7 @@ export const ordersService = {
             lastName: body.buyer.lastName.trim(),
             phone: body.buyer.phone.trim(),
           },
+          ...(body.shipping?.optionId ? { shippingQuoteId: body.shipping.optionId } : {}),
         },
         { "Idempotency-Key": clave },
       ),
@@ -437,8 +576,22 @@ export const adminOrdersService = {
       ),
     ),
   updateStatus: () => noDisponible("El cambio de estado de pedidos"),
-  createShipment: () => noDisponible("La generación de envíos"),
-  labelUrl: () => noDisponible("La etiqueta de envío"),
+  /** Compra la etiqueta de Andreani en Envia. Si ya existe, el backend devuelve la guardada (no cobra dos veces). */
+  createShipment: async (id) => {
+    await llamar(`/admin/orders/${id}/shipment`, json("POST", {}));
+    return aPedidoAdmin(await llamar(`/admin/orders/${id}`));
+  },
+  labelUrl: async (id) => {
+    const o = await llamar(`/admin/orders/${id}`);
+    if (!o.shipment?.labelUrl) throw new ApiError({ code: "SHIPMENT_LABEL_NOT_FOUND", message: MENSAJES.SHIPMENT_LABEL_NOT_FOUND }, 404);
+    return o.shipment.labelUrl;
+  },
+  resendTracking: async (id) => {
+    await llamar(`/admin/orders/${id}/shipment/notification`, json("POST", {}));
+    return aPedidoAdmin(await llamar(`/admin/orders/${id}`));
+  },
+  /** Después de entregar el paquete en Andreani: el pedido pasa a "Enviado". */
+  dispatch: async (id) => aPedidoAdmin(await llamar(`/admin/orders/${id}/dispatch`, json("POST", {}))),
   listWithdrawals: async () => [],
 };
 

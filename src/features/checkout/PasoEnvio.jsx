@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { shippingService } from "../../services";
+import { SHOP_CAPS, shippingService } from "../../services";
 import { Boton } from "../../components/ui/Boton";
 import { Campo } from "../../components/tienda/TiendaUI";
 import {
@@ -9,7 +9,31 @@ import {
   validarRequerido,
 } from "../../utils/tienda";
 
+/** Campos del domicilio (los mismos en los dos modos). */
+function erroresDomicilio(a) {
+  const errs = {};
+  const campos = {
+    street: validarRequerido(a.street, "La calle"),
+    number: validarRequerido(a.number, "La altura"),
+    city: validarRequerido(a.city, "La localidad"),
+    province: validarRequerido(a.province, "La provincia"),
+  };
+  Object.entries(campos).forEach(([k, v]) => {
+    if (v) errs[`address.${k}`] = v;
+  });
+  return errs;
+}
+
 export function validarEnvio(envio) {
+  if (SHOP_CAPS.cotizaConDomicilio) {
+    const errs = erroresDomicilio(envio.address);
+    const cp = validarCodigoPostal(envio.postalCode);
+    if (cp) errs.postalCode = cp;
+    if (Object.keys(errs).length) return errs;
+    if (!envio.quote) return { cotizar: "Calculá el envío para seguir." };
+    if (!envio.quote.options.some((o) => o.id === envio.optionId)) return { optionId: "Elegí una opción de envío." };
+    return {};
+  }
   const errs = {};
   if (!envio.quote) {
     errs.postalCode = validarCodigoPostal(envio.postalCode) || "Calculá el envío para seguir.";
@@ -21,27 +45,155 @@ export function validarEnvio(envio) {
     return errs;
   }
   if (opcion.type === "branch" && !envio.branchId) errs.branchId = "Elegí una sucursal.";
-  if (opcion.type === "home") {
-    const a = envio.address;
-    const campos = {
-      street: validarRequerido(a.street, "La calle"),
-      number: validarRequerido(a.number, "La altura"),
-      city: validarRequerido(a.city, "La localidad"),
-      province: validarRequerido(a.province, "La provincia"),
-    };
-    Object.entries(campos).forEach(([k, v]) => {
-      if (v) errs[`address.${k}`] = v;
-    });
-  }
+  if (opcion.type === "home") Object.assign(errs, erroresDomicilio(envio.address));
   return errs;
 }
 
-function plazo(etaDays) {
-  if (!etaDays) return null;
-  return `Llega en ${etaDays.min} a ${etaDays.max} días hábiles`;
+function plazo(o) {
+  if (o.etaTexto) return `Llega en ${o.etaTexto}`;
+  if (!o.etaDays) return null;
+  return `Llega en ${o.etaDays.min} a ${o.etaDays.max} días hábiles`;
 }
 
-export function PasoEnvio({ value, onChange, errores, setErrores, items }) {
+/** Opciones de envío cotizadas (radio). */
+function OpcionesEnvio({ value, errores, onElegir }) {
+  return (
+    <fieldset aria-describedby={errores.optionId ? "optionId-error" : undefined}>
+      <legend className="text-sm font-medium text-azul-petroleo">¿Cómo querés recibirlo?</legend>
+      <div className="mt-2 flex flex-col gap-2">
+        {value.quote.options.map((o) => (
+          <label key={o.id} className="opcion-radio">
+            <input
+              type="radio"
+              name="opcion-envio"
+              checked={value.optionId === o.id}
+              onChange={() => onElegir(o)}
+              className="mt-1 accent-celeste-cielo"
+            />
+            <span className="flex-1">
+              <span className="flex justify-between gap-3 font-medium text-azul-petroleo">
+                <span>{o.name}</span>
+                <span>{o.price === 0 ? "Sin cargo" : formatPrecio(o.price)}</span>
+              </span>
+              <span className="block text-sm">{[o.carrier, plazo(o), o.address].filter(Boolean).join(" · ")}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {errores.optionId ? (
+        <p id="optionId-error" className="campo-error">
+          {errores.optionId}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
+/**
+ * Backend real: Andreani a domicilio. La cotización necesita el domicilio completo y los datos
+ * del comprador; si cambia algo del domicilio, hay que volver a calcular.
+ */
+function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, comprador }) {
+  const [cotizando, setCotizando] = useState(false);
+  const cambiar = (patch) => onChange({ ...value, ...patch, quote: null, optionId: "" });
+  const setAddress = (key) => (e) => cambiar({ address: { ...value.address, [key]: e.target.value } });
+
+  async function cotizar(e) {
+    e.preventDefault();
+    const errs = erroresDomicilio(value.address);
+    const cp = validarCodigoPostal(value.postalCode);
+    if (cp) errs.postalCode = cp;
+    setErrores(errs);
+    if (Object.keys(errs).length) {
+      window.setTimeout(() => document.querySelector("[aria-invalid='true']")?.focus(), 0);
+      return;
+    }
+    setCotizando(true);
+    try {
+      const quote = await shippingService.quote({
+        items: items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+        buyer: comprador,
+        postalCode: value.postalCode,
+        address: value.address,
+      });
+      /* Si hay una sola opción, queda elegida. */
+      onChange({ ...value, quote, optionId: quote.options.length === 1 ? quote.options[0].id : "" });
+    } catch (error) {
+      onChange({ ...value, quote: null, optionId: "" });
+      setErrores({ cotizar: error.code === "SHIPPING_UNAVAILABLE" ? `${error.message} Revisá los datos o probá con otra dirección.` : error.message });
+    } finally {
+      setCotizando(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-col gap-6">
+      <form onSubmit={cotizar} className="flex flex-col gap-4" noValidate>
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-2 text-sm font-medium text-azul-petroleo">¿A dónde te lo mandamos?</legend>
+          <Campo id="street" label="Calle" required autoComplete="address-line1" value={value.address.street} onChange={setAddress("street")} error={errores["address.street"]} />
+          <Campo id="number" label="Altura" required inputMode="numeric" value={value.address.number} onChange={setAddress("number")} error={errores["address.number"]} />
+          <Campo id="apartment" label="Piso / depto (opcional)" autoComplete="address-line2" value={value.address.apartment} onChange={setAddress("apartment")} />
+          <Campo id="city" label="Localidad" required autoComplete="address-level2" value={value.address.city} onChange={setAddress("city")} error={errores["address.city"]} />
+          <Campo
+            id="province"
+            label="Provincia"
+            as="select"
+            required
+            autoComplete="address-level1"
+            value={value.address.province}
+            onChange={setAddress("province")}
+            error={errores["address.province"]}
+          >
+            <option value="">Elegí una provincia</option>
+            {PROVINCIAS.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </Campo>
+          <Campo
+            id="postalCode"
+            label="Código postal"
+            required
+            autoComplete="postal-code"
+            value={value.postalCode}
+            onChange={(e) => cambiar({ postalCode: e.target.value })}
+            error={errores.postalCode}
+          />
+        </fieldset>
+        <div>
+          <Boton type="submit" disabled={cotizando} className="disabled:opacity-60">
+            {cotizando ? "Calculando…" : value.quote ? "Volver a calcular" : "Calcular envío"}
+          </Boton>
+        </div>
+        {errores.cotizar ? (
+          <p className="campo-error" role="alert">
+            {errores.cotizar}
+          </p>
+        ) : null}
+      </form>
+
+      {value.quote ? (
+        <OpcionesEnvio
+          value={value}
+          errores={errores}
+          onElegir={(o) => {
+            onChange({ ...value, optionId: o.id });
+            setErrores({});
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export function PasoEnvio(props) {
+  if (SHOP_CAPS.cotizaConDomicilio) return <PasoEnvioDomicilio {...props} />;
+  return <PasoEnvioPorCodigoPostal {...props} />;
+}
+
+function PasoEnvioPorCodigoPostal({ value, onChange, errores, setErrores, items }) {
   const [cotizando, setCotizando] = useState(false);
   const [cargandoSucursales, setCargandoSucursales] = useState(false);
   const [errorSucursales, setErrorSucursales] = useState(null);
@@ -124,38 +276,7 @@ export function PasoEnvio({ value, onChange, errores, setErrores, items }) {
         </p>
       ) : null}
 
-      {value.quote ? (
-        <fieldset aria-describedby={errores.optionId ? "optionId-error" : undefined}>
-          <legend className="text-sm font-medium text-azul-petroleo">¿Cómo querés recibirlo?</legend>
-          <div className="mt-2 flex flex-col gap-2">
-            {value.quote.options.map((o) => (
-              <label key={o.id} className="opcion-radio">
-                <input
-                  type="radio"
-                  name="opcion-envio"
-                  checked={value.optionId === o.id}
-                  onChange={() => elegirOpcion(o)}
-                  className="mt-1 accent-celeste-cielo"
-                />
-                <span className="flex-1">
-                  <span className="flex justify-between gap-3 font-medium text-azul-petroleo">
-                    <span>{o.name}</span>
-                    <span>{o.price === 0 ? "Sin cargo" : formatPrecio(o.price)}</span>
-                  </span>
-                  <span className="block text-sm">
-                    {[o.carrier, plazo(o.etaDays), o.address].filter(Boolean).join(" · ")}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-          {errores.optionId ? (
-            <p id="optionId-error" className="campo-error">
-              {errores.optionId}
-            </p>
-          ) : null}
-        </fieldset>
-      ) : null}
+      {value.quote ? <OpcionesEnvio value={value} errores={errores} onElegir={elegirOpcion} /> : null}
 
       {opcion?.type === "branch" ? (
         <fieldset aria-describedby={errores.branchId ? "branchId-error" : undefined}>

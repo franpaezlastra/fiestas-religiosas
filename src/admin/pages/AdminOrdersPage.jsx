@@ -76,15 +76,27 @@ const ESTADOS_REINTEGRO = { pending: "pendiente", processing: "en proceso", proc
 const REINTEGRABLES = ["paid", "preparing", "shipped", "delivered"];
 
 function envioResumen(order) {
-  if (!order.shipping) return SHOP_CAPS.envio ? "Digital" : "A coordinar";
+  /* Backend real: todo es libro en papel; un pedido sin cotización (anterior a Envia) se coordina a mano. */
+  if (!order.shipping) return SHOP_CAPS.envio && !SHOP_CAPS.cotizaConDomicilio ? "Digital" : "A coordinar";
   if (order.shipping.type === "pickup") return "Retiro";
   return order.shipping.type === "branch" ? "Sucursal" : "Domicilio";
 }
 
-/* Estados que el backend nunca asigna si no hay cambio de estado (backend-preview: PREPARING,
-   SHIPPED y DELIVERED existen en el enum pero nada los pone). Sin esa capacidad no se ofrecen. */
-const SOLO_CON_CAMBIO_DE_ESTADO = ["preparing", "shipped", "delivered"];
-const estadoVisible = (st) => SHOP_CAPS.cambioDeEstado || !SOLO_CON_CAMBIO_DE_ESTADO.includes(st);
+/* Estados que el backend solo asigna con cambio de estado o con envíos: generar la etiqueta pasa
+   el pedido a PREPARING y "marcar enviado" a SHIPPED. DELIVERED no lo asigna nada todavía. */
+const ESTADOS_DE_ENVIO = ["preparing", "shipped"];
+const estadoVisible = (st) =>
+  SHOP_CAPS.cambioDeEstado ||
+  (SHOP_CAPS.enviosAndreani && ESTADOS_DE_ENVIO.includes(st)) ||
+  !["preparing", "shipped", "delivered"].includes(st);
+
+/** Avisos según cómo quedó el intento de etiqueta en Envia. */
+const AVISO_ENVIO = {
+  CREATING: "Se está generando la etiqueta. Actualizá en un momento.",
+  REVIEW_REQUIRED:
+    "Envia no confirmó si creó la etiqueta. Revisá este pedido en el panel de Envia antes de hacer otra cosa, para no pagar dos etiquetas.",
+  FAILED: "Envia rechazó la etiqueta. Revisá el domicilio y probá de nuevo.",
+};
 
 /* Estados que se muestran en las tarjetas de arriba */
 const TARJETAS = [
@@ -179,13 +191,55 @@ export function AdminOrdersPage() {
   }
 
   async function generarEnvio() {
+    if (!USE_MOCKS) {
+      const ok = await confirm.ask({
+        title: "Generar etiqueta de Andreani",
+        message: `Se compra la etiqueta del pedido ${selected.number} en Envia y se le manda el seguimiento al comprador por email.`,
+        confirmLabel: "Generar etiqueta",
+      });
+      if (!ok) return;
+    }
     setBusy("envio");
     try {
       const order = await dispatch(createOrderShipment(selected.id)).unwrap();
       toast.push({
         type: "success",
-        message: `Envío generado. Seguimiento: ${order.shipping.trackingNumber}`,
+        message: order.shipping?.trackingNumber ? `Envío generado. Seguimiento: ${order.shipping.trackingNumber}` : "Envío generado.",
       });
+      cargar();
+    } catch (err) {
+      toast.push({ type: "error", message: err.message });
+      cargar(); /* el intento puede haber quedado en revisión o rechazado: se muestra el aviso */
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function reenviarSeguimiento() {
+    setBusy("email");
+    try {
+      await adminOrdersService.resendTracking(selected.id);
+      toast.push({ type: "success", message: `Le mandamos el seguimiento a ${selected.buyer.email}.` });
+      cargar();
+    } catch (err) {
+      toast.push({ type: "error", message: err.message });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function marcarEnviado() {
+    const ok = await confirm.ask({
+      title: "Marcar como enviado",
+      message: `¿Ya entregaste el paquete del pedido ${selected.number} en Andreani?`,
+      confirmLabel: "Sí, ya lo despaché",
+    });
+    if (!ok) return;
+    setBusy("despacho");
+    try {
+      await adminOrdersService.dispatch(selected.id);
+      toast.push({ type: "success", message: `Pedido ${selected.number}: enviado.` });
+      cargar();
     } catch (err) {
       toast.push({ type: "error", message: err.message });
     } finally {
@@ -467,14 +521,33 @@ export function AdminOrdersPage() {
                 <p>{selected.shipping.optionName}</p>
                 <p className="text-[var(--admin-text-muted)]">
                   {selected.shipping.type === "home" && selected.shipping.address
-                    ? `${selected.shipping.address.street} ${selected.shipping.address.number} ${selected.shipping.address.apartment || ""}, ${selected.shipping.address.city}, ${selected.shipping.address.province} (CP ${selected.shipping.postalCode})`
+                    ? `${[selected.shipping.address.street, selected.shipping.address.number, selected.shipping.address.apartment].filter(Boolean).join(" ")}, ${[...new Set([selected.shipping.address.city, selected.shipping.address.province])].join(", ")} (CP ${selected.shipping.postalCode})`
                     : selected.shipping.type === "branch"
                       ? `${selected.shipping.branch?.name} — ${selected.shipping.branch?.address}`
                       : selected.shipping.pickupAddress}
                 </p>
                 {selected.shipping.trackingNumber ? (
                   <p className="mt-1">
-                    Seguimiento Andreani: <strong>{selected.shipping.trackingNumber}</strong>
+                    Seguimiento Andreani:{" "}
+                    {selected.shipping.trackingUrl ? (
+                      <a href={selected.shipping.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                        {selected.shipping.trackingNumber}
+                      </a>
+                    ) : (
+                      <strong>{selected.shipping.trackingNumber}</strong>
+                    )}
+                  </p>
+                ) : null}
+                {AVISO_ENVIO[selected.shipping.shipmentStatus] ? (
+                  <p className="mt-2 text-sm text-[var(--admin-text-muted)]" role="status">
+                    {AVISO_ENVIO[selected.shipping.shipmentStatus]}
+                  </p>
+                ) : null}
+                {selected.shipping.trackingNumber && SHOP_CAPS.reenviarSeguimiento ? (
+                  <p className="mt-1 text-sm text-[var(--admin-text-muted)]">
+                    {selected.shipping.trackingEmailSentAt
+                      ? `Email de seguimiento enviado ${formatFecha(selected.shipping.trackingEmailSentAt)}.`
+                      : "El email con el seguimiento todavía no salió."}
                   </p>
                 ) : null}
                 {tieneEnvioAndreani ? (
@@ -482,7 +555,11 @@ export function AdminOrdersPage() {
                     {!selected.shipping.trackingNumber ? (
                       <AdminButton
                         onClick={generarEnvio}
-                        disabled={busy != null || !["paid", "preparing"].includes(selected.status)}
+                        disabled={
+                          busy != null ||
+                          !["paid", "preparing"].includes(selected.status) ||
+                          ["CREATING", "REVIEW_REQUIRED"].includes(selected.shipping.shipmentStatus)
+                        }
                         title={
                           ["paid", "preparing"].includes(selected.status)
                             ? undefined
@@ -495,6 +572,16 @@ export function AdminOrdersPage() {
                     {selected.shipping.labelAvailable ? (
                       <AdminButton variante="secondary" onClick={descargarEtiqueta} disabled={busy != null}>
                         {busy === "etiqueta" ? "Descargando…" : "Descargar etiqueta"}
+                      </AdminButton>
+                    ) : null}
+                    {selected.shipping.trackingNumber && SHOP_CAPS.reenviarSeguimiento && !selected.shipping.trackingEmailSentAt ? (
+                      <AdminButton variante="secondary" onClick={reenviarSeguimiento} disabled={busy != null}>
+                        {busy === "email" ? "Enviando…" : "Reenviar email de seguimiento"}
+                      </AdminButton>
+                    ) : null}
+                    {!SHOP_CAPS.cambioDeEstado && selected.status === "preparing" && selected.shipping.trackingNumber ? (
+                      <AdminButton onClick={marcarEnviado} disabled={busy != null}>
+                        {busy === "despacho" ? "Guardando…" : "Marcar como enviado"}
                       </AdminButton>
                     ) : null}
                   </div>
@@ -523,11 +610,13 @@ export function AdminOrdersPage() {
               </section>
             ) : null}
 
-            {!selected.shipping && !SHOP_CAPS.envio ? (
+            {!selected.shipping && (!SHOP_CAPS.envio || SHOP_CAPS.cotizaConDomicilio) ? (
               <section>
                 <h3 className="mb-2 font-semibold">Envío</h3>
                 <p className="text-[var(--admin-text-muted)]">
-                  A coordinar con el comprador por email o teléfono: el checkout todavía no pide dirección.
+                  {SHOP_CAPS.cotizaConDomicilio
+                    ? "Este pedido no tiene domicilio cotizado (es anterior al envío con Andreani): coordiná la entrega con el comprador por email o teléfono."
+                    : "A coordinar con el comprador por email o teléfono: el checkout todavía no pide dirección."}
                 </p>
               </section>
             ) : null}

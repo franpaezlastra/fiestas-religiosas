@@ -3419,39 +3419,39 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/shop/shopApi.js:405",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:544",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:405"
+        "src/services/shop/shopApi.js:544"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:406"
+          "en": "src/services/shop/shopApi.js:545"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:406"
+          "en": "src/services/shop/shopApi.js:545"
         },
         {
           "campo": "length",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:407"
+          "en": "src/services/shop/shopApi.js:546"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:407"
+          "en": "src/services/shop/shopApi.js:546"
         },
         {
           "campo": "pagination",
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:407"
+          "en": "src/services/shop/shopApi.js:546"
         }
       ]
     },
@@ -3470,11 +3470,11 @@
       "multipart": null,
       "headers": [],
       "raw": true,
-      "ubicacion": "src/services/shop/shopApi.js:415",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:554",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:415"
+        "src/services/shop/shopApi.js:554"
       ],
       "lecturas": [
         {
@@ -3482,7 +3482,7 @@
           "sub": "total",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:416"
+          "en": "src/services/shop/shopApi.js:555"
         }
       ]
     },
@@ -3497,148 +3497,525 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:421",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:560",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:421"
+        "src/services/shop/shopApi.js:560"
       ],
       "lecturas": [
         {
+          "campo": "shippingDetails",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:271"
+        },
+        {
+          "campo": "shipment",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:273"
+        },
+        {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:244"
+          "en": "src/services/shop/shopApi.js:382"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:245"
+          "en": "src/services/shop/shopApi.js:383"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:246"
+          "en": "src/services/shop/shopApi.js:384"
         },
         {
           "campo": "payment",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:247"
+          "en": "src/services/shop/shopApi.js:385"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:247"
+          "en": "src/services/shop/shopApi.js:385"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:248"
+          "en": "src/services/shop/shopApi.js:386"
         },
         {
           "campo": "payment",
           "sub": "approvedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:249"
+          "en": "src/services/shop/shopApi.js:387"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:250"
+          "en": "src/services/shop/shopApi.js:388"
         },
         {
           "campo": "customerFirstName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:252"
+          "en": "src/services/shop/shopApi.js:390"
         },
         {
           "campo": "customerLastName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:253"
+          "en": "src/services/shop/shopApi.js:391"
         },
         {
           "campo": "customerEmail",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:254"
+          "en": "src/services/shop/shopApi.js:392"
         },
         {
           "campo": "customerPhone",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:255"
+          "en": "src/services/shop/shopApi.js:393"
         },
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:258"
+          "en": "src/services/shop/shopApi.js:396"
         },
         {
           "campo": "subtotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:271"
+          "en": "src/services/shop/shopApi.js:409"
         },
         {
           "campo": "discountTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:272"
+          "en": "src/services/shop/shopApi.js:410"
         },
         {
           "campo": "shippingTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:273"
+          "en": "src/services/shop/shopApi.js:411"
         },
         {
           "campo": "total",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:274"
+          "en": "src/services/shop/shopApi.js:412"
         },
         {
           "campo": "currency",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:275"
+          "en": "src/services/shop/shopApi.js:413"
         },
         {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:276"
+          "en": "src/services/shop/shopApi.js:414"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:278"
+          "en": "src/services/shop/shopApi.js:416"
         },
         {
           "campo": "payment",
           "sub": "providerStatus",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:279"
+          "en": "src/services/shop/shopApi.js:417"
         },
         {
           "campo": "payment",
           "sub": "providerStatusDetail",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:280"
+          "en": "src/services/shop/shopApi.js:418"
         },
         {
           "campo": "payment",
           "sub": "amount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:281"
+          "en": "src/services/shop/shopApi.js:419"
         },
         {
           "campo": "payment",
           "sub": "paidAmount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:282"
+          "en": "src/services/shop/shopApi.js:420"
         },
         {
           "campo": "payment",
           "sub": "refunds",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:283"
+          "en": "src/services/shop/shopApi.js:421"
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/admin/orders/{}",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:582",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:582"
+      ],
+      "lecturas": [
+        {
+          "campo": "shippingDetails",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:271"
+        },
+        {
+          "campo": "shipment",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:273"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:382"
+        },
+        {
+          "campo": "orderNumber",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:383"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:384"
+        },
+        {
+          "campo": "payment",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:386"
+        },
+        {
+          "campo": "payment",
+          "sub": "approvedAt",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:387"
+        },
+        {
+          "campo": "expiresAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:388"
+        },
+        {
+          "campo": "customerFirstName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:390"
+        },
+        {
+          "campo": "customerLastName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:391"
+        },
+        {
+          "campo": "customerEmail",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:392"
+        },
+        {
+          "campo": "customerPhone",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:393"
+        },
+        {
+          "campo": "items",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:396"
+        },
+        {
+          "campo": "subtotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:409"
+        },
+        {
+          "campo": "discountTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:410"
+        },
+        {
+          "campo": "shippingTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:411"
+        },
+        {
+          "campo": "total",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:412"
+        },
+        {
+          "campo": "currency",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:413"
+        },
+        {
+          "campo": "payment",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:414"
+        },
+        {
+          "campo": "payment",
+          "sub": "status",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:416"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatus",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:417"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatusDetail",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:418"
+        },
+        {
+          "campo": "payment",
+          "sub": "amount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:419"
+        },
+        {
+          "campo": "payment",
+          "sub": "paidAmount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:420"
+        },
+        {
+          "campo": "payment",
+          "sub": "refunds",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:421"
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/admin/orders/{}",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:585",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:585"
+      ],
+      "lecturas": [
+        {
+          "campo": "shipment",
+          "sub": "labelUrl",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:586"
+        },
+        {
+          "campo": "shipment",
+          "sub": "labelUrl",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:587"
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "metodoImplicito": true,
+      "path": "/admin/orders/{}",
+      "query": {
+        "claves": []
+      },
+      "body": null,
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:591",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:591"
+      ],
+      "lecturas": [
+        {
+          "campo": "shippingDetails",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:271"
+        },
+        {
+          "campo": "shipment",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:273"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:382"
+        },
+        {
+          "campo": "orderNumber",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:383"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:384"
+        },
+        {
+          "campo": "payment",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:386"
+        },
+        {
+          "campo": "payment",
+          "sub": "approvedAt",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:387"
+        },
+        {
+          "campo": "expiresAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:388"
+        },
+        {
+          "campo": "customerFirstName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:390"
+        },
+        {
+          "campo": "customerLastName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:391"
+        },
+        {
+          "campo": "customerEmail",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:392"
+        },
+        {
+          "campo": "customerPhone",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:393"
+        },
+        {
+          "campo": "items",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:396"
+        },
+        {
+          "campo": "subtotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:409"
+        },
+        {
+          "campo": "discountTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:410"
+        },
+        {
+          "campo": "shippingTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:411"
+        },
+        {
+          "campo": "total",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:412"
+        },
+        {
+          "campo": "currency",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:413"
+        },
+        {
+          "campo": "payment",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:414"
+        },
+        {
+          "campo": "payment",
+          "sub": "status",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:416"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatus",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:417"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatusDetail",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:418"
+        },
+        {
+          "campo": "payment",
+          "sub": "amount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:419"
+        },
+        {
+          "campo": "payment",
+          "sub": "paidAmount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:420"
+        },
+        {
+          "campo": "payment",
+          "sub": "refunds",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:421"
         }
       ]
     },
@@ -3657,148 +4034,328 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:425",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:564",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:425"
+        "src/services/shop/shopApi.js:564"
       ],
       "lecturas": [
         {
+          "campo": "shippingDetails",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:271"
+        },
+        {
+          "campo": "shipment",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:273"
+        },
+        {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:244"
+          "en": "src/services/shop/shopApi.js:382"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:245"
+          "en": "src/services/shop/shopApi.js:383"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:246"
+          "en": "src/services/shop/shopApi.js:384"
         },
         {
           "campo": "payment",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:247"
+          "en": "src/services/shop/shopApi.js:385"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:247"
+          "en": "src/services/shop/shopApi.js:385"
         },
         {
           "campo": "createdAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:248"
+          "en": "src/services/shop/shopApi.js:386"
         },
         {
           "campo": "payment",
           "sub": "approvedAt",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:249"
+          "en": "src/services/shop/shopApi.js:387"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:250"
+          "en": "src/services/shop/shopApi.js:388"
         },
         {
           "campo": "customerFirstName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:252"
+          "en": "src/services/shop/shopApi.js:390"
         },
         {
           "campo": "customerLastName",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:253"
+          "en": "src/services/shop/shopApi.js:391"
         },
         {
           "campo": "customerEmail",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:254"
+          "en": "src/services/shop/shopApi.js:392"
         },
         {
           "campo": "customerPhone",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:255"
+          "en": "src/services/shop/shopApi.js:393"
         },
         {
           "campo": "items",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:258"
+          "en": "src/services/shop/shopApi.js:396"
         },
         {
           "campo": "subtotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:271"
+          "en": "src/services/shop/shopApi.js:409"
         },
         {
           "campo": "discountTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:272"
+          "en": "src/services/shop/shopApi.js:410"
         },
         {
           "campo": "shippingTotal",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:273"
+          "en": "src/services/shop/shopApi.js:411"
         },
         {
           "campo": "total",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:274"
+          "en": "src/services/shop/shopApi.js:412"
         },
         {
           "campo": "currency",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:275"
+          "en": "src/services/shop/shopApi.js:413"
         },
         {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:276"
+          "en": "src/services/shop/shopApi.js:414"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:278"
+          "en": "src/services/shop/shopApi.js:416"
         },
         {
           "campo": "payment",
           "sub": "providerStatus",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:279"
+          "en": "src/services/shop/shopApi.js:417"
         },
         {
           "campo": "payment",
           "sub": "providerStatusDetail",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:280"
+          "en": "src/services/shop/shopApi.js:418"
         },
         {
           "campo": "payment",
           "sub": "amount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:281"
+          "en": "src/services/shop/shopApi.js:419"
         },
         {
           "campo": "payment",
           "sub": "paidAmount",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:282"
+          "en": "src/services/shop/shopApi.js:420"
         },
         {
           "campo": "payment",
           "sub": "refunds",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:283"
+          "en": "src/services/shop/shopApi.js:421"
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "path": "/admin/orders/{}/dispatch",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {}
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:594",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:594"
+      ],
+      "lecturas": [
+        {
+          "campo": "shippingDetails",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:271"
+        },
+        {
+          "campo": "shipment",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:273"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:382"
+        },
+        {
+          "campo": "orderNumber",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:383"
+        },
+        {
+          "campo": "id",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:384"
+        },
+        {
+          "campo": "payment",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "status",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:385"
+        },
+        {
+          "campo": "createdAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:386"
+        },
+        {
+          "campo": "payment",
+          "sub": "approvedAt",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:387"
+        },
+        {
+          "campo": "expiresAt",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:388"
+        },
+        {
+          "campo": "customerFirstName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:390"
+        },
+        {
+          "campo": "customerLastName",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:391"
+        },
+        {
+          "campo": "customerEmail",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:392"
+        },
+        {
+          "campo": "customerPhone",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:393"
+        },
+        {
+          "campo": "items",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:396"
+        },
+        {
+          "campo": "subtotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:409"
+        },
+        {
+          "campo": "discountTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:410"
+        },
+        {
+          "campo": "shippingTotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:411"
+        },
+        {
+          "campo": "total",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:412"
+        },
+        {
+          "campo": "currency",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:413"
+        },
+        {
+          "campo": "payment",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:414"
+        },
+        {
+          "campo": "payment",
+          "sub": "status",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:416"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatus",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:417"
+        },
+        {
+          "campo": "payment",
+          "sub": "providerStatusDetail",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:418"
+        },
+        {
+          "campo": "payment",
+          "sub": "amount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:419"
+        },
+        {
+          "campo": "payment",
+          "sub": "paidAmount",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:420"
+        },
+        {
+          "campo": "payment",
+          "sub": "refunds",
+          "defensiva": false,
+          "conRespaldo": true,
+          "en": "src/services/shop/shopApi.js:421"
         }
       ]
     },
@@ -3827,11 +4384,53 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:431",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:570",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:430 ← src/admin/pages/AdminOrdersPage.jsx:243"
+        "src/services/shop/shopApi.js:569 ← src/admin/pages/AdminOrdersPage.jsx:297"
+      ],
+      "lecturas": []
+    },
+    {
+      "metodo": "POST",
+      "path": "/admin/orders/{}/shipment",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {}
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:581",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:581"
+      ],
+      "lecturas": []
+    },
+    {
+      "metodo": "POST",
+      "path": "/admin/orders/{}/shipment/notification",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {}
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:590",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:590"
       ],
       "lecturas": []
     },
@@ -4567,17 +5166,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:346",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:485",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:346"
+        "src/services/shop/shopApi.js:485"
       ],
       "lecturas": [
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:346"
+          "en": "src/services/shop/shopApi.js:485"
         }
       ]
     },
@@ -4664,121 +5263,121 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:349",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:488",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:349 ← src/redux/slices/shopSlice.js:99 ← src/admin/pages/AdminShopProductsPage.jsx:346"
+        "src/services/shop/shopApi.js:488 ← src/redux/slices/shopSlice.js:99 ← src/admin/pages/AdminShopProductsPage.jsx:346"
       ],
       "lecturas": [
         {
           "campo": "book",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "sku",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "book",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:134"
+          "en": "src/services/shop/shopApi.js:166"
         },
         {
           "campo": "isActive",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "isAvailable",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "stock",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:137"
+          "en": "src/services/shop/shopApi.js:169"
         },
         {
           "campo": "sku",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:140"
+          "en": "src/services/shop/shopApi.js:172"
         },
         {
           "campo": "price",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:142"
+          "en": "src/services/shop/shopApi.js:174"
         },
         {
           "campo": "stock",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:144"
+          "en": "src/services/shop/shopApi.js:176"
         },
         {
           "campo": "weightGrams",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:147"
+          "en": "src/services/shop/shopApi.js:179"
         },
         {
           "campo": "heightCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "lengthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "widthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:153"
+          "en": "src/services/shop/shopApi.js:185"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:154"
+          "en": "src/services/shop/shopApi.js:186"
         },
         {
           "campo": "isActive",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:160"
+          "en": "src/services/shop/shopApi.js:192"
         },
         {
           "campo": "isActive",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:161"
+          "en": "src/services/shop/shopApi.js:193"
         },
         {
           "campo": "book",
           "sub": "id",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "bookId",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "currency",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:171"
+          "en": "src/services/shop/shopApi.js:203"
         }
       ]
     },
@@ -4866,121 +5465,121 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:352",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:491",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:352 ← src/redux/slices/shopSlice.js:110 ← src/admin/pages/AdminShopProductsPage.jsx:347"
+        "src/services/shop/shopApi.js:491 ← src/redux/slices/shopSlice.js:110 ← src/admin/pages/AdminShopProductsPage.jsx:347"
       ],
       "lecturas": [
         {
           "campo": "book",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "sku",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "book",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:134"
+          "en": "src/services/shop/shopApi.js:166"
         },
         {
           "campo": "isActive",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "isAvailable",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "stock",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:137"
+          "en": "src/services/shop/shopApi.js:169"
         },
         {
           "campo": "sku",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:140"
+          "en": "src/services/shop/shopApi.js:172"
         },
         {
           "campo": "price",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:142"
+          "en": "src/services/shop/shopApi.js:174"
         },
         {
           "campo": "stock",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:144"
+          "en": "src/services/shop/shopApi.js:176"
         },
         {
           "campo": "weightGrams",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:147"
+          "en": "src/services/shop/shopApi.js:179"
         },
         {
           "campo": "heightCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "lengthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "widthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:153"
+          "en": "src/services/shop/shopApi.js:185"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:154"
+          "en": "src/services/shop/shopApi.js:186"
         },
         {
           "campo": "isActive",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:160"
+          "en": "src/services/shop/shopApi.js:192"
         },
         {
           "campo": "isActive",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:161"
+          "en": "src/services/shop/shopApi.js:193"
         },
         {
           "campo": "book",
           "sub": "id",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "bookId",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "currency",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:171"
+          "en": "src/services/shop/shopApi.js:203"
         }
       ]
     },
@@ -5002,11 +5601,11 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:356",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:495",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:356"
+        "src/services/shop/shopApi.js:495"
       ],
       "lecturas": []
     },
@@ -5039,121 +5638,121 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:362",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:501",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:361"
+        "src/services/shop/shopApi.js:500"
       ],
       "lecturas": [
         {
           "campo": "book",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "sku",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:133"
+          "en": "src/services/shop/shopApi.js:165"
         },
         {
           "campo": "book",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:134"
+          "en": "src/services/shop/shopApi.js:166"
         },
         {
           "campo": "isActive",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "isAvailable",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "stock",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:135"
+          "en": "src/services/shop/shopApi.js:167"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:137"
+          "en": "src/services/shop/shopApi.js:169"
         },
         {
           "campo": "sku",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:140"
+          "en": "src/services/shop/shopApi.js:172"
         },
         {
           "campo": "price",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:142"
+          "en": "src/services/shop/shopApi.js:174"
         },
         {
           "campo": "stock",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:144"
+          "en": "src/services/shop/shopApi.js:176"
         },
         {
           "campo": "weightGrams",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:147"
+          "en": "src/services/shop/shopApi.js:179"
         },
         {
           "campo": "heightCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "lengthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "widthCm",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:149"
+          "en": "src/services/shop/shopApi.js:181"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:153"
+          "en": "src/services/shop/shopApi.js:185"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:154"
+          "en": "src/services/shop/shopApi.js:186"
         },
         {
           "campo": "isActive",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:160"
+          "en": "src/services/shop/shopApi.js:192"
         },
         {
           "campo": "isActive",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:161"
+          "en": "src/services/shop/shopApi.js:193"
         },
         {
           "campo": "book",
           "sub": "id",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "bookId",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:170"
+          "en": "src/services/shop/shopApi.js:202"
         },
         {
           "campo": "currency",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:171"
+          "en": "src/services/shop/shopApi.js:203"
         }
       ]
     },
@@ -5171,27 +5770,27 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:367",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:506",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:367"
+        "src/services/shop/shopApi.js:506"
       ],
       "lecturas": [
         {
           "campo": "Array.isArray",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:368"
+          "en": "src/services/shop/shopApi.js:507"
         },
         {
           "campo": "data",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:368"
+          "en": "src/services/shop/shopApi.js:507"
         },
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:368"
+          "en": "src/services/shop/shopApi.js:507"
         }
       ]
     },
@@ -7798,6 +8397,11 @@
                 }
               }
             }
+          },
+          "shippingQuoteId": {
+            "tipo": "desconocido",
+            "motivo": "propiedad optionId",
+            "opcional": true
           }
         }
       },
@@ -7806,37 +8410,135 @@
         "Idempotency-Key"
       ],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:298",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:436",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:297 ← src/features/checkout/PaginaCheckout.jsx:109"
+        "src/services/shop/shopApi.js:435 ← src/features/checkout/PaginaCheckout.jsx:114"
       ],
       "lecturas": [
         {
           "campo": "orderId",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:314"
+          "en": "src/services/shop/shopApi.js:453"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:315"
+          "en": "src/services/shop/shopApi.js:454"
         },
         {
           "campo": "orderId",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:316"
+          "en": "src/services/shop/shopApi.js:455"
         },
         {
           "campo": "checkoutUrl",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:318"
+          "en": "src/services/shop/shopApi.js:457"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:319"
+          "en": "src/services/shop/shopApi.js:458"
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "path": "/public/checkout/shipping-quotes",
+      "query": {
+        "claves": []
+      },
+      "body": {
+        "tipo": "objeto",
+        "campos": {
+          "customer": {
+            "tipo": "objeto",
+            "campos": {
+              "email": {
+                "tipo": "string"
+              },
+              "firstName": {
+                "tipo": "string"
+              },
+              "lastName": {
+                "tipo": "string"
+              },
+              "phone": {
+                "tipo": "string"
+              }
+            }
+          },
+          "destination": {
+            "tipo": "objeto",
+            "campos": {
+              "city": {
+                "tipo": "string"
+              },
+              "number": {
+                "tipo": "string"
+              },
+              "postalCode": {
+                "tipo": "string"
+              },
+              "state": {
+                "tipo": "desconocido",
+                "motivo": "acceso calculado"
+              },
+              "street": {
+                "tipo": "string"
+              }
+            }
+          },
+          "items": {
+            "tipo": "lista",
+            "elemento": {
+              "tipo": "objeto",
+              "campos": {
+                "productId": {
+                  "tipo": "desconocido",
+                  "motivo": "propiedad variantId"
+                },
+                "quantity": {
+                  "tipo": "desconocido",
+                  "motivo": "propiedad quantity"
+                }
+              }
+            }
+          }
+        }
+      },
+      "multipart": null,
+      "headers": [],
+      "raw": false,
+      "ubicacion": "src/services/shop/shopApi.js:308",
+      "transporte": "src/services/shop/shopApi.js:129",
+      "flag": null,
+      "origenes": [
+        "src/services/shop/shopApi.js:307"
+      ],
+      "lecturas": [
+        {
+          "campo": "Array.isArray",
+          "defensiva": true,
+          "en": "src/services/shop/shopApi.js:326"
+        },
+        {
+          "campo": "length",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:327"
+        },
+        {
+          "campo": "[i]",
+          "sub": "subtotal",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:333"
+        },
+        {
+          "campo": "map",
+          "defensiva": false,
+          "en": "src/services/shop/shopApi.js:335"
         }
       ]
     },
@@ -8226,69 +8928,69 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:322",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:461",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:322"
+        "src/services/shop/shopApi.js:461"
       ],
       "lecturas": [
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:226"
+          "en": "src/services/shop/shopApi.js:364"
         },
         {
           "campo": "orderNumber",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:227"
+          "en": "src/services/shop/shopApi.js:365"
         },
         {
           "campo": "id",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:228"
+          "en": "src/services/shop/shopApi.js:366"
         },
         {
           "campo": "payment",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:229"
+          "en": "src/services/shop/shopApi.js:367"
         },
         {
           "campo": "status",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:229"
+          "en": "src/services/shop/shopApi.js:367"
         },
         {
           "campo": "total",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:230"
+          "en": "src/services/shop/shopApi.js:368"
         },
         {
           "campo": "currency",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:231"
+          "en": "src/services/shop/shopApi.js:369"
         },
         {
           "campo": "expiresAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:232"
+          "en": "src/services/shop/shopApi.js:370"
         },
         {
           "campo": "updatedAt",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:233"
+          "en": "src/services/shop/shopApi.js:371"
         },
         {
           "campo": "payment",
           "defensiva": true,
-          "en": "src/services/shop/shopApi.js:234"
+          "en": "src/services/shop/shopApi.js:372"
         },
         {
           "campo": "payment",
           "sub": "status",
           "defensiva": false,
           "conRespaldo": true,
-          "en": "src/services/shop/shopApi.js:234"
+          "en": "src/services/shop/shopApi.js:372"
         }
       ]
     },
@@ -8417,17 +9119,17 @@
       "multipart": null,
       "headers": [],
       "raw": false,
-      "ubicacion": "src/services/shop/shopApi.js:175",
-      "transporte": "src/services/shop/shopApi.js:102",
+      "ubicacion": "src/services/shop/shopApi.js:207",
+      "transporte": "src/services/shop/shopApi.js:129",
       "flag": null,
       "origenes": [
-        "src/services/shop/shopApi.js:175"
+        "src/services/shop/shopApi.js:207"
       ],
       "lecturas": [
         {
           "campo": "map",
           "defensiva": false,
-          "en": "src/services/shop/shopApi.js:175"
+          "en": "src/services/shop/shopApi.js:207"
         }
       ]
     },
