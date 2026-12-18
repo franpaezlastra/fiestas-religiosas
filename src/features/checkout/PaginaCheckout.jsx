@@ -75,6 +75,9 @@ export function PaginaCheckout() {
   const nombrePaso = pasos[paso];
   const opcion = envio.quote?.options.find((o) => o.id === envio.optionId) || null;
   const costoEnvio = hasPhysical ? opcion?.price ?? null : 0;
+  /* Con el backend real, subtotal y total salen de la cotización (precios del catálogo, no del carrito guardado). */
+  const subtotalMostrado = opcion?.total != null && envio.quote?.subtotal != null ? envio.quote.subtotal : subtotal;
+  const totalMostrado = opcion?.total != null ? opcion.total : subtotal + (costoEnvio || 0);
 
   function siguiente() {
     const errs = nombrePaso === "Tus datos" ? validarComprador(comprador) : validarEnvio(envio);
@@ -127,7 +130,10 @@ export function PaginaCheckout() {
         });
         return;
       }
-      if (err.code === "SHIPPING_UNAVAILABLE") {
+      const recotizar =
+        err.code === "SHIPPING_UNAVAILABLE" ||
+        (SHOP_CAPS.cotizaConDomicilio && ["CHECKOUT_EXPIRED", "CHECKOUT_NOT_ACTIVE"].includes(err.code));
+      if (recotizar) {
         /* La cotización venció (15 min) o cambió: se vuelve a calcular, con una clave de pago nueva. */
         claveIntento.current = null;
         setEnvio((v) => ({ ...v, quote: null, optionId: "" }));
@@ -332,7 +338,7 @@ export function PaginaCheckout() {
           <dl className="mt-4 flex flex-col gap-1 border-t border-azul-logo/15 pt-3 text-sm">
             <div className="flex justify-between">
               <dt>Subtotal</dt>
-              <dd>{formatPrecio(subtotal)}</dd>
+              <dd>{formatPrecio(subtotalMostrado)}</dd>
             </div>
             {entregaACoordinar ? (
               <div className="flex justify-between">
@@ -348,7 +354,7 @@ export function PaginaCheckout() {
             ) : null}
             <div className="mt-2 flex justify-between text-base font-medium text-azul-petroleo">
               <dt>Total</dt>
-              <dd>{formatPrecio(subtotal + (costoEnvio || 0))}</dd>
+              <dd>{formatPrecio(totalMostrado)}</dd>
             </div>
           </dl>
         </aside>

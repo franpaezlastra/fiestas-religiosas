@@ -93,6 +93,24 @@ function OpcionesEnvio({ value, errores, onElegir }) {
  * Backend real: Andreani a domicilio. La cotización necesita el domicilio completo y los datos
  * del comprador; si cambia algo del domicilio, hay que volver a calcular.
  */
+/** Campo del formulario para cada ruta de error del backend (error.details de INVALID_REQUEST). */
+const CAMPO_DE_RUTA = {
+  "destination.street": "address.street",
+  "destination.number": "address.number",
+  "destination.city": "address.city",
+  "destination.state": "address.province",
+  "destination.postalCode": "postalCode",
+};
+
+function erroresDelBackend(error) {
+  const errs = {};
+  for (const d of Array.isArray(error.details) ? error.details : []) {
+    const campo = CAMPO_DE_RUTA[(d.path || []).join(".")];
+    if (campo && !errs[campo]) errs[campo] = "Revisá este dato.";
+  }
+  return errs;
+}
+
 function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, comprador }) {
   const [cotizando, setCotizando] = useState(false);
   const cambiar = (patch) => onChange({ ...value, ...patch, quote: null, optionId: "" });
@@ -120,7 +138,18 @@ function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, compr
       onChange({ ...value, quote, optionId: quote.options.length === 1 ? quote.options[0].id : "" });
     } catch (error) {
       onChange({ ...value, quote: null, optionId: "" });
-      setErrores({ cotizar: error.code === "SHIPPING_UNAVAILABLE" ? `${error.message} Revisá los datos o probá con otra dirección.` : error.message });
+      const campos = error.code === "INVALID_REQUEST" ? erroresDelBackend(error) : {};
+      setErrores({
+        ...campos,
+        cotizar:
+          error.code === "SHIPPING_UNAVAILABLE"
+            ? `${error.message} Revisá los datos o probá con otra dirección.`
+            : Object.keys(campos).length
+              ? "Revisá los datos marcados."
+              : error.code === "INVALID_REQUEST"
+                ? "Revisá tus datos del paso anterior (nombre, email y teléfono)."
+                : error.message,
+      });
     } finally {
       setCotizando(false);
     }

@@ -103,6 +103,7 @@ const MENSAJES = {
   CHECKOUT_FRONTEND_NOT_CONFIGURED: "La tienda todavía no está configurada para cobrar.",
   SHIPPING_QUOTE_INVALID: "La cotización del envío venció o cambió. Calculá el envío de nuevo.",
   SHIPPING_QUOTE_REQUIRED: "Calculá el envío antes de pagar.",
+  CHECKOUT_SHIPPING_MISMATCH: "El envío cambió desde el intento anterior. Calculá el envío de nuevo.",
   SHIPPING_RATE_UNAVAILABLE: "No pudimos calcular el envío en este momento. Probá de nuevo en un rato.",
   SHIPPING_NOT_CONFIGURED: "Los envíos todavía no están habilitados. Probá más tarde.",
   SHIPPING_DESTINATION_NUMBER_REQUIRED: "Falta la altura de la calle.",
@@ -120,7 +121,7 @@ const MENSAJES = {
 };
 
 /** Códigos del backend que obligan a volver al paso Envío y cotizar de nuevo. */
-const RECOTIZAR = ["SHIPPING_QUOTE_INVALID", "SHIPPING_QUOTE_REQUIRED"];
+const RECOTIZAR = ["SHIPPING_QUOTE_INVALID", "SHIPPING_QUOTE_REQUIRED", "CHECKOUT_SHIPPING_MISMATCH"];
 
 const SIN_STOCK = ["INSUFFICIENT_STOCK", "PRODUCT_NOT_ACTIVE", "PRODUCT_NOT_FOUND"];
 
