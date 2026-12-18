@@ -72,6 +72,45 @@ export function validarTelefono(value) {
     : "Ingresá el teléfono con código de área (ej. 381 4123456).";
 }
 
+/** Letra de cada provincia (ISO 3166-2:AR), como la pide el backend en `state`. */
+export const LETRA_PROVINCIA = {
+  "Buenos Aires": "B",
+  "Ciudad Autónoma de Buenos Aires": "C",
+  Catamarca: "K",
+  Chaco: "H",
+  Chubut: "U",
+  Córdoba: "X",
+  Corrientes: "W",
+  "Entre Ríos": "E",
+  Formosa: "P",
+  Jujuy: "Y",
+  "La Pampa": "L",
+  "La Rioja": "F",
+  Mendoza: "M",
+  Misiones: "N",
+  Neuquén: "Q",
+  "Río Negro": "R",
+  Salta: "A",
+  "San Juan": "J",
+  "San Luis": "D",
+  "Santa Cruz": "Z",
+  "Santa Fe": "S",
+  "Santiago del Estero": "G",
+  "Tierra del Fuego": "V",
+  Tucumán: "T",
+};
+
+/**
+ * El CPA (ej. T4107ABC) empieza con la letra de la provincia. Si no coincide, el envío se cotiza igual
+ * pero la etiqueta puede fallar después del pago. Con el CP de 4 números no se puede comprobar.
+ */
+export function validarCodigoPostalDeProvincia(cp, provincia) {
+  const v = String(cp || "").trim().toUpperCase();
+  const letra = LETRA_PROVINCIA[provincia];
+  if (!letra || !/^[A-Z]\d{4}[A-Z]{3}$/.test(v)) return null;
+  return v[0] === letra ? null : `Ese código postal es de otra provincia (empieza con ${v[0]}; ${provincia} usa ${letra}).`;
+}
+
 export function validarCodigoPostal(value) {
   const v = String(value || "").trim();
   if (!v) return "El código postal es obligatorio.";

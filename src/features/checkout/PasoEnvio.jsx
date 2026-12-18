@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { SHOP_CAPS, shippingService } from "../../services";
 import { Boton } from "../../components/ui/Boton";
 import { Campo } from "../../components/tienda/TiendaUI";
@@ -6,6 +7,7 @@ import {
   PROVINCIAS,
   formatPrecio,
   validarCodigoPostal,
+  validarCodigoPostalDeProvincia,
   validarRequerido,
 } from "../../utils/tienda";
 
@@ -27,7 +29,7 @@ function erroresDomicilio(a) {
 export function validarEnvio(envio) {
   if (SHOP_CAPS.cotizaConDomicilio) {
     const errs = erroresDomicilio(envio.address);
-    const cp = validarCodigoPostal(envio.postalCode);
+    const cp = validarCodigoPostal(envio.postalCode) || validarCodigoPostalDeProvincia(envio.postalCode, envio.address.province);
     if (cp) errs.postalCode = cp;
     if (Object.keys(errs).length) return errs;
     if (!envio.quote) return { cotizar: "Calculá el envío para seguir." };
@@ -119,7 +121,7 @@ function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, compr
   async function cotizar(e) {
     e.preventDefault();
     const errs = erroresDomicilio(value.address);
-    const cp = validarCodigoPostal(value.postalCode);
+    const cp = validarCodigoPostal(value.postalCode) || validarCodigoPostalDeProvincia(value.postalCode, value.address.province);
     if (cp) errs.postalCode = cp;
     setErrores(errs);
     if (Object.keys(errs).length) {
@@ -141,6 +143,7 @@ function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, compr
       const campos = error.code === "INVALID_REQUEST" ? erroresDelBackend(error) : {};
       setErrores({
         ...campos,
+        revisarCarrito: ["INSUFFICIENT_STOCK", "PRODUCT_NOT_ACTIVE", "PRODUCT_NOT_FOUND"].includes(error.code),
         cotizar:
           error.code === "SHIPPING_UNAVAILABLE"
             ? `${error.message} Revisá los datos o probá con otra dirección.`
@@ -199,6 +202,14 @@ function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, compr
         {errores.cotizar ? (
           <p className="campo-error" role="alert">
             {errores.cotizar}
+            {errores.revisarCarrito ? (
+              <>
+                {" "}
+                <Link to="/carrito" className="underline">
+                  Revisar el carrito
+                </Link>
+              </>
+            ) : null}
           </p>
         ) : null}
       </form>

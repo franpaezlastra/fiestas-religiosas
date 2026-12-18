@@ -1,5 +1,6 @@
 import { ApiError, api } from "../apiClient";
 import { cloudinaryUploadUrl } from "../../utils/cloudinary";
+import { LETRA_PROVINCIA } from "../../utils/tienda";
 
 /**
  * Tienda contra el backend real (rama preview del backend, Swagger en /docs).
@@ -237,33 +238,6 @@ export const shopService = {
   },
 };
 
-/** Letra de cada provincia (ISO 3166-2:AR), como la pide el backend en `state`. */
-const LETRA_PROVINCIA = {
-  "Buenos Aires": "B",
-  "Ciudad Autónoma de Buenos Aires": "C",
-  Catamarca: "K",
-  Chaco: "H",
-  Chubut: "U",
-  Córdoba: "X",
-  Corrientes: "W",
-  "Entre Ríos": "E",
-  Formosa: "P",
-  Jujuy: "Y",
-  "La Pampa": "L",
-  "La Rioja": "F",
-  Mendoza: "M",
-  Misiones: "N",
-  Neuquén: "Q",
-  "Río Negro": "R",
-  Salta: "A",
-  "San Juan": "J",
-  "San Luis": "D",
-  "Santa Cruz": "Z",
-  "Santa Fe": "S",
-  "Santiago del Estero": "G",
-  "Tierra del Fuego": "V",
-  Tucumán: "T",
-};
 
 const PROVINCIA_DE_LETRA = Object.fromEntries(Object.entries(LETRA_PROVINCIA).map(([nombre, letra]) => [letra, nombre]));
 
