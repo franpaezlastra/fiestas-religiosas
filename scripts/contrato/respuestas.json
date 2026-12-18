@@ -1968,7 +1968,9 @@
         "createdAt",
         "updatedAt",
         "items",
-        "payment"
+        "payment",
+        "shippingDetails",
+        "shipment"
       ],
       "errores": [
         "ORDER_NOT_FOUND"
@@ -2027,6 +2029,130 @@
         "MERCADO_PAGO_ERROR",
         "MERCADO_PAGO_NOT_CONFIGURED"
       ]
+    },
+    "POST /admin/orders/{id}/dispatch": {
+      "data": "objeto",
+      "campos": [
+        "id",
+        "orderNumber",
+        "status",
+        "inventoryStatus",
+        "customerEmail",
+        "customerFirstName",
+        "customerLastName",
+        "customerPhone",
+        "subtotal",
+        "discountTotal",
+        "shippingTotal",
+        "total",
+        "currency",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "items",
+        "payment",
+        "shippingDetails",
+        "shipment"
+      ],
+      "errores": [
+        "ORDER_NOT_FOUND",
+        "ORDER_NOT_READY_TO_DISPATCH"
+      ],
+      "nota": "Devuelve el pedido actualizado (service.adminGet), igual que GET /admin/orders/{id}."
+    },
+    "POST /public/checkout/shipping-quotes": {
+      "data": "lista",
+      "campos": [
+        "carrier",
+        "service",
+        "serviceName",
+        "amount",
+        "currency",
+        "deliveryEstimate",
+        "quoteId",
+        "expiresAt",
+        "subtotal",
+        "total"
+      ],
+      "errores": [
+        "INVALID_REQUEST",
+        "PRODUCT_NOT_FOUND",
+        "PRODUCT_NOT_ACTIVE",
+        "SHIPPING_NOT_CONFIGURED",
+        "SHIPPING_RATE_UNAVAILABLE"
+      ],
+      "nota": "Lista vacía: no hay tarifa a domicilio para ese destino. Cada cotización vence a los 15 minutos."
+    },
+    "POST /admin/orders/{id}/shipment": {
+      "data": "objeto",
+      "campos": [
+        "orderId",
+        "status",
+        "provider",
+        "providerShipmentId",
+        "trackingNumber",
+        "trackingUrl",
+        "labelUrl",
+        "trackingEmailSentAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "ORDER_NOT_FOUND",
+        "ORDER_SHIPPING_DETAILS_MISSING",
+        "ORDER_NOT_READY_TO_SHIP",
+        "SHIPMENT_REVIEW_REQUIRED",
+        "SHIPMENT_REJECTED",
+        "SHIPPING_ORIGIN_NUMBER_REQUIRED",
+        "SHIPPING_DESTINATION_NUMBER_REQUIRED",
+        "SHIPMENT_EMAIL_UNAVAILABLE"
+      ],
+      "nota": "Si ya hay etiqueta (CREATED) devuelve la guardada."
+    },
+    "GET /admin/orders/{id}/shipment/label": {
+      "data": "redireccion",
+      "campos": [],
+      "errores": [
+        "ORDER_NOT_FOUND",
+        "SHIPMENT_LABEL_NOT_FOUND"
+      ],
+      "nota": "302 al PDF de la etiqueta. El front usa shipment.labelUrl del detalle."
+    },
+    "POST /admin/orders/{id}/shipment/notification": {
+      "data": "objeto",
+      "campos": [
+        "orderId",
+        "status",
+        "provider",
+        "providerShipmentId",
+        "trackingNumber",
+        "trackingUrl",
+        "labelUrl",
+        "trackingEmailSentAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "errores": [
+        "ORDER_NOT_FOUND",
+        "SHIPMENT_NOT_CREATED",
+        "ORDER_REFUNDED",
+        "SHIPMENT_EMAIL_UNAVAILABLE"
+      ]
+    },
+    "GET /admin/dashboard": {
+      "data": "objeto",
+      "campos": [
+        "celebrations",
+        "media",
+        "people",
+        "timelines",
+        "videos",
+        "books",
+        "socialLinks",
+        "community"
+      ],
+      "errores": [],
+      "nota": "Resumen del panel; el front todavía no lo usa."
     }
   }
 }

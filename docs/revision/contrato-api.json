@@ -2,7 +2,7 @@
   "$comentario": "Generado por scripts/contrato/generar.mjs desde backend-preview + scripts/contrato/respuestas.json. No editar a mano.",
   "backend": {
     "rama": "preview",
-    "commit": "d08cc282bd3d129f4b2d6f87d6d1a03cc194b102"
+    "commit": "bdb02c9d4c22aedefff9a22f15819fe5ebdd77a8"
   },
   "base": "/api/v1",
   "erroresGlobales": {
@@ -3348,6 +3348,37 @@
         "AUTHENTICATION_REQUIRED"
       ],
       "esquemas": {},
+      "fuente": "src/modules/dashboard/dashboard.routes.ts:9",
+      "headersLeidos": [],
+      "method": "GET",
+      "multipart": null,
+      "params": null,
+      "path": "/admin/dashboard",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [
+          "celebrations",
+          "media",
+          "people",
+          "timelines",
+          "videos",
+          "books",
+          "socialLinks",
+          "community"
+        ],
+        "data": "objeto",
+        "envelope": "data",
+        "status": 200
+      }
+    },
+    {
+      "auth": "admin",
+      "body": null,
+      "errores": [
+        "AUTHENTICATION_REQUIRED"
+      ],
+      "esquemas": {},
       "fuente": "src/modules/media/media.routes.ts:29",
       "headersLeidos": [],
       "method": "GET",
@@ -3581,7 +3612,7 @@
       "esquemas": {
         "query": "adminOrderQuerySchema (src/modules/commerce/commerce.schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:73",
+      "fuente": "src/modules/commerce/commerce.routes.ts:84",
       "headersLeidos": [],
       "method": "GET",
       "multipart": null,
@@ -3689,7 +3720,7 @@
       "esquemas": {
         "params": "uuidParams (src/shared/http/schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:80",
+      "fuente": "src/modules/commerce/commerce.routes.ts:91",
       "headersLeidos": [],
       "method": "GET",
       "multipart": null,
@@ -3728,7 +3759,9 @@
           "createdAt",
           "updatedAt",
           "items",
-          "payment"
+          "payment",
+          "shippingDetails",
+          "shipment"
         ],
         "data": "objeto",
         "envelope": "data",
@@ -3750,7 +3783,7 @@
       "esquemas": {
         "params": "uuidParams (src/shared/http/schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:87",
+      "fuente": "src/modules/commerce/commerce.routes.ts:135",
       "headersLeidos": [
         "Idempotency-Key"
       ],
@@ -3803,6 +3836,66 @@
     },
     {
       "auth": "admin",
+      "body": null,
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_REQUEST",
+        "ORDER_NOT_FOUND",
+        "ORDER_NOT_READY_TO_DISPATCH"
+      ],
+      "esquemas": {
+        "params": "uuidParams (src/shared/http/schemas.ts)"
+      },
+      "fuente": "src/modules/commerce/commerce.routes.ts:126",
+      "headersLeidos": [],
+      "method": "POST",
+      "multipart": null,
+      "params": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-modo": "strip"
+      },
+      "path": "/admin/orders/{id}/dispatch",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [
+          "id",
+          "orderNumber",
+          "status",
+          "inventoryStatus",
+          "customerEmail",
+          "customerFirstName",
+          "customerLastName",
+          "customerPhone",
+          "subtotal",
+          "discountTotal",
+          "shippingTotal",
+          "total",
+          "currency",
+          "expiresAt",
+          "createdAt",
+          "updatedAt",
+          "items",
+          "payment",
+          "shippingDetails",
+          "shipment"
+        ],
+        "data": "objeto",
+        "envelope": "data",
+        "status": 200
+      }
+    },
+    {
+      "auth": "admin",
       "body": {
         "properties": {
           "amount": {
@@ -3833,7 +3926,7 @@
         "body": "refundSchema (src/modules/commerce/commerce.schemas.ts)",
         "params": "uuidParams (src/shared/http/schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:99",
+      "fuente": "src/modules/commerce/commerce.routes.ts:147",
       "headersLeidos": [
         "Idempotency-Key"
       ],
@@ -3868,6 +3961,153 @@
         "data": "objeto",
         "envelope": "data",
         "status": 201
+      }
+    },
+    {
+      "auth": "admin",
+      "body": null,
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_REQUEST",
+        "ORDER_NOT_FOUND",
+        "ORDER_NOT_READY_TO_SHIP",
+        "ORDER_SHIPPING_DETAILS_MISSING",
+        "SHIPMENT_EMAIL_UNAVAILABLE",
+        "SHIPMENT_REJECTED",
+        "SHIPMENT_REVIEW_REQUIRED",
+        "SHIPPING_DESTINATION_NUMBER_REQUIRED",
+        "SHIPPING_ORIGIN_NUMBER_REQUIRED"
+      ],
+      "esquemas": {
+        "params": "uuidParams (src/shared/http/schemas.ts)"
+      },
+      "fuente": "src/modules/commerce/commerce.routes.ts:98",
+      "headersLeidos": [],
+      "method": "POST",
+      "multipart": null,
+      "params": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-modo": "strip"
+      },
+      "path": "/admin/orders/{id}/shipment",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [
+          "orderId",
+          "status",
+          "provider",
+          "providerShipmentId",
+          "trackingNumber",
+          "trackingUrl",
+          "labelUrl",
+          "trackingEmailSentAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "data": "objeto",
+        "envelope": "data",
+        "status": 200
+      }
+    },
+    {
+      "auth": "admin",
+      "body": null,
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_REQUEST",
+        "ORDER_NOT_FOUND",
+        "SHIPMENT_LABEL_NOT_FOUND"
+      ],
+      "esquemas": {
+        "params": "uuidParams (src/shared/http/schemas.ts)"
+      },
+      "fuente": "src/modules/commerce/commerce.routes.ts:107",
+      "headersLeidos": [],
+      "method": "GET",
+      "multipart": null,
+      "params": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-modo": "strip"
+      },
+      "path": "/admin/orders/{id}/shipment/label",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [],
+        "data": "redireccion",
+        "envelope": null,
+        "status": 200
+      }
+    },
+    {
+      "auth": "admin",
+      "body": null,
+      "errores": [
+        "AUTHENTICATION_REQUIRED",
+        "INVALID_REQUEST",
+        "ORDER_NOT_FOUND",
+        "ORDER_REFUNDED",
+        "SHIPMENT_EMAIL_UNAVAILABLE",
+        "SHIPMENT_NOT_CREATED"
+      ],
+      "esquemas": {
+        "params": "uuidParams (src/shared/http/schemas.ts)"
+      },
+      "fuente": "src/modules/commerce/commerce.routes.ts:117",
+      "headersLeidos": [],
+      "method": "POST",
+      "multipart": null,
+      "params": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-modo": "strip"
+      },
+      "path": "/admin/orders/{id}/shipment/notification",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [
+          "orderId",
+          "status",
+          "provider",
+          "providerShipmentId",
+          "trackingNumber",
+          "trackingUrl",
+          "labelUrl",
+          "trackingEmailSentAt",
+          "createdAt",
+          "updatedAt"
+        ],
+        "data": "objeto",
+        "envelope": "data",
+        "status": 200
       }
     },
     {
@@ -7341,7 +7581,7 @@
         "INVALID_JOB_CREDENTIALS"
       ],
       "esquemas": {},
-      "fuente": "src/modules/commerce/commerce.routes.ts:64",
+      "fuente": "src/modules/commerce/commerce.routes.ts:75",
       "headersLeidos": [
         "authorization"
       ],
@@ -7995,6 +8235,10 @@
             "maxItems": 20,
             "minItems": 1,
             "type": "array"
+          },
+          "shippingQuoteId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
@@ -8020,7 +8264,7 @@
       "esquemas": {
         "body": "createCheckoutSchema (src/modules/commerce/commerce.schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:25",
+      "fuente": "src/modules/commerce/commerce.routes.ts:36",
       "headersLeidos": [
         "Idempotency-Key"
       ],
@@ -8045,6 +8289,146 @@
         "data": "objeto",
         "envelope": "data",
         "status": 201
+      }
+    },
+    {
+      "auth": "publico",
+      "body": {
+        "properties": {
+          "customer": {
+            "properties": {
+              "email": {
+                "format": "email",
+                "type": "string"
+              },
+              "firstName": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "lastName": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "phone": {
+                "maxLength": 50,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "firstName",
+              "lastName",
+              "phone"
+            ],
+            "type": "object",
+            "x-modo": "strip"
+          },
+          "destination": {
+            "properties": {
+              "city": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "number": {
+                "maxLength": 20,
+                "minLength": 1,
+                "type": "string"
+              },
+              "postalCode": {
+                "pattern": "^(?:\\d{4}|[A-Z]\\d{4}[A-Z]{3})$",
+                "type": "string"
+              },
+              "state": {
+                "pattern": "^[A-Z]$",
+                "type": "string"
+              },
+              "street": {
+                "maxLength": 180,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "street",
+              "number",
+              "city",
+              "state",
+              "postalCode"
+            ],
+            "type": "object",
+            "x-modo": "strip"
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "productId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "quantity": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 99,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "quantity"
+              ],
+              "type": "object",
+              "x-modo": "strip"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "customer",
+          "destination"
+        ],
+        "type": "object",
+        "x-modo": "strip"
+      },
+      "errores": [
+        "INVALID_REQUEST",
+        "PRODUCT_NOT_ACTIVE",
+        "PRODUCT_NOT_FOUND",
+        "SHIPPING_NOT_CONFIGURED",
+        "SHIPPING_RATE_UNAVAILABLE"
+      ],
+      "esquemas": {
+        "body": "shippingQuoteSchema (src/modules/commerce/commerce.schemas.ts)"
+      },
+      "fuente": "src/modules/commerce/commerce.routes.ts:29",
+      "headersLeidos": [],
+      "method": "POST",
+      "multipart": null,
+      "params": null,
+      "path": "/public/checkout/shipping-quotes",
+      "query": null,
+      "rateLimit": null,
+      "response": {
+        "campos": [
+          "carrier",
+          "service",
+          "serviceName",
+          "amount",
+          "currency",
+          "deliveryEstimate",
+          "quoteId",
+          "expiresAt",
+          "subtotal",
+          "total"
+        ],
+        "data": "lista",
+        "envelope": "data",
+        "status": 200
       }
     },
     {
@@ -8290,7 +8674,7 @@
       "esquemas": {
         "params": "orderStatusParamsSchema (src/modules/commerce/commerce.schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:37",
+      "fuente": "src/modules/commerce/commerce.routes.ts:48",
       "headersLeidos": [],
       "method": "GET",
       "multipart": null,
@@ -9130,7 +9514,7 @@
         "body": "mercadoPagoWebhookSchema (src/modules/commerce/commerce.schemas.ts)",
         "query": "webhookQuerySchema (src/modules/commerce/commerce.schemas.ts)"
       },
-      "fuente": "src/modules/commerce/commerce.routes.ts:47",
+      "fuente": "src/modules/commerce/commerce.routes.ts:58",
       "headersLeidos": [
         "x-request-id",
         "x-signature"
