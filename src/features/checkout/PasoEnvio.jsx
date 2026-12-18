@@ -195,7 +195,7 @@ function PasoEnvioDomicilio({ value, onChange, errores, setErrores, items, compr
           />
         </fieldset>
         <div>
-          <Boton type="submit" disabled={cotizando} className="disabled:opacity-60">
+          <Boton type="submit" variante={value.quote ? "secundario" : "primario"} disabled={cotizando} className="disabled:opacity-60">
             {cotizando ? "Calculando…" : value.quote ? "Volver a calcular" : "Calcular envío"}
           </Boton>
         </div>
