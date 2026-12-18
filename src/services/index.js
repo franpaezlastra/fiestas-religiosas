@@ -177,6 +177,15 @@ export const celebrationsService = {
     api(`/admin/celebrations/${celebrationId}/books/${bookId}`, { method: "DELETE" }),
 };
 
+/**
+ * Totales del inicio del panel en una sola llamada:
+ * { celebrations: { total, published }, media, people, timelines, videos, books, socialLinks,
+ *   community: { pendingPosts, openReports } }.
+ */
+export const dashboardService = {
+  summary: () => api("/admin/dashboard"),
+};
+
 export const peopleService = {
   // Sin ?locale=es en list: Vercel CDN cacheó un HIT vacío en esa URL exacta
   publicList: (params = {}) => {

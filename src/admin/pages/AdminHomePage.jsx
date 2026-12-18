@@ -1,17 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AdminAlert, AdminPageHeader, AdminStatCard } from "../components/AdminForm";
 import { AdminButton } from "../components/AdminButton";
 import { fetchOrderCounts } from "../../redux/slices/ordersSlice";
-import { fetchAdminCelebrations } from "../../redux/slices/celebrationsSlice";
-import { fetchAdminPeople } from "../../redux/slices/peopleSlice";
-import { fetchAdminTimelines } from "../../redux/slices/timelinesSlice";
-import { fetchAdminVideos } from "../../redux/slices/videosSlice";
-import { fetchAdminBooks } from "../../redux/slices/booksSlice";
-import { fetchAdminSocial } from "../../redux/slices/socialSlice";
-import { fetchAdminMedia } from "../../redux/slices/mediaSlice";
 import { fetchCommunityStats } from "../../redux/slices/communityAdminSlice";
+import { COMMUNITY_MOCKS, dashboardService } from "../../services";
 
 const CARDS = [
   {
@@ -60,42 +54,38 @@ const CARDS = [
 
 export function AdminHomePage() {
   const dispatch = useDispatch();
-  const celebrations = useSelector((s) => s.celebrations.adminItems);
-  const people = useSelector((s) => s.people.adminItems);
-  const timelines = useSelector((s) => s.timelines.adminItems);
-  const videos = useSelector((s) => s.videos.adminItems);
-  const books = useSelector((s) => s.books.adminItems);
-  const social = useSelector((s) => s.social.adminItems);
-  const media = useSelector((s) => s.media.items);
-
-  const communityStats = useSelector((s) => s.communityAdmin.stats);
+  /* Los totales vienen todos juntos de GET /admin/dashboard (antes se bajaban 7 listados para contarlos) */
+  const [resumen, setResumen] = useState(null);
+  const [resumenError, setResumenError] = useState(null);
+  /* Con la comunidad simulada, sus números salen del simulador y no del servidor */
+  const statsSimuladas = useSelector((s) => s.communityAdmin.stats);
   const orderCounts = useSelector((s) => s.orders.counts);
-  const contenidoStatus = useSelector((s) => s.celebrations.adminStatus);
-  const contenidoError = useSelector((s) => s.celebrations.error);
 
   useEffect(() => {
-    dispatch(fetchCommunityStats());
+    let vigente = true;
+    dashboardService
+      .summary()
+      .then((data) => vigente && setResumen(data))
+      .catch((err) => vigente && setResumenError(err?.message || "el servidor no respondió"));
+    if (COMMUNITY_MOCKS) dispatch(fetchCommunityStats());
     dispatch(fetchOrderCounts(["paid"]));
-    dispatch(fetchAdminCelebrations());
-    dispatch(fetchAdminPeople());
-    dispatch(fetchAdminTimelines());
-    dispatch(fetchAdminVideos());
-    dispatch(fetchAdminBooks());
-    dispatch(fetchAdminSocial());
-    dispatch(fetchAdminMedia());
+    return () => {
+      vigente = false;
+    };
   }, [dispatch]);
 
   const counts = {
-    celebrations: celebrations.length,
-    people: people.length,
-    timelines: timelines.length,
-    videos: videos.length,
-    books: books.length,
-    social: social.length,
-    media: media.length,
+    celebrations: resumen?.celebrations?.total,
+    people: resumen?.people,
+    timelines: resumen?.timelines,
+    videos: resumen?.videos,
+    books: resumen?.books,
+    social: resumen?.socialLinks,
+    media: resumen?.media,
   };
 
-  const publishedFiestas = celebrations.filter((c) => c.status === "PUBLISHED").length;
+  const communityStats = COMMUNITY_MOCKS ? statsSimuladas : resumen?.community ?? null;
+  const publishedFiestas = resumen?.celebrations?.published;
   const pendientes = communityStats?.pendingPosts ?? null;
   const paraPreparar = orderCounts?.paid ?? null;
 
@@ -106,12 +96,12 @@ export function AdminHomePage() {
         subtitle="Lo que cargues y publiques acá se ve en el sitio."
       />
 
-      {contenidoStatus === "failed" ? (
+      {resumenError ? (
         <div className="mb-6">
           <AdminAlert type="error">
-            No se pudo leer el contenido del sitio ({contenidoError || "el servidor no respondió"}). Las
-            listas de fiestas, personas, libros y fotos van a aparecer vacías hasta que vuelva la conexión.
-            Si estás en modo simulación, el contenido necesita el servidor real o el de prueba.
+            No se pudo leer el resumen del sitio ({resumenError}). Los totales van a aparecer vacíos hasta
+            que vuelva la conexión. Si estás en modo simulación, el contenido necesita el servidor real o el
+            de prueba.
           </AdminAlert>
         </div>
       ) : null}
@@ -129,11 +119,11 @@ export function AdminHomePage() {
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         <AdminStatCard
           label="Fiestas"
-          value={counts.celebrations}
-          hint={`${publishedFiestas} publicadas`}
+          value={counts.celebrations ?? "—"}
+          hint={publishedFiestas != null ? `${publishedFiestas} publicadas` : undefined}
         />
-        <AdminStatCard label="Imágenes" value={counts.media} accent="naranja" />
-        <AdminStatCard label="Personas" value={counts.people} accent="petroleo" />
+        <AdminStatCard label="Imágenes" value={counts.media ?? "—"} accent="naranja" />
+        <AdminStatCard label="Personas" value={counts.people ?? "—"} accent="petroleo" />
       </div>
 
       {communityStats ? (
@@ -167,7 +157,7 @@ export function AdminHomePage() {
                 {card.title}
               </p>
               <span className="font-display text-2xl text-celeste-cielo/80">
-                {counts[card.key] ?? 0}
+                {counts[card.key] ?? "—"}
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-texto/80">{card.text}</p>
