@@ -77,8 +77,8 @@ function Cifras({ items }) {
   return (
     <dl className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
       {datos.map(([n, label, icono]) => (
-        <div key={label} className="flex items-center gap-3 rounded-2xl bg-papel px-4 py-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blanco text-celeste-cielo shadow-sm">
+        <div key={label} className="flex items-center gap-3 border-t border-azul-logo/15 py-4">
+          <span className="flex h-10 w-10 items-center justify-center text-celeste-cielo">
             <Icono d={icono} className="h-5 w-5" />
           </span>
           <div>
@@ -194,7 +194,7 @@ export function PaginaConferencias() {
                       <select
                         value={anio}
                         onChange={(e) => setFiltro("anio", e.target.value)}
-                        className="rounded-full border border-azul-logo/20 bg-blanco px-3 py-1.5"
+                        className="border border-azul-logo/25 bg-blanco px-3 py-1.5"
                       >
                         <option value="">Todos</option>
                         {anios.map((a) => (
@@ -323,9 +323,9 @@ export function PaginaConferencia() {
               <li key={f.slug}>
                 <Link
                   to={`/galeria?fiesta=${f.number}`}
-                  className="group flex items-center gap-3 rounded-xl bg-papel px-3 py-2.5 text-sm transition hover:bg-celeste-cielo/10"
+                  className="group flex items-center gap-3 border-b border-azul-logo/15 py-2.5 text-sm transition hover:text-celeste-cielo"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blanco text-naranja-libro">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-naranja-libro">
                     <Icono d={IC.fiesta} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -370,7 +370,7 @@ export function PaginaConferencia() {
         {video ? (
           <section aria-label="Video" className="mt-12">
             <h2 className="subtitulo-seccion mb-4">Video</h2>
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-azul-petroleo shadow-lg shadow-azul-petroleo/10">
+            <div className="relative aspect-video w-full overflow-hidden bg-azul-petroleo">
               <iframe
                 className="absolute inset-0 h-full w-full"
                 src={`https://www.youtube-nocookie.com/embed/${video}`}

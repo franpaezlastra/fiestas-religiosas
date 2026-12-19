@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { plural } from "../../utils/comunidad";
+import { Portadilla } from "../ui/Portadilla";
 
 /*
  * Piezas visuales compartidas por las secciones tipo blog del sitio
@@ -95,15 +96,23 @@ export const IC = {
   ),
 };
 
-export function Pastilla({ children, claro = false }) {
+/** Rótulo chico en mayúsculas, como los del pie del sitio ("RECORRER", "EL LIBRO"). */
+export function Pastilla({ children }) {
+  return <span className="text-xs uppercase tracking-[0.12em] text-celeste-cielo">{children}</span>;
+}
+
+function Rotulos({ etiquetas, className = "" }) {
+  const lista = etiquetas.filter(Boolean);
+  if (!lista.length) return null;
   return (
-    <span
-      className={`inline-flex items-center rounded-full px-3 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider ${
-        claro ? "bg-blanco/15 text-blanco ring-1 ring-blanco/30 backdrop-blur" : "bg-celeste-cielo/10 text-celeste-cielo"
-      }`}
-    >
-      {children}
-    </span>
+    <p className={`flex flex-wrap items-center gap-x-2 ${className}`}>
+      {lista.map((e, i) => (
+        <span key={e} className="inline-flex items-center gap-x-2">
+          {i > 0 ? <span aria-hidden className="text-azul-logo/40">·</span> : null}
+          <Pastilla>{e}</Pastilla>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -113,10 +122,10 @@ export function Chip({ activo, onClick, children }) {
       type="button"
       aria-pressed={activo}
       onClick={onClick}
-      className={`rounded-full border px-4 py-1.5 text-sm transition ${
+      className={`border px-4 py-1.5 text-sm transition ${
         activo
           ? "border-azul-petroleo bg-azul-petroleo text-blanco"
-          : "border-azul-logo/20 bg-blanco text-azul-petroleo hover:border-azul-petroleo"
+          : "border-azul-logo/25 bg-blanco text-azul-petroleo hover:border-azul-petroleo"
       }`}
     >
       {children}
@@ -129,7 +138,7 @@ export function Chip({ activo, onClick, children }) {
 /** Panel de filtros: una fila por grupo (título a la izquierda, botones a la derecha). */
 export function PanelFiltros({ children }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-azul-logo/10 bg-blanco p-4 shadow-sm md:p-5">
+    <div className="mb-10 flex flex-col gap-4 border border-azul-logo/15 bg-blanco p-4 md:p-5">
       {children}
     </div>
   );
@@ -164,32 +173,27 @@ function MetaLinea({ fecha, lugar, className = "" }) {
   );
 }
 
-/** La publicación principal del listado: foto de fondo a todo el ancho con el texto encima. */
+/** La publicación principal del listado: la foto y, al lado, el texto (como las fichas del sitio). */
 export function TarjetaDestacada({ to, cover, etiquetas = [], title, summary, fecha, lugar }) {
   return (
-    <article className="group relative overflow-hidden rounded-2xl bg-azul-petroleo shadow-lg shadow-azul-petroleo/10">
-      <Link to={to} className="block">
-        <div className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]">
+    <article className="group border-b border-azul-logo/15 pb-10">
+      <Link to={to} className="grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-10">
+        <div className="aspect-[4/3] overflow-hidden bg-papel">
           {cover ? (
-            <img
-              src={cover.url}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
-            />
-          ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-azul-petroleo via-azul-petroleo/55 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-6 md:p-10">
-            <div className="flex flex-wrap items-center gap-2">
-              {etiquetas.filter(Boolean).map((e) => (
-                <Pastilla key={e} claro>
-                  {e}
-                </Pastilla>
-              ))}
+            <img src={cover.url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:opacity-90" />
+          ) : (
+            <div className="flex h-full items-center justify-center text-azul-logo/30">
+              <Icono d={IC.foto} className="h-12 w-12" />
             </div>
-            <h2 className="max-w-3xl font-display text-2xl leading-tight text-blanco md:text-4xl">{title}</h2>
-            {summary ? <p className="line-clamp-2 max-w-2xl text-blanco/85 md:text-lg">{summary}</p> : null}
-            <MetaLinea fecha={fecha} lugar={lugar} className="text-sm text-blanco/80" />
-          </div>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
+          <Rotulos etiquetas={etiquetas} />
+          <h2 className="font-display text-3xl leading-tight text-azul-petroleo transition group-hover:text-celeste-cielo md:text-4xl">
+            {title}
+          </h2>
+          {summary ? <p className="line-clamp-4 text-lg leading-relaxed">{summary}</p> : null}
+          <MetaLinea fecha={fecha} lugar={lugar} className="text-sm text-azul-logo" />
         </div>
       </Link>
     </article>
@@ -200,33 +204,25 @@ export function TarjetaDestacada({ to, cover, etiquetas = [], title, summary, fe
 export function TarjetaBlog({ to, cover, etiqueta, title, summary, fecha, lugar, extras = [] }) {
   const pie = extras.filter((e) => e && e.texto);
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-azul-logo/10 bg-blanco shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-azul-petroleo/10">
-      <Link to={to} className="flex h-full flex-col focus-visible:outline-offset-[-2px]">
-        <div className="relative aspect-[4/3] overflow-hidden bg-papel">
+    <article className="group h-full">
+      <Link to={to} className="flex h-full flex-col">
+        <div className="aspect-[4/3] overflow-hidden bg-papel">
           {cover ? (
             <img
               src={cover.url}
               alt=""
               loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-300 group-hover:opacity-90"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-azul-logo/30">
               <Icono d={IC.foto} className="h-12 w-12" />
             </div>
           )}
-          {etiqueta ? (
-            <span className="absolute left-3 top-3 inline-flex rounded-full bg-blanco/95 px-3 py-1 font-display text-[0.7rem] font-semibold uppercase tracking-wider text-azul-petroleo shadow-sm">
-              {etiqueta}
-            </span>
-          ) : null}
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-5">
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-celeste-cielo">
-            <Icono d={IC.fecha} className="h-3.5 w-3.5" />
-            {fecha}
-          </p>
-          <h3 className="font-display text-lg leading-snug text-azul-petroleo transition group-hover:text-celeste-cielo">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 pt-4 [overflow-wrap:anywhere]">
+          <Rotulos etiquetas={[etiqueta, fecha]} />
+          <h3 className="font-display text-xl leading-snug text-azul-petroleo transition group-hover:text-celeste-cielo">
             {title}
           </h3>
           {lugar ? (
@@ -235,9 +231,9 @@ export function TarjetaBlog({ to, cover, etiqueta, title, summary, fecha, lugar,
               {lugar}
             </p>
           ) : null}
-          {summary ? <p className="line-clamp-3 text-sm leading-relaxed">{summary}</p> : null}
+          {summary ? <p className="line-clamp-3 leading-relaxed">{summary}</p> : null}
           {pie.length ? (
-            <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-azul-logo/10 pt-3 text-xs text-azul-logo">
+            <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-azul-logo/15 pt-3 text-xs text-azul-logo">
               {pie.map((e) => (
                 <span key={e.texto} className="inline-flex items-center gap-1">
                   <Icono d={e.icono} className="h-3.5 w-3.5" />
@@ -258,11 +254,11 @@ export function SkeletonsBlog() {
       <span className="sr-only" role="status">
         Cargando…
       </span>
-      <div className="tienda-skeleton h-24 w-full rounded-2xl" />
-      <div className="tienda-skeleton aspect-[21/9] w-full rounded-2xl" />
+      <div className="tienda-skeleton h-24 w-full" />
+      <div className="tienda-skeleton aspect-[21/9] w-full" />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="tienda-skeleton aspect-[4/5] rounded-2xl" />
+          <div key={i} className="tienda-skeleton aspect-[4/5]" />
         ))}
       </div>
     </div>
@@ -272,7 +268,7 @@ export function SkeletonsBlog() {
 /** Lo que se muestra cuando los filtros no dejan nada. */
 export function SinResultados({ texto, accion }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-papel p-6">
+    <div className="flex flex-wrap items-center gap-3 border-y border-azul-logo/15 py-6">
       <p>{texto}</p>
       {accion}
     </div>
@@ -287,49 +283,54 @@ export function SkeletonDetalle() {
       <span className="sr-only" role="status">
         Cargando…
       </span>
-      <div className="tienda-skeleton h-[60vh] min-h-80 w-full" />
+      <div className="tienda-skeleton h-40 w-full" />
       <div className="mx-auto mt-10 max-w-6xl px-4">
-        <div className="tienda-skeleton h-8 w-2/3 rounded-xl" />
-        <div className="tienda-skeleton mt-4 h-40 w-full rounded-xl" />
+        <div className="tienda-skeleton h-8 w-2/3" />
+        <div className="tienda-skeleton mt-4 aspect-[16/9] w-full" />
       </div>
     </div>
   );
 }
 
-/** Portada del detalle: la foto de fondo con el título encima. */
+/**
+ * Encabezado del detalle: la banda de la sección (igual que Créditos o Novedades),
+ * el título con sus datos y la foto debajo, entera y sin texto encima.
+ */
 export function PortadaDetalle({ volverA, volverTexto, cover, etiquetas = [], title, fecha, lugar, onVerFoto }) {
   return (
-    <header className="relative isolate overflow-hidden bg-azul-petroleo">
-      {cover ? <img src={cover.url} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" /> : null}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-azul-petroleo via-azul-petroleo/70 to-azul-petroleo/20" />
-      <div className="mx-auto flex min-h-[22rem] max-w-6xl flex-col justify-end px-4 pt-10 pb-10 md:min-h-[30rem] md:pb-14">
-        <nav aria-label="Migas de pan" className="mb-auto pb-8">
-          <Link
-            to={volverA}
-            className="inline-flex items-center gap-1 rounded-full bg-blanco/10 px-3 py-1.5 text-sm text-blanco ring-1 ring-blanco/25 backdrop-blur transition hover:bg-blanco/20"
-          >
+    <header>
+      <Portadilla titulo={volverTexto} />
+      <div className="mx-auto max-w-6xl px-4 pt-8 md:pt-10">
+        <nav aria-label="Migas de pan" className="mb-6 text-sm">
+          <Link to={volverA} className="inline-flex items-center gap-1 text-azul-logo hover:text-celeste-cielo">
             <Icono d={IC.volver} />
             {volverTexto}
           </Link>
         </nav>
-        <div className="flex flex-wrap gap-2">
-          {etiquetas.filter(Boolean).map((e) => (
-            <Pastilla key={e} claro>
-              {e}
-            </Pastilla>
-          ))}
-        </div>
-        <h1 className="mt-4 max-w-4xl font-display text-3xl leading-tight text-blanco md:text-5xl">{title}</h1>
-        <MetaLinea fecha={fecha} lugar={lugar} className="mt-4 gap-x-6 gap-y-2 text-blanco/85" />
-        {cover && onVerFoto ? (
-          <button
-            type="button"
-            onClick={onVerFoto}
-            className="mt-6 inline-flex w-fit items-center gap-2 text-sm text-blanco/80 underline-offset-4 hover:text-blanco hover:underline"
-          >
-            <Icono d={IC.foto} />
-            Ver foto completa
-          </button>
+        <Rotulos etiquetas={etiquetas} />
+        <h1 className="mt-3 max-w-4xl font-display text-3xl leading-tight text-azul-petroleo [overflow-wrap:anywhere] md:text-5xl">
+          {title}
+        </h1>
+        <MetaLinea fecha={fecha} lugar={lugar} className="mt-4 gap-x-6 gap-y-2 text-azul-logo" />
+        {cover ? (
+          <figure className="mt-8">
+            {onVerFoto ? (
+              <button
+                type="button"
+                onClick={onVerFoto}
+                className="group block w-full overflow-hidden bg-papel"
+                aria-label="Ver la foto completa"
+              >
+                <img
+                  src={cover.url}
+                  alt=""
+                  className="max-h-[70vh] w-full object-cover transition duration-300 group-hover:opacity-90"
+                />
+              </button>
+            ) : (
+              <img src={cover.url} alt="" className="max-h-[70vh] w-full object-cover" />
+            )}
+          </figure>
         ) : null}
       </div>
     </header>
@@ -340,7 +341,7 @@ export function PortadaDetalle({ volverA, volverTexto, cover, etiquetas = [], ti
 export function CuerpoDetalle({ children, lateral }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 md:pt-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
       <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">{lateral}</aside>
     </div>
   );
@@ -352,19 +353,16 @@ export function Bajada({ children }) {
 
 export function FraseDestacada({ children }) {
   return (
-    <figure className="relative my-10 rounded-2xl bg-papel px-6 pt-14 pb-8 md:px-10 md:pb-10">
-      <span aria-hidden className="absolute top-3 left-6 font-display text-7xl leading-none text-celeste-cielo md:left-10">
-        “
-      </span>
-      <blockquote className="relative font-display text-2xl leading-snug text-azul-petroleo md:text-3xl">{children}</blockquote>
+    <figure className="my-10 border-l-2 border-celeste-cielo py-2 pl-6 md:pl-8">
+      <blockquote className="font-display text-2xl leading-snug text-azul-petroleo md:text-3xl">“{children}”</blockquote>
     </figure>
   );
 }
 
 export function TarjetaLateral({ titulo, children, suave = false }) {
   return (
-    <div className={suave ? "rounded-2xl bg-papel p-5" : "rounded-2xl border border-azul-logo/10 bg-blanco p-5 shadow-sm"}>
-      {titulo ? <p className="mb-4 font-display text-sm text-azul-petroleo">{titulo}</p> : null}
+    <div className={suave ? "border-t border-azul-logo/15 pt-5" : "border-t-2 border-azul-petroleo pt-5"}>
+      {titulo ? <p className="mb-4 text-xs uppercase tracking-[0.12em] text-celeste-cielo">{titulo}</p> : null}
       {children}
     </div>
   );
@@ -377,9 +375,7 @@ export function Ficha({ datos }) {
         .filter((d) => d && d.valor)
         .map((d) => (
           <div key={d.label} className="flex gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-celeste-cielo/10 text-celeste-cielo">
-              <Icono d={d.icono} />
-            </span>
+            <Icono d={d.icono} className="mt-0.5 h-4 w-4 text-celeste-cielo" />
             <div className="min-w-0">
               <dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-azul-logo">{d.label}</dt>
               <dd className="text-azul-petroleo">{d.valor}</dd>
@@ -431,7 +427,7 @@ export function Compartir({ titulo }) {
   }
 
   const boton =
-    "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-azul-logo/20 bg-blanco px-2 py-2 text-sm font-medium text-azul-petroleo transition hover:border-azul-petroleo hover:bg-azul-petroleo hover:text-blanco";
+    "inline-flex items-center justify-center gap-1.5 whitespace-nowrap border border-azul-logo/25 bg-blanco px-2 py-2 text-sm text-azul-petroleo transition hover:border-azul-petroleo hover:bg-azul-petroleo hover:text-blanco";
   return (
     <TarjetaLateral titulo="Compartir" suave>
       <div className="grid grid-cols-3 gap-2 lg:grid-cols-1 xl:grid-cols-3">
@@ -486,14 +482,14 @@ export function Galeria({ imagenes, credito, onAbrir }) {
             key={img.id}
             type="button"
             onClick={() => onAbrir(i)}
-            className={`group relative overflow-hidden rounded-xl bg-papel ${celda(n, i)}`}
+            className={`group relative overflow-hidden bg-papel ${celda(n, i)}`}
             aria-label={`Ampliar foto ${i + 1} de ${n}${img.alt ? `: ${img.alt}` : ""}`}
           >
             <img
               src={img.url}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition duration-300 group-hover:opacity-90"
             />
             {i === visibles.length - 1 && resto > 0 ? (
               <span className="absolute inset-0 flex items-center justify-center bg-azul-petroleo/60 font-display text-2xl text-blanco">
@@ -511,7 +507,7 @@ export function Galeria({ imagenes, credito, onAbrir }) {
 /** Banda final con otras publicaciones. */
 export function MasPublicaciones({ titulo, verTodasA, children }) {
   return (
-    <section className="mt-20 bg-papel py-14">
+    <section className="mt-20 border-t border-azul-logo/15 py-14">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h2 className="titulo-seccion !text-3xl">{titulo}</h2>

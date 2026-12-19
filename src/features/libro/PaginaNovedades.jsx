@@ -124,7 +124,7 @@ export function PaginaNovedades() {
                         <select
                           value={anio}
                           onChange={(e) => setFiltro("anio", e.target.value)}
-                          className="rounded-full border border-azul-logo/20 bg-blanco px-3 py-1.5"
+                          className="border border-azul-logo/25 bg-blanco px-3 py-1.5"
                         >
                           <option value="">Todos</option>
                           {anios.map((a) => (
