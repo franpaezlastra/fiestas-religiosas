@@ -1252,7 +1252,8 @@ select:focus-visible {
 }
 
 /* Visor con miniaturas (Comunidad, Novedades, Conferencias) */
-.galeria-modal-foto.con-miniaturas img {
+.galeria-modal-foto.con-miniaturas img,
+.galeria-modal-foto.con-miniaturas .galeria-modal-protected {
   max-height: calc(100vh - 12rem);
 }
 
