@@ -230,6 +230,7 @@ export function TarjetaPublicacion({ post, mostrarEstado = false }) {
       {post.cover ? (
         <Link to={url} tabIndex={-1} aria-hidden className="foto-libro block aspect-[4/3]">
           <img src={post.cover.url} alt="" loading="lazy" />
+          {post.imageCount > 1 ? <span className="galeria-indice-count">{post.imageCount} fotos</span> : null}
         </Link>
       ) : null}
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -258,7 +259,12 @@ export function TarjetaPublicacion({ post, mostrarEstado = false }) {
           {post.author ? (
             <Link to={`/comunidad/u/${post.author.username}`} className="flex min-w-0 items-center gap-2 text-sm hover:text-celeste-cielo">
               <Avatar user={post.author} size="sm" />
-              <span className="truncate">{post.author.displayName}</span>
+              <span className="min-w-0">
+                <span className="block truncate">{post.author.displayName}</span>
+                {post.publishedAt ? (
+                  <span className="block text-xs font-light text-texto">{formatHace(post.publishedAt)}</span>
+                ) : null}
+              </span>
             </Link>
           ) : (
             <span className="text-sm">Cuenta eliminada</span>
@@ -273,11 +279,11 @@ export function TarjetaPublicacion({ post, mostrarEstado = false }) {
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path d="M4 5h16v11H8l-4 4z" strokeLinejoin="round" />
               </svg>
-              {post.commentCount != null ? <span aria-hidden>{post.commentCount}</span> : null}
+              {/* El listado del servidor todavía no trae la cantidad: entonces dice "Comentar" */}
+              <span aria-hidden>{post.commentCount != null ? post.commentCount : "Comentar"}</span>
             </Link>
           </div>
         </div>
-        {post.publishedAt ? <p className="text-xs">Publicado {formatHace(post.publishedAt)}</p> : null}
       </div>
     </article>
   );
