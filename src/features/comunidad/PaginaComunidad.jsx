@@ -49,6 +49,7 @@ export function PaginaComunidad() {
   }, [searchParams]);
 
   const [busqueda, setBusqueda] = useState(filtros.q || "");
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const busquedaDebounced = useDebounce(busqueda, 400);
   const key = claveLista(filtros);
   const lista = useSelector((s) => s.community.listas[key]);
@@ -81,7 +82,8 @@ export function PaginaComunidad() {
     setSearchParams({});
   }
 
-  const hayFiltros = ["fiesta", "provincia", "santo", "q"].some((k) => searchParams.get(k));
+  const cantidadFiltros = ["fiesta", "provincia", "santo", "q"].filter((k) => searchParams.get(k)).length;
+  const hayFiltros = cantidadFiltros > 0;
   const fiestaActual = fiestas.find((f) => f.slug === filtros.celebration);
   const cargando = !lista || lista.status === "loading" || lista.status === "idle";
   const orden = filtros.sort === "popular" ? "popular" : "recent";
@@ -89,7 +91,7 @@ export function PaginaComunidad() {
   return (
     <section>
       <Portadilla id="comunidad" titulo="Comunidad" />
-      <div className="bg-papel px-4 pb-8">
+      <div className="bg-papel px-4 pt-8 pb-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <p className="max-w-2xl">
             Peregrinos de todo el país comparten lo que vivieron en las fiestas populares: fotos, promesas y recuerdos.
@@ -102,6 +104,7 @@ export function PaginaComunidad() {
 
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
           <div role="group" aria-label="Ordenar publicaciones" className="flex flex-wrap gap-2">
             {[
               ["recent", "Recientes"],
@@ -118,7 +121,21 @@ export function PaginaComunidad() {
               </button>
             ))}
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* En celular los filtros van plegados: si no, tapan la primera pantalla */}
+            <button
+              type="button"
+              className={`filtro-chip text-sm sm:hidden ${filtrosAbiertos || hayFiltros ? "is-on" : ""}`}
+              aria-expanded={filtrosAbiertos}
+              aria-controls="filtros-comunidad"
+              onClick={() => setFiltrosAbiertos((v) => !v)}
+            >
+              {filtrosAbiertos ? "Ocultar filtros" : `Filtrar${hayFiltros ? ` (${cantidadFiltros})` : ""}`}
+            </button>
+          </div>
+          <div
+            id="filtros-comunidad"
+            className={`${filtrosAbiertos ? "grid" : "hidden"} gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4`}
+          >
             <Selector
               id="filtro-fiesta"
               label="Fiesta"
