@@ -430,7 +430,9 @@ export function SeccionGaleria() {
 
                 {filtradas.length === 0 ? (
                   <p className="mt-10 text-sm">
-                    No hay fiestas con fotos para estos filtros.{" "}
+                    {hayFiltros
+                      ? "No hay fiestas con fotos para estos filtros."
+                      : "Las fotos de las fiestas no están disponibles en este momento. Probá de nuevo en un rato."}{" "}
                     {hayFiltros ? (
                       <button
                         type="button"
