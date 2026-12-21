@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SliderPrincipal } from "../features/home/SliderPrincipal";
+import { NovedadesInicio } from "../features/libro/NovedadesInicio";
 import { NAV_LIBRO, NAV_PRINCIPAL } from "../utils/nav";
 
 const CIFRAS = [
@@ -60,6 +61,8 @@ export function Inicio() {
           ))}
         </ul>
       </section>
+
+      <NovedadesInicio />
 
       <section className="bg-papel px-4 py-16 md:py-24">
         <div className="mx-auto max-w-6xl">

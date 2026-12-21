@@ -28,7 +28,7 @@ import {
   TarjetaLateral,
 } from "../../components/blog/BlogUI";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
-import { plural } from "../../utils/comunidad";
+import { TarjetaNovedad } from "./NovedadesInicio";
 import { TIPOS_NOVEDAD, formatFechaNovedad, lugarNovedad, ordenarNovedades } from "../../utils/novedades";
 
 const RUTA = "/novedades";
@@ -40,23 +40,7 @@ const TIPOS_PLURAL = {
   OTHER: "Otras novedades",
 };
 
-function Tarjeta({ n }) {
-  return (
-    <TarjetaBlog
-      to={`${RUTA}/${n.slug}`}
-      cover={n.cover}
-      etiqueta={TIPOS_NOVEDAD[n.type]}
-      title={n.title}
-      summary={n.summary}
-      fecha={formatFechaNovedad(n)}
-      lugar={lugarNovedad(n)}
-      extras={[
-        n.images.length ? { icono: IC.foto, texto: plural(n.images.length, "foto", "fotos") } : null,
-        n.externalUrl ? { icono: n.type === "PRESS" ? IC.diario : IC.link, texto: n.type === "PRESS" ? "Nota completa" : "Más información" } : null,
-      ]}
-    />
-  );
-}
+const Tarjeta = TarjetaNovedad;
 
 /* ---------- /novedades ---------- */
 
