@@ -4,8 +4,11 @@ import { plural } from "../../utils/comunidad";
 import { Portadilla } from "../ui/Portadilla";
 
 /*
- * Piezas visuales compartidas por las secciones tipo blog del sitio
- * (Novedades del libro y Conferencias y recorridos), para que se vean iguales.
+ * Piezas visuales compartidas por Novedades del libro y Conferencias y recorridos.
+ * Usan el mismo lenguaje que el resto del sitio: tarjetas blancas con borde fino y
+ * `card-hover` sobre fondo papel (como "Recorrer el sitio", la Tienda y la Comunidad),
+ * fotos con `foto-libro` y epígrafe abajo, rótulos chicos en celeste, texto liviano,
+ * filtros `filtro-chip` y la cita como la del Inicio.
  */
 
 /* ---------- Íconos (trazo, heredan el color del texto) ---------- */
@@ -96,37 +99,27 @@ export const IC = {
   ),
 };
 
-/** Rótulo chico en mayúsculas, como los del pie del sitio ("RECORRER", "EL LIBRO"). */
+/** Rótulo chico en mayúsculas, como los de las tarjetas del Inicio ("Recorrer el sitio"). */
 export function Pastilla({ children }) {
-  return <span className="text-xs uppercase tracking-[0.12em] text-celeste-cielo">{children}</span>;
+  return <span className="text-xs uppercase tracking-wide text-celeste-cielo">{children}</span>;
 }
 
 function Rotulos({ etiquetas, className = "" }) {
   const lista = etiquetas.filter(Boolean);
   if (!lista.length) return null;
   return (
-    <p className={`flex flex-wrap items-center gap-x-2 ${className}`}>
-      {lista.map((e, i) => (
-        <span key={e} className="inline-flex items-center gap-x-2">
-          {i > 0 ? <span aria-hidden className="text-azul-logo/40">·</span> : null}
-          <Pastilla>{e}</Pastilla>
-        </span>
-      ))}
-    </p>
+    <p className={`text-xs uppercase tracking-wide text-celeste-cielo ${className}`}>{lista.join(" · ")}</p>
   );
 }
 
+/** Botón de filtro: el mismo `filtro-chip` de la Comunidad. */
 export function Chip({ activo, onClick, children }) {
   return (
     <button
       type="button"
       aria-pressed={activo}
       onClick={onClick}
-      className={`border px-4 py-1.5 text-sm transition ${
-        activo
-          ? "border-azul-petroleo bg-azul-petroleo text-blanco"
-          : "border-azul-logo/25 bg-blanco text-azul-petroleo hover:border-azul-petroleo"
-      }`}
+      className={`filtro-chip text-sm text-azul-petroleo ${activo ? "is-on" : ""}`}
     >
       {children}
     </button>
@@ -135,19 +128,15 @@ export function Chip({ activo, onClick, children }) {
 
 /* ---------- Listado ---------- */
 
-/** Panel de filtros: una fila por grupo (título a la izquierda, botones a la derecha). */
+/** Caja de filtros, como la de la Galería. */
 export function PanelFiltros({ children }) {
-  return (
-    <div className="mb-10 flex flex-col gap-4 border border-azul-logo/15 bg-blanco p-4 md:p-5">
-      {children}
-    </div>
-  );
+  return <div className="mb-10 flex flex-col gap-4 border border-azul-logo/15 bg-blanco p-4 md:p-5">{children}</div>;
 }
 
 export function FilaFiltro({ titulo, etiqueta, children, extra }) {
   return (
     <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-      <h2 className="w-36 shrink-0 font-display text-sm text-azul-petroleo">{titulo}</h2>
+      <h2 className="w-28 shrink-0 text-xs uppercase tracking-wide text-azul-logo">{titulo}</h2>
       <div role="group" aria-label={etiqueta || titulo} className="flex flex-wrap gap-2">
         {children}
       </div>
@@ -158,14 +147,14 @@ export function FilaFiltro({ titulo, etiqueta, children, extra }) {
 
 function MetaLinea({ fecha, lugar, className = "" }) {
   return (
-    <p className={`flex flex-wrap gap-x-5 gap-y-1 ${className}`}>
+    <p className={`flex flex-wrap gap-x-5 gap-y-1 font-light ${className}`}>
       <span className="inline-flex items-center gap-1.5">
-        <Icono d={IC.fecha} />
+        <Icono d={IC.fecha} className="h-3.5 w-3.5 text-celeste-cielo" />
         {fecha}
       </span>
       {lugar ? (
         <span className="inline-flex items-center gap-1.5">
-          <Icono d={IC.lugar} />
+          <Icono d={IC.lugar} className="h-3.5 w-3.5 text-celeste-cielo" />
           {lugar}
         </span>
       ) : null}
@@ -173,75 +162,66 @@ function MetaLinea({ fecha, lugar, className = "" }) {
   );
 }
 
-/** La publicación principal del listado: la foto y, al lado, el texto (como las fichas del sitio). */
+function FotoTarjeta({ cover, className = "aspect-[4/3]", eager = false }) {
+  return (
+    <div className={`foto-libro ${className}`}>
+      {cover ? (
+        <img src={cover.url} alt="" loading={eager ? "eager" : "lazy"} />
+      ) : (
+        <div className="flex h-full items-center justify-center text-azul-logo/30">
+          <Icono d={IC.foto} className="h-10 w-10" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** La publicación principal del listado: la misma tarjeta, pero con la foto al lado del texto. */
 export function TarjetaDestacada({ to, cover, etiquetas = [], title, summary, fecha, lugar }) {
   return (
-    <article className="group border-b border-azul-logo/15 pb-10">
-      <Link to={to} className="grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-center md:gap-10">
-        <div className="aspect-[4/3] overflow-hidden bg-papel">
-          {cover ? (
-            <img src={cover.url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:opacity-90" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-azul-logo/30">
-              <Icono d={IC.foto} className="h-12 w-12" />
-            </div>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-col gap-3 [overflow-wrap:anywhere]">
+    <article className="card-hover border border-azul-logo/15 bg-blanco">
+      <Link to={to} className="grid focus-visible:outline-offset-[-2px] md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <FotoTarjeta cover={cover} className="aspect-[4/3] md:aspect-auto md:min-h-[22rem]" eager />
+        <div className="flex min-w-0 flex-col justify-center gap-3 p-6 [overflow-wrap:anywhere] md:p-10">
           <Rotulos etiquetas={etiquetas} />
-          <h2 className="font-display text-3xl leading-tight text-azul-petroleo transition group-hover:text-celeste-cielo md:text-4xl">
-            {title}
-          </h2>
-          {summary ? <p className="line-clamp-4 text-lg leading-relaxed">{summary}</p> : null}
+          <h2 className="subtitulo-seccion !text-[1.75rem] md:!text-[2.1rem]">{title}</h2>
+          {summary ? <p className="line-clamp-4 font-light leading-relaxed">{summary}</p> : null}
           <MetaLinea fecha={fecha} lugar={lugar} className="text-sm text-azul-logo" />
+          <span className="mt-2 text-sm text-azul-logo">Leer más →</span>
         </div>
       </Link>
     </article>
   );
 }
 
-/** Tarjeta de la grilla. `extras` = [{ icono, texto }] para el pie (fotos, video, links…). */
+/** Tarjeta de la grilla (igual a las de la Tienda y la Comunidad). `extras` = [{ icono, texto }]. */
 export function TarjetaBlog({ to, cover, etiqueta, title, summary, fecha, lugar, extras = [] }) {
   const pie = extras.filter((e) => e && e.texto);
   return (
-    <article className="group h-full">
-      <Link to={to} className="flex h-full flex-col">
-        <div className="aspect-[4/3] overflow-hidden bg-papel">
-          {cover ? (
-            <img
-              src={cover.url}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-300 group-hover:opacity-90"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-azul-logo/30">
-              <Icono d={IC.foto} className="h-12 w-12" />
-            </div>
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 pt-4 [overflow-wrap:anywhere]">
+    <article className="reveal-scroll card-hover flex h-full flex-col border border-azul-logo/15 bg-blanco">
+      <Link to={to} className="flex h-full flex-col focus-visible:outline-offset-[-2px]">
+        <FotoTarjeta cover={cover} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 [overflow-wrap:anywhere]">
           <Rotulos etiquetas={[etiqueta, fecha]} />
-          <h3 className="font-display text-xl leading-snug text-azul-petroleo transition group-hover:text-celeste-cielo">
-            {title}
-          </h3>
+          <h3 className="font-display text-lg leading-snug text-azul-petroleo">{title}</h3>
           {lugar ? (
-            <p className="inline-flex items-start gap-1.5 text-sm">
-              <Icono d={IC.lugar} className="mt-0.5 h-3.5 w-3.5" />
+            <p className="inline-flex items-start gap-1.5 text-sm font-light">
+              <Icono d={IC.lugar} className="mt-0.5 h-3.5 w-3.5 text-celeste-cielo" />
               {lugar}
             </p>
           ) : null}
-          {summary ? <p className="line-clamp-3 leading-relaxed">{summary}</p> : null}
-          {pie.length ? (
-            <p className="mt-auto flex flex-wrap gap-x-4 gap-y-1 border-t border-azul-logo/15 pt-3 text-xs text-azul-logo">
+          {summary ? <p className="line-clamp-3 text-sm leading-snug font-light">{summary}</p> : null}
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-azul-logo/10 pt-3 text-xs text-azul-logo">
+            <span className="flex flex-wrap gap-x-4 gap-y-1">
               {pie.map((e) => (
                 <span key={e.texto} className="inline-flex items-center gap-1">
                   <Icono d={e.icono} className="h-3.5 w-3.5" />
                   {e.texto}
                 </span>
               ))}
-            </p>
-          ) : null}
+            </span>
+            <span className="text-sm">Leer más →</span>
+          </div>
         </div>
       </Link>
     </article>
@@ -254,9 +234,8 @@ export function SkeletonsBlog() {
       <span className="sr-only" role="status">
         Cargando…
       </span>
-      <div className="tienda-skeleton h-24 w-full" />
       <div className="tienda-skeleton aspect-[21/9] w-full" />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="tienda-skeleton aspect-[4/5]" />
         ))}
@@ -268,7 +247,7 @@ export function SkeletonsBlog() {
 /** Lo que se muestra cuando los filtros no dejan nada. */
 export function SinResultados({ texto, accion }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 border-y border-azul-logo/15 py-6">
+    <div className="flex flex-wrap items-center gap-3 border border-azul-logo/15 bg-blanco p-6 font-light">
       <p>{texto}</p>
       {accion}
     </div>
@@ -283,53 +262,50 @@ export function SkeletonDetalle() {
       <span className="sr-only" role="status">
         Cargando…
       </span>
-      <div className="tienda-skeleton h-40 w-full" />
-      <div className="mx-auto mt-10 max-w-6xl px-4">
+      <div className="bg-portadilla h-40 w-full" />
+      <div className="mx-auto mt-10 max-w-4xl px-4">
         <div className="tienda-skeleton h-8 w-2/3" />
-        <div className="tienda-skeleton mt-4 aspect-[16/9] w-full" />
+        <div className="tienda-skeleton mt-6 aspect-[16/9] w-full" />
       </div>
     </div>
   );
 }
 
 /**
- * Encabezado del detalle: la banda de la sección (igual que Créditos o Novedades),
- * el título con sus datos y la foto debajo, entera y sin texto encima.
+ * Encabezado del detalle: la Portadilla de la sección, el título y la foto con su epígrafe,
+ * como las fotos de Santos o Tres argentinos.
  */
 export function PortadaDetalle({ volverA, volverTexto, cover, etiquetas = [], title, fecha, lugar, onVerFoto }) {
   return (
     <header>
       <Portadilla titulo={volverTexto} />
-      <div className="mx-auto max-w-6xl px-4 pt-8 md:pt-10">
-        <nav aria-label="Migas de pan" className="mb-6 text-sm">
+      <div className="mx-auto max-w-6xl px-4 pt-8 md:pt-12">
+        <nav aria-label="Migas de pan" className="mb-8 text-sm font-light">
           <Link to={volverA} className="inline-flex items-center gap-1 text-azul-logo hover:text-celeste-cielo">
             <Icono d={IC.volver} />
-            {volverTexto}
+            Volver a {volverTexto}
           </Link>
         </nav>
         <Rotulos etiquetas={etiquetas} />
-        <h1 className="mt-3 max-w-4xl font-display text-3xl leading-tight text-azul-petroleo [overflow-wrap:anywhere] md:text-5xl">
-          {title}
-        </h1>
+        <h1 className="titulo-seccion mt-3 max-w-4xl [overflow-wrap:anywhere]">{title}</h1>
         <MetaLinea fecha={fecha} lugar={lugar} className="mt-4 gap-x-6 gap-y-2 text-azul-logo" />
         {cover ? (
-          <figure className="mt-8">
+          <figure className="mt-10">
             {onVerFoto ? (
               <button
                 type="button"
                 onClick={onVerFoto}
-                className="group block w-full overflow-hidden bg-papel"
+                className="foto-libro block max-h-[70vh] w-full cursor-zoom-in"
                 aria-label="Ver la foto completa"
               >
-                <img
-                  src={cover.url}
-                  alt=""
-                  className="max-h-[70vh] w-full object-cover transition duration-300 group-hover:opacity-90"
-                />
+                <img src={cover.url} alt="" className="max-h-[70vh]" />
               </button>
             ) : (
-              <img src={cover.url} alt="" className="max-h-[70vh] w-full object-cover" />
+              <div className="foto-libro max-h-[70vh]">
+                <img src={cover.url} alt="" className="max-h-[70vh]" />
+              </div>
             )}
+            {cover.alt && cover.alt !== title ? <figcaption className="mt-3 text-sm">{cover.alt}</figcaption> : null}
           </figure>
         ) : null}
       </div>
@@ -337,32 +313,34 @@ export function PortadaDetalle({ volverA, volverTexto, cover, etiquetas = [], ti
   );
 }
 
-/** Cuerpo del detalle: relato a la izquierda y barra lateral fija a la derecha. */
+/** Cuerpo del detalle: relato a la izquierda y ficha a la derecha. */
 export function CuerpoDetalle({ children, lateral }) {
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 md:pt-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
-      <div className="min-w-0 [overflow-wrap:anywhere]">{children}</div>
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-10 md:pt-14 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
+      <div className="min-w-0 font-light leading-relaxed [overflow-wrap:anywhere]">{children}</div>
       <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">{lateral}</aside>
     </div>
   );
 }
 
 export function Bajada({ children }) {
-  return <p className="font-display text-xl leading-relaxed text-azul-petroleo md:text-2xl">{children}</p>;
+  return <p className="font-display text-xl leading-snug text-azul-petroleo md:text-2xl">{children}</p>;
 }
 
+/** Cita destacada, igual que la del Inicio. */
 export function FraseDestacada({ children }) {
   return (
-    <figure className="my-10 border-l-2 border-celeste-cielo py-2 pl-6 md:pl-8">
-      <blockquote className="font-display text-2xl leading-snug text-azul-petroleo md:text-3xl">“{children}”</blockquote>
+    <figure className="my-10 bg-[color-mix(in_srgb,var(--color-celeste-cielo)_6%,white)] px-6 py-10 text-center md:px-10">
+      <blockquote className="font-display text-[1.5rem] leading-snug text-azul-petroleo md:text-[1.9rem]">«{children}»</blockquote>
     </figure>
   );
 }
 
-export function TarjetaLateral({ titulo, children, suave = false }) {
+/** Recuadro de la columna lateral, en papel como las fichas de Francisco. */
+export function TarjetaLateral({ titulo, children }) {
   return (
-    <div className={suave ? "border-t border-azul-logo/15 pt-5" : "border-t-2 border-azul-petroleo pt-5"}>
-      {titulo ? <p className="mb-4 text-xs uppercase tracking-[0.12em] text-celeste-cielo">{titulo}</p> : null}
+    <div className="border border-azul-logo/15 bg-papel p-5">
+      {titulo ? <p className="mb-4 text-xs uppercase tracking-wide text-celeste-cielo">{titulo}</p> : null}
       {children}
     </div>
   );
@@ -377,8 +355,8 @@ export function Ficha({ datos }) {
           <div key={d.label} className="flex gap-3">
             <Icono d={d.icono} className="mt-0.5 h-4 w-4 text-celeste-cielo" />
             <div className="min-w-0">
-              <dt className="text-[0.7rem] font-semibold uppercase tracking-wider text-azul-logo">{d.label}</dt>
-              <dd className="text-azul-petroleo">{d.valor}</dd>
+              <dt className="text-xs uppercase tracking-wide text-azul-logo">{d.label}</dt>
+              <dd className="font-light text-azul-petroleo">{d.valor}</dd>
             </div>
           </div>
         ))}
@@ -389,20 +367,20 @@ export function Ficha({ datos }) {
 /** Lista de enlaces externos con ícono y flecha. */
 export function ListaEnlaces({ links }) {
   return (
-    <ul className="flex flex-col divide-y divide-azul-logo/10">
+    <ul className="flex flex-col divide-y divide-azul-logo/15">
       {links.map((l) => (
         <li key={l.url}>
           <a
             href={l.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center justify-between gap-3 py-2.5 text-sm font-medium text-azul-petroleo hover:text-celeste-cielo"
+            className="flex items-center justify-between gap-3 py-2.5 text-sm text-azul-petroleo hover:text-celeste-cielo"
           >
             <span className="inline-flex items-center gap-2">
               <Icono d={l.icono || IC.link} className="h-4 w-4 text-celeste-cielo" />
               {l.label}
             </span>
-            <Icono d={IC.flecha} className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span aria-hidden>→</span>
             <span className="sr-only"> (se abre en otra pestaña)</span>
           </a>
         </li>
@@ -427,9 +405,9 @@ export function Compartir({ titulo }) {
   }
 
   const boton =
-    "inline-flex items-center justify-center gap-1.5 whitespace-nowrap border border-azul-logo/25 bg-blanco px-2 py-2 text-sm text-azul-petroleo transition hover:border-azul-petroleo hover:bg-azul-petroleo hover:text-blanco";
+    "inline-flex items-center justify-center gap-1.5 whitespace-nowrap border border-azul-logo/25 bg-blanco px-2 py-2 text-sm text-azul-petroleo transition hover:border-celeste-cielo hover:text-celeste-cielo";
   return (
-    <TarjetaLateral titulo="Compartir" suave>
+    <TarjetaLateral titulo="Compartir">
       <div className="grid grid-cols-3 gap-2 lg:grid-cols-1 xl:grid-cols-3">
         <a className={boton} href={`https://wa.me/?text=${encodeURIComponent(`${texto} ${url}`)}`} target="_blank" rel="noopener noreferrer">
           WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
@@ -482,40 +460,40 @@ export function Galeria({ imagenes, credito, onAbrir }) {
             key={img.id}
             type="button"
             onClick={() => onAbrir(i)}
-            className={`group relative overflow-hidden bg-papel ${celda(n, i)}`}
+            className={`foto-libro group cursor-zoom-in ${celda(n, i)}`}
             aria-label={`Ampliar foto ${i + 1} de ${n}${img.alt ? `: ${img.alt}` : ""}`}
           >
             <img
               src={img.url}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
-              className="h-full w-full object-cover transition duration-300 group-hover:opacity-90"
+              className="transition duration-300 group-hover:opacity-90"
             />
             {i === visibles.length - 1 && resto > 0 ? (
-              <span className="absolute inset-0 flex items-center justify-center bg-azul-petroleo/60 font-display text-2xl text-blanco">
+              <span className="absolute inset-0 z-[1] flex items-center justify-center bg-azul-petroleo/70 font-display text-2xl text-blanco">
                 +{resto}
               </span>
             ) : null}
           </button>
         ))}
       </div>
-      {credito ? <p className="mt-2 text-xs">Fotos: {credito}</p> : null}
+      {credito ? <p className="mt-3 text-sm">Fotos: {credito}</p> : null}
     </section>
   );
 }
 
-/** Banda final con otras publicaciones. */
+/** Banda final con otras publicaciones, en papel como "Recorrer el sitio". */
 export function MasPublicaciones({ titulo, verTodasA, children }) {
   return (
-    <section className="mt-20 border-t border-azul-logo/15 py-14">
-      <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="titulo-seccion !text-3xl">{titulo}</h2>
-          <Link to={verTodasA} className="text-sm font-medium text-celeste-cielo hover:text-azul-petroleo">
+    <section className="mt-20 bg-papel px-4 py-16 md:py-20">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <h2 className="titulo-seccion">{titulo}</h2>
+          <Link to={verTodasA} className="text-sm text-azul-logo hover:text-celeste-cielo">
             Ver todas →
           </Link>
         </div>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</ul>
       </div>
     </section>
   );

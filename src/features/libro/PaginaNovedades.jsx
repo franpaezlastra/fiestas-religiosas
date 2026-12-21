@@ -95,8 +95,9 @@ export function PaginaNovedades() {
   return (
     <section>
       <Portadilla id="novedades" titulo="Novedades del libro" />
-      <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-        <p className="mb-10 max-w-3xl text-lg leading-relaxed md:text-xl">
+      <div className="bg-papel px-4 py-12 md:py-20">
+        <div className="mx-auto max-w-6xl">
+        <p className="mb-10 max-w-2xl font-light leading-relaxed">
           Presentaciones, muestras y notas de prensa de <em>Peregrinos. 80 fiestas populares argentinas</em>.
         </p>
         {status === "failed" ? (
@@ -170,7 +171,7 @@ export function PaginaNovedades() {
                   lugar={lugarNovedad(destacada)}
                 />
                 {resto.length ? (
-                  <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {resto.map((n) => (
                       <li key={n.id}>
                         <Tarjeta n={n} />
@@ -182,6 +183,7 @@ export function PaginaNovedades() {
             )}
           </>
         )}
+        </div>
       </div>
     </section>
   );

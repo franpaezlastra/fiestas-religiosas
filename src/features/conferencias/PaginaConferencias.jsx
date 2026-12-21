@@ -150,8 +150,9 @@ export function PaginaConferencias() {
   return (
     <section>
       <Portadilla id="conferencias" titulo="Conferencias y recorridos" />
-      <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-        <p className="mb-10 max-w-3xl text-lg leading-relaxed md:text-xl">
+      <div className="bg-papel px-4 py-12 md:py-20">
+        <div className="mx-auto max-w-6xl">
+        <p className="mb-10 max-w-2xl font-light leading-relaxed">
           Charlas, conferencias, visitas a las fiestas, muestras y entrevistas: lo que Federico Lanati va haciendo por el
           país después del libro, contado con fotos.
         </p>
@@ -239,7 +240,7 @@ export function PaginaConferencias() {
                   lugar={lugarConferencia(destacada)}
                 />
                 {resto.length ? (
-                  <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {resto.map((c) => (
                       <li key={c.id}>
                         <Tarjeta c={c} />
@@ -251,6 +252,7 @@ export function PaginaConferencias() {
             )}
           </>
         )}
+        </div>
       </div>
     </section>
   );
