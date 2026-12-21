@@ -1250,3 +1250,64 @@ select:focus-visible {
 .detalle-fiesta-portada {
   height: 220px;
 }
+
+/* Visor con miniaturas (Comunidad, Novedades, Conferencias) */
+.galeria-modal-foto.con-miniaturas img {
+  max-height: calc(100vh - 12rem);
+}
+
+.galeria-modal-miniaturas {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+
+.galeria-modal-miniaturas button {
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 0;
+  background: rgb(255 255 255 / 0.08);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.galeria-modal-miniaturas button:hover,
+.galeria-modal-miniaturas button[aria-current="true"] {
+  opacity: 1;
+}
+
+.galeria-modal-miniaturas button[aria-current="true"] {
+  outline: 2px solid #0098d4;
+  outline-offset: 1px;
+}
+
+.galeria-modal-foto .galeria-modal-miniaturas img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .galeria-modal {
+    padding: 3.5rem 0.75rem 1.5rem;
+  }
+
+  .galeria-modal-flecha {
+    font-size: 2.25rem;
+    padding: 0.5rem 0.6rem;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .galeria-modal-miniaturas {
+    justify-content: flex-start;
+  }
+}

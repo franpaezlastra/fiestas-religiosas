@@ -12,7 +12,7 @@ import {
   EstadoPublicacion,
   TextoPlano,
 } from "../../components/comunidad/ComunidadUI";
-import { BotonDenunciar, Comentarios, LightboxComunidad } from "../../components/comunidad/Interaccion";
+import { BotonDenunciar, Comentarios, GaleriaPublicacion, LightboxComunidad } from "../../components/comunidad/Interaccion";
 import { useMetaPagina } from "../../hooks/useMetaPagina";
 import { COMMUNITY_CAPS } from "../../services";
 import { formatFechaLarga, formatHace, mensajeError, puedeEditar } from "../../utils/comunidad";
@@ -158,21 +158,7 @@ export function PaginaPublicacion() {
       </header>
 
       <div className="mx-auto max-w-3xl px-4">
-        {imagenes.length ? (
-          <div className={`mt-6 grid gap-2 ${imagenes.length > 1 ? "grid-cols-2 sm:grid-cols-3" : ""}`}>
-            {imagenes.map((img, i) => (
-              <button
-                key={img.id}
-                type="button"
-                onClick={() => setLightbox(i)}
-                className={`foto-libro block ${imagenes.length === 1 ? "aspect-[16/10]" : i === 0 ? "col-span-2 row-span-2 aspect-square sm:aspect-auto" : "aspect-square"}`}
-                aria-label={`Ampliar imagen ${i + 1} de ${imagenes.length}${img.alt ? `: ${img.alt}` : ""}`}
-              >
-                <img src={img.url} alt="" loading={i === 0 ? "eager" : "lazy"} />
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <GaleriaPublicacion imagenes={imagenes} titulo={post.title} onAbrir={setLightbox} />
 
         <TextoPlano texto={post.body} className="mt-8 text-lg leading-relaxed" />
 

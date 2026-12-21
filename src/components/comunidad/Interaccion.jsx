@@ -139,11 +139,27 @@ export function ModalDenuncia({ open, onClose, targetType, targetId }) {
   );
 }
 
-/* ---------- Lightbox de imágenes ---------- */
+/* ---------- Galería de fotos ---------- */
 
+/**
+ * Visor a pantalla completa, con el mismo fondo oscuro, flechas y contador que el de la
+ * Galería del sitio (clases `galeria-modal`). Suma miniaturas, deslizar con el dedo y
+ * manejo de foco (Escape cierra, Tab no se escapa, el foco vuelve al botón que lo abrió).
+ * Lo usan la Comunidad, Novedades y Conferencias.
+ */
 export function LightboxComunidad({ imagenes, indice, onClose, titulo }) {
   const [i, setI] = useState(indice ?? 0);
   const open = indice != null;
+  const total = imagenes.length;
+  const caja = useRef(null);
+  const cerrar = useRef(null);
+  const toque = useRef(null);
+  const miniaturas = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (indice != null) setI(indice);
@@ -151,38 +167,159 @@ export function LightboxComunidad({ imagenes, indice, onClose, titulo }) {
 
   useEffect(() => {
     if (!open) return undefined;
+    const previo = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    cerrar.current?.focus();
     function onKey(e) {
-      if (e.key === "ArrowRight") setI((n) => (n + 1) % imagenes.length);
-      if (e.key === "ArrowLeft") setI((n) => (n - 1 + imagenes.length) % imagenes.length);
+      if (e.key === "Escape") onCloseRef.current();
+      else if (e.key === "ArrowRight") setI((n) => (n + 1) % total);
+      else if (e.key === "ArrowLeft") setI((n) => (n - 1 + total) % total);
+      else if (e.key === "Tab" && caja.current) {
+        const focos = [...caja.current.querySelectorAll("button:not([tabindex='-1'])")];
+        if (!focos.length) return;
+        const primero = focos[0];
+        const ultimo = focos[focos.length - 1];
+        if (e.shiftKey && document.activeElement === primero) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && document.activeElement === ultimo) {
+          e.preventDefault();
+          primero.focus();
+        }
+      }
     }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, imagenes.length]);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      previo?.focus?.();
+    };
+  }, [open, total]);
 
-  if (!open || !imagenes.length) return null;
-  const img = imagenes[i];
+  /* La miniatura de la foto actual siempre a la vista */
+  useEffect(() => {
+    miniaturas.current?.querySelector("[aria-current='true']")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [i, open]);
+
+  if (!open || !total) return null;
+  const img = imagenes[i] || imagenes[0];
+
+  function finToque(e) {
+    if (toque.current == null) return;
+    const dx = e.changedTouches[0].clientX - toque.current;
+    toque.current = null;
+    if (Math.abs(dx) < 45 || total < 2) return;
+    setI((n) => (dx < 0 ? (n + 1) % total : (n - 1 + total) % total));
+  }
+
   return (
-    <Dialogo open={open} onClose={onClose} titulo={`${titulo} · ${i + 1} de ${imagenes.length}`} ancho="max-w-5xl">
-      <figure>
-        <div className="flex items-center justify-center bg-azul-petroleo/5">
-          <img src={img.url} alt={img.alt || ""} className="max-h-[70svh] w-auto object-contain" />
-        </div>
-        {img.alt ? <figcaption className="mt-2 text-sm">{img.alt}</figcaption> : null}
-      </figure>
-      {imagenes.length > 1 ? (
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <Boton variante="secundario" tamano="sm" onClick={() => setI((n) => (n - 1 + imagenes.length) % imagenes.length)}>
-            ← Anterior
-          </Boton>
-          <p className="text-xs" aria-live="polite">
-            Imagen {i + 1} de {imagenes.length}. También podés usar las flechas del teclado.
-          </p>
-          <Boton variante="secundario" tamano="sm" onClick={() => setI((n) => (n + 1) % imagenes.length)} data-autofocus>
-            Siguiente →
-          </Boton>
-        </div>
+    <div
+      ref={caja}
+      className="galeria-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Fotos de ${titulo}`}
+      onTouchStart={(e) => {
+        toque.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={finToque}
+    >
+      <button type="button" className="galeria-modal-fondo" aria-label="Cerrar" tabIndex={-1} onClick={onClose} />
+      <button ref={cerrar} type="button" className="galeria-modal-cerrar" onClick={onClose} aria-label="Cerrar las fotos">
+        ×
+      </button>
+      {total > 1 ? (
+        <button
+          type="button"
+          className="galeria-modal-flecha is-izq"
+          aria-label="Foto anterior"
+          onClick={() => setI((n) => (n - 1 + total) % total)}
+        >
+          ‹
+        </button>
       ) : null}
-    </Dialogo>
+      <figure className={`galeria-modal-foto ${total > 1 ? "con-miniaturas" : ""}`}>
+        <img src={img.url} alt={img.alt || `${titulo}, foto ${i + 1} de ${total}`} />
+        <figcaption>
+          <span className="min-w-0">{img.alt || titulo}</span>
+          <span aria-live="polite" className="shrink-0">
+            {i + 1} / {total}
+          </span>
+        </figcaption>
+        {total > 1 ? (
+          <div ref={miniaturas} className="galeria-modal-miniaturas">
+            {imagenes.map((m, k) => (
+              <button
+                key={m.id || k}
+                type="button"
+                aria-current={k === i ? "true" : undefined}
+                aria-label={`Ver la foto ${k + 1}`}
+                onClick={() => setI(k)}
+              >
+                <img src={m.url} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </figure>
+      {total > 1 ? (
+        <button
+          type="button"
+          className="galeria-modal-flecha is-der"
+          aria-label="Foto siguiente"
+          onClick={() => setI((n) => (n + 1) % total)}
+        >
+          ›
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Galería dentro de una publicación: la foto elegida grande y, debajo, todas en miniatura.
+ * Tocar la foto grande abre el visor en esa foto.
+ */
+export function GaleriaPublicacion({ imagenes, titulo, onAbrir }) {
+  const [activa, setActiva] = useState(0);
+  const total = imagenes.length;
+  if (!total) return null;
+  const actual = imagenes[Math.min(activa, total - 1)];
+  return (
+    <section aria-label="Fotos" className="mt-6">
+      <button
+        type="button"
+        onClick={() => onAbrir(Math.min(activa, total - 1))}
+        className="foto-libro group block aspect-[3/2] w-full cursor-zoom-in"
+        aria-label={`Ver en grande la foto ${activa + 1} de ${total}${actual.alt ? `: ${actual.alt}` : ""}`}
+      >
+        <img src={actual.url} alt="" />
+        <span className="galeria-indice-count">
+          {total > 1 ? `${activa + 1} / ${total} · ` : ""}Ver en grande
+        </span>
+      </button>
+      {actual.alt ? <p className="mt-2 text-sm">{actual.alt}</p> : null}
+      {total > 1 ? (
+        <ul className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6" aria-label={`Las ${total} fotos de ${titulo}`}>
+          {imagenes.map((img, k) => (
+            <li key={img.id || k}>
+              <button
+                type="button"
+                onClick={() => setActiva(k)}
+                aria-pressed={k === activa}
+                aria-label={`Mostrar la foto ${k + 1}${img.alt ? `: ${img.alt}` : ""}`}
+                className={`foto-libro block aspect-square w-full transition ${
+                  k === activa ? "outline-2 outline-offset-2 outline-celeste-cielo" : "opacity-70 hover:opacity-100"
+                }`}
+              >
+                <img src={img.url} alt="" loading="lazy" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }
 
