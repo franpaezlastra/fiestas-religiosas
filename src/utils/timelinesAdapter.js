@@ -112,3 +112,12 @@ export function selectFranciscoTimelines(publicItems) {
     aniosPapado: ANIOS_PAPADO,
   };
 }
+
+/** Hitos de una línea de tiempo por código (por ejemplo LEON_XIV), ordenados. */
+export function selectTimelineHitos(publicItems, code) {
+  const list = Array.isArray(publicItems) ? publicItems : [];
+  const tl = list.find((t) => t.code === code);
+  return [...(tl?.events || [])]
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+    .map((e, i) => eventToHito(e, i));
+}

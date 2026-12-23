@@ -1,0 +1,80 @@
+/**
+ * Hitos de respaldo de León XIV: solo datos públicos y verificables.
+ * Se muestran mientras el admin no cargue la línea de tiempo con código LEON_XIV;
+ * cuando existe, la página usa la del backend (con fotos).
+ */
+export const HITOS_LEON_XIV = [
+  {
+    id: "leon-1955",
+    anio: 1955,
+    marca: "1955",
+    fecha: "14 de septiembre de 1955",
+    lugar: "Chicago, Estados Unidos",
+    titulo: "Nace Robert Francis Prevost",
+    texto: "Hijo de Louis Marius Prevost y Mildred Martínez, crece en el sur de Chicago.",
+  },
+  {
+    id: "leon-1977",
+    anio: 1977,
+    marca: "1977",
+    fecha: "1977",
+    lugar: "Saint Louis, Estados Unidos",
+    titulo: "Ingresa a la Orden de San Agustín",
+    texto: "Tras recibirse de matemático en la Universidad de Villanova, entra al noviciado agustino.",
+  },
+  {
+    id: "leon-1982",
+    anio: 1982,
+    marca: "1982",
+    fecha: "19 de junio de 1982",
+    lugar: "Roma, Italia",
+    titulo: "Ordenación sacerdotal",
+    texto: "Estudia Derecho Canónico en el Angelicum, donde luego se doctora.",
+  },
+  {
+    id: "leon-1985",
+    anio: 1985,
+    marca: "1985",
+    fecha: "1985",
+    lugar: "Perú",
+    titulo: "Misionero en el Perú",
+    texto: "Comienza su misión en Chulucanas y después en Trujillo, donde forma a jóvenes agustinos.",
+  },
+  {
+    id: "leon-2001",
+    anio: 2001,
+    marca: "2001",
+    fecha: "2001 — 2013",
+    lugar: "Roma, Italia",
+    titulo: "Prior general de los agustinos",
+    texto: "Durante dos mandatos conduce la Orden de San Agustín en todo el mundo.",
+  },
+  {
+    id: "leon-2015",
+    anio: 2015,
+    marca: "2015",
+    fecha: "2015",
+    lugar: "Chiclayo, Perú",
+    titulo: "Obispo de Chiclayo",
+    texto: "Francisco lo nombra obispo de Chiclayo, donde había sido administrador apostólico.",
+  },
+  {
+    id: "leon-2023",
+    anio: 2023,
+    marca: "2023",
+    fecha: "2023",
+    lugar: "Ciudad del Vaticano",
+    titulo: "Prefecto del Dicasterio para los Obispos",
+    texto: "Francisco lo llama a Roma y ese mismo año lo crea cardenal.",
+  },
+  {
+    id: "leon-2025",
+    anio: 2025,
+    marca: "2025",
+    fecha: "8 de mayo de 2025",
+    lugar: "Ciudad del Vaticano",
+    titulo: "Elegido papa: León XIV",
+    texto: "Es el primer papa nacido en los Estados Unidos y el primero de la Orden de San Agustín.",
+    destacado: "eleccion",
+  },
+];

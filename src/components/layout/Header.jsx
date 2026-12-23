@@ -5,6 +5,16 @@ import { Logo } from "../../components/ui/Logo";
 import { CarritoIcono } from "./CarritoIcono";
 import { MenuUsuario } from "../comunidad/Cuenta";
 
+/** Etiquetas cortas para la barra de escritorio. */
+const ETIQUETA_CORTA = {
+  "/mapa": "Mapa",
+  "/galeria": "Galería",
+  "/francisco": "Francisco",
+  "/leon-xiv": "León XIV",
+  "/santos": "Santos",
+  "/autor": "Autor",
+};
+
 export function Header() {
   const { pathname } = useLocation();
   const esInicio = pathname === "/";
@@ -55,17 +65,7 @@ export function Header() {
           </NavLink>
           {NAV_PRINCIPAL.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass} onClick={cerrar}>
-              {l.to === "/mapa"
-                ? "Mapa"
-                : l.to === "/galeria"
-                  ? "Galería"
-                  : l.to === "/francisco"
-                    ? "Francisco"
-                    : l.to === "/santos"
-                      ? "Santos"
-                      : l.to === "/autor"
-                        ? "Autor"
-                        : l.label}
+              {ETIQUETA_CORTA[l.to] ?? l.label}
             </NavLink>
           ))}
           <div

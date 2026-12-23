@@ -52,6 +52,9 @@ const PaginaFrancisco = lazyPage(() =>
     default: m.SeccionBergoglio,
   })),
 );
+const PaginaLeonXIV = lazyPage(() =>
+  import("./features/leon/SeccionLeonXIV").then((m) => ({ default: m.SeccionLeonXIV })),
+);
 const PaginaTresArgentinos = lazyPage(() =>
   import("./features/francisco/SeccionBergoglio").then((m) => ({
     default: m.SeccionTresArgentinos,
@@ -237,6 +240,7 @@ export default function App() {
           <Route path="mapa" element={<PaginaMapa />} />
           <Route path="galeria" element={<PaginaGaleria />} />
           <Route path="francisco" element={<PaginaFrancisco />} />
+          <Route path="leon-xiv" element={<PaginaLeonXIV />} />
           <Route path="tres-argentinos" element={<PaginaTresArgentinos />} />
           <Route path="escritores" element={<PaginaEscritores />} />
           <Route path="santos" element={<PaginaSantos />} />

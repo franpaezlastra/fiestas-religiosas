@@ -20,6 +20,12 @@ export const NAV_PRINCIPAL = [
     resumen: "Línea de tiempo de Bergoglio en Argentina y de los 12 años de papado.",
   },
   {
+    to: "/leon-xiv",
+    label: "Papa León XIV",
+    kicker: "Sucesor de Francisco",
+    resumen: "Línea de tiempo de Robert Prevost, de Chicago y el Perú a la sede de Pedro.",
+  },
+  {
     to: "/santos",
     label: "Santos y beatos",
     kicker: "Capítulo 6",
